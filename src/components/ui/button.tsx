@@ -37,6 +37,8 @@ const buttonVariants = cva(
         "icon-lg": "size-9",
         arcade: "h-[74px] gap-4 px-9 text-[28px] [&_svg:not([class*='size-'])]:size-[18px]",
         "arcade-sm": "h-[74px] px-8 text-2xl",
+        "arcade-md": "h-[60px] px-8 text-[22px]",
+        "arcade-md-outline": "h-[60px] px-7 text-xl",
       },
     },
     defaultVariants: {

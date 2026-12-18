@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Anton, Inter, Permanent_Marker, VT323 } from "next/font/google";
+import { GameProvider } from "@/game/game-provider";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -34,7 +35,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="pt-BR"
       className={`${inter.variable} ${anton.variable} ${vt323.variable} ${permanentMarker.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <GameProvider>{children}</GameProvider>
+      </body>
     </html>
   );
 }
