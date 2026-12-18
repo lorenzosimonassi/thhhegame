@@ -1,5 +1,7 @@
 // Dados fixos da criação do lutador (protótipo Figma "Criação do lutador").
 
+import wweData from "./wwe-roster.json";
+
 export type AttributeKey = "for" | "vel" | "tec" | "res" | "car";
 
 export type Attributes = Record<AttributeKey, number>;
@@ -104,87 +106,102 @@ export function overallOf(attributes: Attributes): number {
 }
 
 // ---------------------------------------------------------------------------
-// Carreira: marcas, cinturões e elenco.
-// O elenco é provisório e fictício (Rex Calloway vem do protótipo). Quando os
-// dados da WWE entrarem pelo banco, eles substituem estas listas no mesmo formato.
+// Carreira: marcas, cinturões e elenco da WWE.
+// O elenco vem de src/game/wwe-roster.json, gerado por `npm run data:wwe`
+// (Wikipédia + WWE.com). Só a divisão masculina de Raw, SmackDown e NXT.
 
-export type BrandId = "territorio" | "segunda" | "sexta" | "japao";
+export type BrandId = "nxt" | "raw" | "smackdown" | "japao";
 
 export const BRANDS: Record<BrandId, { name: string; mainRoster: boolean }> = {
-  territorio: { name: "Território", mainRoster: false },
-  segunda: { name: "Segunda Pesada", mainRoster: true },
-  sexta: { name: "Sexta Explosiva", mainRoster: true },
+  nxt: { name: "NXT", mainRoster: false },
+  raw: { name: "Raw", mainRoster: true },
+  smackdown: { name: "SmackDown", mainRoster: true },
   japao: { name: "Turnê no Japão", mainRoster: false },
 };
 
-export type BeltId = "territorio" | "nacional" | "duplas" | "mundial";
+/** Nível do cinturão. Cada marca tem o seu cinturão de cada nível. */
+export type BeltTier = "nxt" | "secundario" | "duplas" | "mundial";
+
+export const BELT_TIERS: { id: BeltTier; label: string; icon: string }[] = [
+  { id: "nxt", label: "NXT", icon: "/figma/belts/territorio.svg" },
+  { id: "secundario", label: "Secundário", icon: "/figma/belts/nacional.svg" },
+  { id: "duplas", label: "Duplas", icon: "/figma/belts/duplas.svg" },
+  { id: "mundial", label: "Mundial", icon: "/figma/belts/mundial-bloqueado.svg" },
+];
+
+export type BeltId =
+  | "nxt-championship"
+  | "nxt-north-american"
+  | "nxt-tag-team"
+  | "intercontinental"
+  | "world-tag-team"
+  | "world-heavyweight"
+  | "united-states"
+  | "wwe-tag-team"
+  | "undisputed-wwe";
 
 export interface Belt {
   id: BeltId;
   name: string;
   shortName: string;
+  tier: BeltTier;
+  brand: Exclude<BrandId, "japao">;
+  /** Foto do cinturão no WWE.com (16:9); `icon` é o desenho do Figma, usado se ela falhar. */
+  image: string | null;
   icon: string;
-  miniIcon: string;
 }
 
-export const BELTS: Belt[] = [
-  {
-    id: "territorio",
-    name: "Campeonato do Território",
-    shortName: "Camp. do Território",
-    icon: "/figma/belts/territorio.svg",
-    miniIcon: "/figma/belts/mini-territorio.svg",
-  },
-  {
-    id: "nacional",
-    name: "Campeonato Nacional",
-    shortName: "Campeonato Nacional",
-    icon: "/figma/belts/nacional.svg",
-    miniIcon: "/figma/belts/mini-nacional.svg",
-  },
-  {
-    id: "duplas",
-    name: "Campeonato de Duplas",
-    shortName: "Camp. de Duplas",
-    icon: "/figma/belts/duplas.svg",
-    miniIcon: "/figma/belts/mini-duplas.svg",
-  },
-  {
-    id: "mundial",
-    name: "Campeonato Mundial",
-    shortName: "Campeonato Mundial",
-    // O Figma só tem a versão bloqueada; ao conquistar, o tile perde o apagado.
-    icon: "/figma/belts/mundial-bloqueado.svg",
-    miniIcon: "/figma/belts/mini-nacional.svg",
-  },
+const BELT_LIST: Omit<Belt, "image" | "icon">[] = [
+  { id: "nxt-championship", name: "NXT Championship", shortName: "NXT", tier: "nxt", brand: "nxt" },
+  { id: "nxt-north-american", name: "NXT North American Championship", shortName: "North American", tier: "secundario", brand: "nxt" },
+  { id: "nxt-tag-team", name: "NXT Tag Team Championship", shortName: "NXT Tag Team", tier: "duplas", brand: "nxt" },
+  { id: "intercontinental", name: "Intercontinental Championship", shortName: "Intercontinental", tier: "secundario", brand: "raw" },
+  { id: "world-tag-team", name: "World Tag Team Championship", shortName: "World Tag Team", tier: "duplas", brand: "raw" },
+  { id: "world-heavyweight", name: "World Heavyweight Championship", shortName: "World Heavyweight", tier: "mundial", brand: "raw" },
+  { id: "united-states", name: "United States Championship", shortName: "United States", tier: "secundario", brand: "smackdown" },
+  { id: "wwe-tag-team", name: "WWE Tag Team Championship", shortName: "WWE Tag Team", tier: "duplas", brand: "smackdown" },
+  { id: "undisputed-wwe", name: "Undisputed WWE Championship", shortName: "Undisputed WWE", tier: "mundial", brand: "smackdown" },
 ];
 
-export const LOCKED_WORLD_BELT_ICON = "/figma/belts/mundial-bloqueado.svg";
+const BELT_IMAGES = wweData.beltImages as Partial<Record<BeltId, string>>;
+
+export const BELTS: Belt[] = BELT_LIST.map((b) => ({
+  ...b,
+  image: BELT_IMAGES[b.id] ?? null,
+  icon: BELT_TIERS.find((t) => t.id === b.tier)!.icon,
+}));
+
+export function beltById(id: BeltId): Belt {
+  return BELTS.find((b) => b.id === id)!;
+}
+
+/** O cinturão de um nível na marca, ou null (ex.: não há Mundial no NXT). */
+export function beltFor(brand: BrandId, tier: BeltTier): Belt | null {
+  return BELTS.find((b) => b.brand === brand && b.tier === tier) ?? null;
+}
 
 export interface RosterWrestler {
   id: string;
   name: string;
+  brand: Exclude<BrandId, "japao">;
   overall: number;
+  photo: string | null;
+  birthYear: number | null;
 }
 
-export const ROSTER: RosterWrestler[] = [
-  { id: "rex-calloway", name: "Rex Calloway", overall: 74 },
-  { id: "dante-vega", name: "Dante Vega", overall: 82 },
-  { id: "marcus-steele", name: "Marcus Steele", overall: 88 },
-  { id: "kenji-arata", name: "Kenji Arata", overall: 79 },
-  { id: "bruno-ferraz", name: "Bruno Ferraz", overall: 71 },
-  { id: "silas-crowe", name: "Silas Crowe", overall: 77 },
-  { id: "tommy-blaze", name: "Tommy Blaze", overall: 68 },
-  { id: "viktor-hale", name: "Viktor Hale", overall: 85 },
-  { id: "jax-mercer", name: "Jax Mercer", overall: 66 },
-  { id: "omar-raines", name: "Omar Raines", overall: 80 },
-  { id: "leo-santana", name: "Leo Santana", overall: 73 },
-  { id: "cole-hardy", name: "Cole Hardy", overall: 69 },
-  { id: "ryder-knox", name: "Ryder Knox", overall: 76 },
-  { id: "mateo-cruz", name: "Mateo Cruz", overall: 72 },
-  { id: "grant-wolfe", name: "Grant Wolfe", overall: 90 },
-  { id: "nico-sterling", name: "Nico Sterling", overall: 64 },
-];
+export const ROSTER: RosterWrestler[] = wweData.wrestlers.map((w) => ({
+  id: w.id,
+  name: w.name,
+  brand: w.brand as RosterWrestler["brand"],
+  overall: w.overall,
+  photo: w.photo,
+  birthYear: w.birthYear ?? null,
+}));
+
+/** Campeões reais no dia em que os dados foram gerados. Duplas têm dois ids. */
+export const REAL_CHAMPIONS = wweData.champions as Record<BeltId, string[]>;
+
+export const ROSTER_DATE = wweData.generatedAt;
 
 /** Ano da estreia (a carreira começa na temporada atual). */
 export const DEBUT_YEAR = 2026;

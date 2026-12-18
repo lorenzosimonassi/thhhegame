@@ -1,13 +1,41 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- ícones SVG pequenos do Figma */
-import { BELTS } from "@/game/data";
-import { wrestlerName } from "@/game/proposals";
+import { RemoteImg } from "@/components/game/remote-img";
+import { beltById } from "@/game/data";
 import type { CareerState, OutcomeOption } from "@/game/types";
+import { holderName, wrestlerPhoto } from "@/game/world";
 import { cn } from "@/lib/utils";
 
 function percent(chance: number) {
   return `${Math.round(chance * 100)}%`;
+}
+
+function signed(n: number) {
+  return n > 0 ? `+${n}` : `−${Math.abs(n)}`;
+}
+
+/** Os números do desfecho: "+3 OVR", "−5 POP". */
+export function EffectChips({ option, size = "sm" }: { option: OutcomeOption; size?: "sm" | "lg" }) {
+  const chips: [string, number][] = [];
+  if (option.ovr) chips.push(["OVR", option.ovr]);
+  if (option.pop) chips.push(["POP", option.pop]);
+  if (chips.length === 0) return null;
+  return (
+    <span className="flex flex-wrap gap-1">
+      {chips.map(([label, value]) => (
+        <span
+          key={label}
+          className={cn(
+            "font-mono leading-none",
+            size === "sm" ? "px-1 py-0.5 text-[15px]" : "px-2 py-1 text-3xl",
+            value > 0 ? "bg-cream text-ink" : "bg-primary text-white",
+          )}
+        >
+          {signed(value)} {label}
+        </span>
+      ))}
+    </span>
+  );
 }
 
 function Outcome({ option }: { option: OutcomeOption }) {
@@ -20,7 +48,10 @@ function Outcome({ option }: { option: OutcomeOption }) {
         option.tone === "neutral" && "border-[#555]",
       )}
     >
-      <span className="text-xs leading-tight font-bold text-cream">{option.label}</span>
+      <span className="flex min-w-0 flex-col gap-1">
+        <span className="text-xs leading-tight font-bold text-cream">{option.label}</span>
+        <EffectChips option={option} />
+      </span>
       <span className={cn("font-mono text-xl leading-none", option.tone === "bad" ? "text-[#ff5a4e]" : "text-cream")}>
         {percent(option.chance)}
       </span>
@@ -77,8 +108,9 @@ export function ProposalTile({
 }) {
   const proposal = career.proposal;
   if (!proposal) return null;
-  const belt = proposal.beltId ? BELTS.find((b) => b.id === proposal.beltId) : null;
-  const who = wrestlerName(proposal.wrestlerId);
+  const belt = proposal.beltId ? beltById(proposal.beltId) : null;
+  const people = proposal.wrestlerId ? [proposal.wrestlerId] : [];
+  const who = holderName(career, people);
 
   return (
     <section
@@ -115,17 +147,23 @@ export function ProposalTile({
           </p>
 
           {(belt || who) && (
-            <div className="flex items-center gap-3 border-2 border-[#2e2e2e] bg-ink px-3 py-2">
-              {belt && (
-                <img
-                  src={belt.icon}
-                  alt={belt.name}
-                  width={60}
-                  height={32}
-                  className="shrink-0"
-                />
+            <div className="flex items-center gap-3 border-2 border-[#2e2e2e] bg-ink pr-3">
+              {people.length > 0 && (
+                <div className="flex shrink-0 self-stretch bg-[radial-gradient(circle_at_50%_70%,#3a1512,#0d0d0d_70%)]">
+                  {people.map((id) => (
+                    <RemoteImg
+                      key={id}
+                      src={wrestlerPhoto(career, id)}
+                      fallback="/figma/silhouette.svg"
+                      alt=""
+                      width={64}
+                      height={64}
+                      className="h-16 w-16 object-cover object-top [@media(max-height:700px)]:lg:h-12 [@media(max-height:700px)]:lg:w-12"
+                    />
+                  ))}
+                </div>
               )}
-              <div className="min-w-0">
+              <div className={cn("min-w-0 flex-1 py-2", people.length === 0 && "pl-3")}>
                 {belt && (
                   <p className="truncate text-xs font-extrabold tracking-[0.1em] text-muted-foreground uppercase">
                     {belt.name}
@@ -133,17 +171,39 @@ export function ProposalTile({
                 )}
                 {who && (
                   <p className="truncate font-display text-lg leading-tight text-cream uppercase">
-                    {proposal.kind === "dupla" ? `com ${who}` : `vs ${who}`}
+                    {proposal.kind === "rivalidade" ? `vs ${who}` : `com ${who}`}
                   </p>
                 )}
               </div>
+              {belt && (
+                <RemoteImg
+                  src={belt.image}
+                  fallback={belt.icon}
+                  alt={belt.name}
+                  width={80}
+                  height={45}
+                  className="h-[45px] w-20 shrink-0 object-contain"
+                />
+              )}
             </div>
           )}
         </div>
 
-        <div className="mt-auto grid grid-cols-2 gap-3 pt-1">
-          <Choice label="ACEITAR" options={proposal.accept} primary onChoose={() => onDecide(true)} />
-          <Choice label="RECUSAR" options={proposal.refuse} primary={false} onChoose={() => onDecide(false)} />
+        <div className={cn("mt-auto grid gap-3 pt-1", proposal.refuse.length > 0 && "grid-cols-2")}>
+          <Choice
+            label={proposal.acceptLabel ?? "ACEITAR"}
+            options={proposal.accept}
+            primary
+            onChoose={() => onDecide(true)}
+          />
+          {proposal.refuse.length > 0 && (
+            <Choice
+              label={proposal.refuseLabel ?? "RECUSAR"}
+              options={proposal.refuse}
+              primary={false}
+              onChoose={() => onDecide(false)}
+            />
+          )}
         </div>
         <p className="text-xs text-muted-foreground">
           {career.age === 60

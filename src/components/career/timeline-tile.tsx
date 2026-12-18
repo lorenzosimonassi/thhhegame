@@ -1,8 +1,8 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- ícones SVG pequenos do Figma */
 import { useEffect, useRef } from "react";
 
+import { RemoteImg } from "@/components/game/remote-img";
 import { Tile } from "@/components/game/tile";
 import { BELTS, BRANDS, DEBUT_AGE, RETIREMENT_AGE } from "@/game/data";
 import type { CareerState, TimelineEntry } from "@/game/types";
@@ -76,7 +76,7 @@ export function TimelineTile({ career }: { career: CareerState }) {
         <span className="flex min-w-0 items-center gap-2">
           {belt && (
             <>
-              <img src={belt.miniIcon} alt="" width={32} height={18} className="shrink-0" title={belt.name} />
+              <RemoteImg src={belt.image} fallback={belt.icon} alt="" width={32} height={18} className="h-[18px] w-8 shrink-0 object-contain" title={belt.name} />
               <span className="truncate text-[13px] font-extrabold text-[#ff5a4e] sr-only @min-[640px]:not-sr-only @min-[640px]:whitespace-nowrap">
                 {belt.shortName}
               </span>

@@ -76,6 +76,10 @@ export default function Home() {
 
       <footer className="mx-auto w-full max-w-[1440px] px-6 pt-7 pb-7 md:px-[100px]">
         <p className="font-mono text-xl text-ash">PROTÓTIPO v0.3</p>
+        <p className="mt-2 max-w-[720px] text-xs leading-relaxed text-ash">
+          Projeto de fã, sem afiliação com a WWE. Elenco e campeões: Wikipédia (CC BY-SA 4.0).
+          Fotos e cinturões: WWE.com. WWE e os nomes dos lutadores são marcas dos seus donos.
+        </p>
       </footer>
     </main>
   );

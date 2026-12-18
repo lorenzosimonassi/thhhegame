@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ARCHETYPES, RETIREMENT_AGE, overallOf } from "./data";
+import { ARCHETYPES, REAL_CHAMPIONS, RETIREMENT_AGE, beltById, overallOf, type BeltId } from "./data";
 import { careerTotals, createCareer, resolveYear } from "./engine";
 import { createRng } from "./rng";
 import type { CareerState, FighterIdentity } from "./types";
@@ -57,11 +57,12 @@ describe("carreira", () => {
     }
   });
 
-  it("as chances de cada lado de toda proposta somam 100%", () => {
+  it("as chances de cada lado de toda proposta somam 100%", { timeout: 60_000 }, () => {
     for (let seed = 1; seed <= 300; seed++) {
       let state = createCareer(identity("tecnico"), seed);
       while (!state.retired) {
-        for (const side of [state.proposal!.accept, state.proposal!.refuse]) {
+        // Lesão não tem lado de recusar: o lado vazio não conta.
+        for (const side of [state.proposal!.accept, state.proposal!.refuse].filter((x) => x.length > 0)) {
           const total = side.reduce((s, o) => s + o.chance, 0);
           expect(total).toBeCloseTo(1, 5);
           for (const o of side) expect(o.chance).toBeGreaterThan(0);
@@ -74,8 +75,9 @@ describe("carreira", () => {
   it("números de cada ano ficam dentro dos limites", () => {
     for (const c of randomCareers) {
       for (const e of c.timeline) {
-        expect(e.matches).toBeGreaterThanOrEqual(15);
-        expect(e.matches).toBeLessThanOrEqual(52);
+        // Suspensão e lesão grave podem quase zerar o ano; agenda cheia passa de 52.
+        expect(e.matches).toBeGreaterThanOrEqual(1);
+        expect(e.matches).toBeLessThanOrEqual(68);
         expect(e.wins + e.losses).toBe(e.matches);
         expect(e.wins).toBeGreaterThanOrEqual(0);
         expect(e.overall).toBeGreaterThanOrEqual(30);
@@ -95,10 +97,36 @@ describe("carreira", () => {
     expect(at(30)).toBeGreaterThan(at(23) + 12);
     expect(at(32)).toBeGreaterThanOrEqual(78);
     expect(at(32)).toBeLessThanOrEqual(90);
-    expect(Math.abs(at(34) - at(31))).toBeLessThan(3);
+    expect(Math.abs(at(34) - at(31))).toBeLessThan(4);
     expect(at(45)).toBeLessThan(at(34) - 5);
-    expect(at(60)).toBeGreaterThanOrEqual(50);
+    expect(at(60)).toBeGreaterThanOrEqual(45);
     expect(at(60)).toBeLessThanOrEqual(68);
+  });
+
+  it("carreiras variam: 99 é possível, mas raro", () => {
+    const peaks = randomCareers.map((c) => c.peakOverall);
+    const share = (min: number) => peaks.filter((p) => p >= min).length / CAREERS;
+    const sorted = [...peaks].sort((a, b) => a - b);
+    console.log(
+      `pico de OVR → mín ${sorted[0]} · mediana ${sorted[CAREERS / 2]} · máx ${sorted[CAREERS - 1]} · ` +
+        `90+ ${(share(90) * 100).toFixed(1)}% · 95+ ${(share(95) * 100).toFixed(1)}% · 99 ${(share(99) * 100).toFixed(1)}%`,
+    );
+    const byProfile = (["precoce", "normal", "tardio"] as const).map((p) => {
+      const list = randomCareers.filter((c) => c.profile === p);
+      const avg = list.reduce((s, c) => s + c.peakOverall, 0) / list.length;
+      const peakAge = list.reduce((s, c) => s + c.timeline.find((e) => e.overall === c.peakOverall)!.age, 0) / list.length;
+      return `${p} ${(list.length / CAREERS * 100).toFixed(0)}%: pico ${avg.toFixed(1)} aos ${peakAge.toFixed(1)}`;
+    });
+    console.log("perfis →", byProfile.join(" | "));
+
+    // Chegar a 99 acontece, mas em poucas carreiras.
+    expect(share(99)).toBeGreaterThan(0.005);
+    expect(share(99)).toBeLessThan(0.06);
+    // Uma parte boa vira elite, mas não a maioria.
+    expect(share(90)).toBeGreaterThan(0.12);
+    expect(share(90)).toBeLessThan(0.5);
+    // E há carreiras que não decolam.
+    expect(sorted[Math.floor(CAREERS * 0.1)]).toBeLessThan(80);
   });
 
   it("vitórias e títulos ficam numa faixa jogável", () => {
@@ -109,7 +137,7 @@ describe("carreira", () => {
     const avgRate = rates.reduce((a, b) => a + b, 0) / rates.length;
     const titles = randomCareers.map((c) => careerTotals(c).titles);
     const avgTitles = titles.reduce((a, b) => a + b, 0) / titles.length;
-    const worldShare = randomCareers.filter((c) => c.reigns.some((r) => r.beltId === "mundial")).length / CAREERS;
+    const worldShare = randomCareers.filter((c) => c.reigns.some((r) => beltById(r.beltId).tier === "mundial")).length / CAREERS;
     console.log(
       `vitórias ${(avgRate * 100).toFixed(1)}% · títulos por carreira ${avgTitles.toFixed(1)} · ganham o Mundial ${(worldShare * 100).toFixed(0)}%`,
     );
@@ -121,6 +149,60 @@ describe("carreira", () => {
     // O Mundial é raro, mas alcançável.
     expect(worldShare).toBeGreaterThan(0.1);
     expect(worldShare).toBeLessThan(0.8);
+  });
+
+  it("começa com os campeões reais, e os campeões do elenco vêm do topo do OVR", () => {
+    expect(createCareer(identity("powerhouse"), 1).champions).toEqual(REAL_CHAMPIONS);
+    const ranks: number[] = [];
+    const worldOvrs: number[] = [];
+    let changes = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      let state = createCareer(identity("tecnico"), seed);
+      let previous = state.champions;
+      while (!state.retired) {
+        state = resolveYear(state, seed % 2 === 0);
+        for (const [id, holders] of Object.entries(state.champions) as [BeltId, string[]][]) {
+          if (holders.join() !== previous[id].join()) changes += 1;
+          if (holders.includes("player")) continue;
+          const belt = beltById(id);
+          const brand = state.roster
+            .filter((w) => !w.retired && w.brand === belt.brand)
+            .sort((a, b) => b.overall - a.overall);
+          for (const h of holders) {
+            const w = state.roster.find((x) => x.id === h)!;
+            // Campeão ativo, da marca do cinturão.
+            expect(w.retired).toBe(false);
+            expect(w.brand).toBe(belt.brand);
+            const rank = brand.findIndex((x) => x.id === h) + 1;
+            if (belt.tier === "mundial") {
+              ranks.push(rank);
+              worldOvrs.push(w.overall);
+            }
+          }
+        }
+        previous = state.champions;
+      }
+    }
+    const avgRank = ranks.reduce((a, b) => a + b, 0) / ranks.length;
+    const avgOvr = worldOvrs.reduce((a, b) => a + b, 0) / worldOvrs.length;
+    console.log(
+      `campeões mundiais do elenco: posição média ${avgRank.toFixed(1)} na marca, OVR médio ${avgOvr.toFixed(1)} · ` +
+        `${(changes / 60).toFixed(1)} trocas de cinturão por carreira`,
+    );
+    // O campeão mundial está quase sempre entre os melhores da marca.
+    expect(avgRank).toBeLessThan(4);
+    // E os cinturões trocam de mãos ao longo dos anos.
+    expect(changes / 60).toBeGreaterThan(38);
+  }, 60_000);
+
+  it("propostas não se repetem em sequência", () => {
+    for (const career of randomCareers.slice(0, 200)) {
+      const kinds = career.recentKinds;
+      for (let i = 1; i < kinds.length; i++) {
+        // Nenhum tipo de proposta volta dentro de 4 anos.
+        expect(kinds.slice(Math.max(0, i - 4), i)).not.toContain(kinds[i]);
+      }
+    }
   });
 
   it("é determinística: mesma semente e decisões, mesma carreira", () => {

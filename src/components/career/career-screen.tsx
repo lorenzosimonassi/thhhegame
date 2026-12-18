@@ -1,16 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
-import { BRANDS } from "@/game/data";
+import { BRANDS, overallOf } from "@/game/data";
+import { PROFILE_LABELS } from "@/game/development";
 import { careerTotals } from "@/game/engine";
 import { useGame } from "@/game/game-provider";
+import { brandRank } from "@/game/world";
 import type { CareerState } from "@/game/types";
 import { cn } from "@/lib/utils";
 
 import { BeltsTile } from "./belts-tile";
+import { DecisionOverlay } from "./decision-overlay";
 import { ProfileTile } from "./profile-tile";
 import { ProposalTile } from "./proposal-tile";
 import { SideTile } from "./side-tile";
@@ -54,6 +57,12 @@ function Header({ career }: { career: CareerState }) {
           <dt className="text-muted-foreground">Marca atual</dt>
           <dd className="font-bold text-cream">{BRANDS[career.brand].name}</dd>
         </div>
+        {!career.retired && (
+          <div className="flex gap-1.5" title="Sua posição na marca por OVR e popularidade. Top 3 disputa o título mundial.">
+            <dt className="text-muted-foreground">Ranking</dt>
+            <dd className="font-bold text-cream">#{brandRank(career, overallOf(career.attributes))}</dd>
+          </div>
+        )}
         <div className="flex gap-1.5">
           <dt className="text-muted-foreground">Popularidade</dt>
           <dd className="font-bold text-cream">{career.popularity}</dd>
@@ -81,6 +90,16 @@ function RetiredTile({ career }: { career: CareerState }) {
         {totals.matches} lutas, {totals.wins} vitórias e {totals.titles}{" "}
         {totals.titles === 1 ? "título" : "títulos"} em {career.timeline.length} anos de carreira.
       </p>
+      <dl className="grid grid-cols-2 gap-2">
+        <div className="border-l-3 border-primary bg-ink px-3 py-2">
+          <dt className="text-[11px] font-extrabold tracking-[0.14em] text-ash uppercase">Pico de OVR</dt>
+          <dd className="font-display text-3xl leading-none text-cream">{career.peakOverall}</dd>
+        </div>
+        <div className="border-l-3 border-cream bg-ink px-3 py-2">
+          <dt className="text-[11px] font-extrabold tracking-[0.14em] text-ash uppercase">Perfil revelado</dt>
+          <dd className="font-display text-xl leading-tight text-cream uppercase">{PROFILE_LABELS[career.profile]}</dd>
+        </div>
+      </dl>
       <Link href="/criar" className={cn(buttonVariants({ variant: "arcade", size: "arcade-md" }), "w-fit")}>
         NOVA CARREIRA
       </Link>
@@ -106,9 +125,17 @@ function NoCareer() {
 /** Tela da carreira — mosaico baseado no Figma "Carreira" (4:2), sem rolar a página. */
 export function CareerScreen() {
   const { career, decide } = useGame();
+  // Ano cuja animação de resultado está na tela (null = nenhuma).
+  const [revealYear, setRevealYear] = useState<number | null>(null);
   useDemoCareer();
 
   if (!career) return <NoCareer />;
+
+  const onDecide = (accepted: boolean) => {
+    setRevealYear(career.year);
+    decide(accepted);
+  };
+  const result = revealYear !== null && career.lastResult?.year === revealYear ? career.lastResult : null;
 
   return (
     <main className="flex min-h-dvh flex-col bg-ink lg:h-dvh lg:min-h-[620px]">
@@ -117,13 +144,14 @@ export function CareerScreen() {
         {career.retired ? (
           <RetiredTile career={career} />
         ) : (
-          <ProposalTile career={career} onDecide={decide} />
+          <ProposalTile career={career} onDecide={onDecide} />
         )}
         <ProfileTile career={career} />
         <SideTile career={career} />
         <TimelineTile career={career} />
         <BeltsTile career={career} />
       </div>
+      {result && <DecisionOverlay key={result.year} result={result} onDone={() => setRevealYear(null)} />}
     </main>
   );
 }

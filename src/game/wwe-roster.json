@@ -1,0 +1,804 @@
+{
+  "generatedAt": "2026-12-18",
+  "sources": [
+    "Wikipédia (CC BY-SA 4.0): List of WWE personnel, List of current champions in WWE, visualizações de página",
+    "WWE.com: fotos de perfil e imagens dos cinturões"
+  ],
+  "wrestlers": [
+    {
+      "id": "roman-reigns",
+      "name": "Roman Reigns",
+      "brand": "raw",
+      "overall": 96,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/05/Roman_Reigns_PROFILE.png",
+      "birthYear": 1985
+    },
+    {
+      "id": "sami-zayn",
+      "name": "Sami Zayn",
+      "brand": "smackdown",
+      "overall": 93,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/10/Sami_Zayn_PROFILE.png",
+      "birthYear": 1984
+    },
+    {
+      "id": "penta",
+      "name": "Penta",
+      "brand": "raw",
+      "overall": 89,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/12/Penta_11232026br_775_Profile.png",
+      "birthYear": 1985
+    },
+    {
+      "id": "codyrhodes",
+      "name": "Cody Rhodes",
+      "brand": "smackdown",
+      "overall": 88,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/06/CODY_RHODES_PROFILE.png",
+      "birthYear": 1985
+    },
+    {
+      "id": "jevon-evans",
+      "name": "Je'Von Evans",
+      "brand": "raw",
+      "overall": 88,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/12/jevon_PROFILE.png",
+      "birthYear": 2004
+    },
+    {
+      "id": "reymysterio",
+      "name": "Rey Mysterio",
+      "brand": "raw",
+      "overall": 88,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2025/02/Rey_Mysterio_Profile--4fedfa691c9ac3c8938c953a1fb0a8bd.png",
+      "birthYear": 1974
+    },
+    {
+      "id": "chad-gable",
+      "name": "Chad Gable",
+      "brand": "raw",
+      "overall": 87,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/08/chad_Gable_PROFILE.png",
+      "birthYear": 1986
+    },
+    {
+      "id": "cmpunk",
+      "name": "CM Punk",
+      "brand": "smackdown",
+      "overall": 87,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/04/CMPunk_PROFILE.png",
+      "birthYear": 1978
+    },
+    {
+      "id": "cruz-montana",
+      "name": "Cruz Montana",
+      "brand": "raw",
+      "overall": 87,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/11/Cruz_11162026MM_16262_Profile.png",
+      "birthYear": 1991
+    },
+    {
+      "id": "oba-femi",
+      "name": "Oba Femi",
+      "brand": "raw",
+      "overall": 87,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/05/Oba_Femi_PROFILE.png",
+      "birthYear": 1998
+    },
+    {
+      "id": "bronco-nima",
+      "name": "Bronco Nima",
+      "brand": "raw",
+      "overall": 86,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/12/bronco_PROFILE.png",
+      "birthYear": 1998
+    },
+    {
+      "id": "logan-paul",
+      "name": "Logan Paul",
+      "brand": "raw",
+      "overall": 86,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2022/07/Logan_Paul_PROFILE--479a7c8503950ea02f1b6f2819b79f81.png",
+      "birthYear": 1995
+    },
+    {
+      "id": "royce-keys",
+      "name": "Royce Keys",
+      "brand": "raw",
+      "overall": 86,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/12/roycekeys_PROFILE.png",
+      "birthYear": 1985
+    },
+    {
+      "id": "trick-williams",
+      "name": "Trick Williams",
+      "brand": "smackdown",
+      "overall": 86,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/04/Trick__04202026rf_297_PROFILE.png",
+      "birthYear": 1994
+    },
+    {
+      "id": "carmelo-hayes",
+      "name": "Carmelo Hayes",
+      "brand": "raw",
+      "overall": 85,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/11/Melo_11162026MM_16319_Profile.png",
+      "birthYear": 1994
+    },
+    {
+      "id": "randy-orton",
+      "name": "Randy Orton",
+      "brand": "smackdown",
+      "overall": 85,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2024/03/Randy_Orton_11272023rf_071_Profile--9f48e983c9e721c0a5659fc639f1c14a.png",
+      "birthYear": 1980
+    },
+    {
+      "id": "seth-rollins",
+      "name": "Seth Rollins",
+      "brand": "raw",
+      "overall": 85,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/05/SETH_ROLLINS_04132026sb_0095_Profile.png",
+      "birthYear": 1986
+    },
+    {
+      "id": "dominik-mysterio",
+      "name": "Dominik Mysterio",
+      "brand": "raw",
+      "overall": 84,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/09/dommysterio_PROFILE.png",
+      "birthYear": 1997
+    },
+    {
+      "id": "drew-mcintyre",
+      "name": "Drew McIntyre",
+      "brand": "smackdown",
+      "overall": 84,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2021/09/Drew_Mcintyre_Profile--aca391095fe74e721e098cadc93571d3.png",
+      "birthYear": 1985
+    },
+    {
+      "id": "jey-uso",
+      "name": "Jey Uso",
+      "brand": "raw",
+      "overall": 84,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/12/jeyuso_PROFILE.png",
+      "birthYear": 1985
+    },
+    {
+      "id": "solo-sikoa",
+      "name": "Solo Sikoa",
+      "brand": "raw",
+      "overall": 84,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2025/06/SOLO_10042024ej_00384_Profile--ae796f2b5c5a8c408ec3e09dc5b3bad3.png",
+      "birthYear": 1993
+    },
+    {
+      "id": "bron-breakker",
+      "name": "Bron Breakker",
+      "brand": "raw",
+      "overall": 83,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/11/Bron_Breakker_Profile.png",
+      "birthYear": 1997
+    },
+    {
+      "id": "ludwig-kaiser",
+      "name": "El Grande Americano",
+      "brand": "raw",
+      "overall": 83,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2022/09/Ludwig_Kaiser_PROFILE--772d2e447b458a0453abc3758fde6732.png",
+      "birthYear": null
+    },
+    {
+      "id": "ethan-page",
+      "name": "Ethan Page",
+      "brand": "raw",
+      "overall": 83,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2024/06/EthanPage_05282024br_2744_Profile--f52a0c7ad78f93fab6e658462a4ea19e.png",
+      "birthYear": 1989
+    },
+    {
+      "id": "jacob-fatu",
+      "name": "Jacob Fatu",
+      "brand": "raw",
+      "overall": 83,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/12/Jacubfatu_PROFILE.png",
+      "birthYear": 1992
+    },
+    {
+      "id": "la-knight",
+      "name": "LA Knight",
+      "brand": "raw",
+      "overall": 83,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/05/LA_Kniggt_PROFILE.png",
+      "birthYear": 1982
+    },
+    {
+      "id": "tama-tonga",
+      "name": "Tama Tonga",
+      "brand": "smackdown",
+      "overall": 83,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/08/MFTS_08212026RW_0068_Profile.png",
+      "birthYear": 1982
+    },
+    {
+      "id": "jimmy-uso",
+      "name": "Jimmy Uso",
+      "brand": "raw",
+      "overall": 82,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/05/Jimmy_Uso_PROFILE.png",
+      "birthYear": 1985
+    },
+    {
+      "id": "kevin-owens",
+      "name": "Kevin Owens",
+      "brand": "smackdown",
+      "overall": 82,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/08/KevinOwens_PROFILE.png",
+      "birthYear": 1984
+    },
+    {
+      "id": "rey-fenix",
+      "name": "Rey Fénix",
+      "brand": "smackdown",
+      "overall": 82,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2025/04/RayFenix_03132025ak_15714_head_Swap_profile--dfb55dcd9de5ab975a99997531147d3a.png",
+      "birthYear": 1990
+    },
+    {
+      "id": "the-miz",
+      "name": "The Miz",
+      "brand": "smackdown",
+      "overall": 82,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2018/05/The_Miz_pro--f4e98cf4a7d4acc8e418ddf0f949e95e.png",
+      "birthYear": 1980
+    },
+    {
+      "id": "damian-priest",
+      "name": "Damian Priest",
+      "brand": "smackdown",
+      "overall": 81,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2022/04/Damien_Priest_Profile--769e2bd4aad556da498ade7f24a40d02.png",
+      "birthYear": 1982
+    },
+    {
+      "id": "finn-balor",
+      "name": "Finn Bálor",
+      "brand": "smackdown",
+      "overall": 81,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/07/Finn_07102026MM_25382_Profile.png",
+      "birthYear": 1981
+    },
+    {
+      "id": "gunther",
+      "name": "Gunther",
+      "brand": "smackdown",
+      "overall": 81,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/02/GUNTHER_07122025gd_0142_Profile.png",
+      "birthYear": 1987
+    },
+    {
+      "id": "big-cass",
+      "name": "Big Cass",
+      "brand": "raw",
+      "overall": 80,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/08/Big_Cass_PROFILE.png",
+      "birthYear": 1987
+    },
+    {
+      "id": "talla-tonga",
+      "name": "Talla Tonga",
+      "brand": "smackdown",
+      "overall": 80,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/08/MFTS_08212026RW_0247_Profile.png",
+      "birthYear": 1991
+    },
+    {
+      "id": "austin-theory",
+      "name": "Austin Theory",
+      "brand": "raw",
+      "overall": 79,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/01/Austen_Theory_profile.png",
+      "birthYear": 1997
+    },
+    {
+      "id": "baron-corbin",
+      "name": "Baron Corbin",
+      "brand": "smackdown",
+      "overall": 79,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/07/Baron_Corbin_PROFILE.png",
+      "birthYear": 1984
+    },
+    {
+      "id": "rusev",
+      "name": "Rusev",
+      "brand": "raw",
+      "overall": 79,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2025/04/Rusev_04212025rf_098_Profile--86d07e43e6fa49c789ee40bb7ec05827.png",
+      "birthYear": 1985
+    },
+    {
+      "id": "tyler-bate",
+      "name": "Bravo Americano",
+      "brand": "raw",
+      "overall": 78,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2025/04/Tyler_Bate_Profile--53d69e455da72c4fe66586bbe35170b4.png",
+      "birthYear": 1997
+    },
+    {
+      "id": "grayson-waller",
+      "name": "Grayson Waller",
+      "brand": "nxt",
+      "overall": 78,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/09/Grayson_PROFILE.png",
+      "birthYear": 1990
+    },
+    {
+      "id": "johnny-gargano",
+      "name": "Johnny Gargano",
+      "brand": "smackdown",
+      "overall": 78,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2024/03/Johnny_Gargano_PROFILE--a87f51a0e83fbba0e9c709ccee977fdd.png",
+      "birthYear": 1987
+    },
+    {
+      "id": "r-truth",
+      "name": "R-Truth",
+      "brand": "smackdown",
+      "overall": 78,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2025/06/Truth_06132025_00066_Profile--ed7c72fc8a8a610bf1101528d1e3f808.png",
+      "birthYear": 1972
+    },
+    {
+      "id": "pete-dunne",
+      "name": "Rayo Americano",
+      "brand": "raw",
+      "overall": 78,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2024/10/Pete_Dunne_PROFILE--a0ab480c2096125726af09aa74c705ec.png",
+      "birthYear": 1993
+    },
+    {
+      "id": "shinsuke-nakamura",
+      "name": "Shinsuke Nakamura",
+      "brand": "smackdown",
+      "overall": 78,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/09/shinsuke_PROFILE.png",
+      "birthYear": 1980
+    },
+    {
+      "id": "kyoki",
+      "name": "Kyoki",
+      "brand": "smackdown",
+      "overall": 77,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/11/kyoki_PROFILE.png",
+      "birthYear": 1989
+    },
+    {
+      "id": "joe-hendry",
+      "name": "Joe Hendry",
+      "brand": "raw",
+      "overall": 76,
+      "photo": null,
+      "birthYear": 1988
+    },
+    {
+      "id": "montez-ford",
+      "name": "Montez Ford",
+      "brand": "smackdown",
+      "overall": 76,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/07/PROFITS_05042026RW_4936_Profile.png",
+      "birthYear": 1990
+    },
+    {
+      "id": "otis",
+      "name": "Otis",
+      "brand": "raw",
+      "overall": 76,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/08/Otis_PROFILE.png",
+      "birthYear": 1991
+    },
+    {
+      "id": "angel",
+      "name": "Angel",
+      "brand": "smackdown",
+      "overall": 75,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/10/angel_PROFILE.png",
+      "birthYear": 1992
+    },
+    {
+      "id": "berto",
+      "name": "Berto",
+      "brand": "smackdown",
+      "overall": 75,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/10/berto_PROFILE.png",
+      "birthYear": 1995
+    },
+    {
+      "id": "jd-mcdonagh",
+      "name": "JD McDonagh",
+      "brand": "raw",
+      "overall": 75,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/08/JD_PROFILE.png",
+      "birthYear": 1990
+    },
+    {
+      "id": "kit-wilson",
+      "name": "Kit Wilson",
+      "brand": "smackdown",
+      "overall": 75,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/02/KitWilson_11072025ak_0140_Profile.png",
+      "birthYear": 2000
+    },
+    {
+      "id": "ricky-saints",
+      "name": "Ricky Saints",
+      "brand": "smackdown",
+      "overall": 75,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/07/Ricky-Saints_05142026RF_0880_Profile.png",
+      "birthYear": 1990
+    },
+    {
+      "id": "zilla-fatu",
+      "name": "Zilla Fatu",
+      "brand": "nxt",
+      "overall": 75,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/08/ZillaFatu_PROFILE.png",
+      "birthYear": 1999
+    },
+    {
+      "id": "tozawa",
+      "name": "Akira Tozawa",
+      "brand": "raw",
+      "overall": 74,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/07/Akira_Tozawa_PROFILE.png",
+      "birthYear": 1985
+    },
+    {
+      "id": "jackson-drake",
+      "name": "Jackson Drake",
+      "brand": "nxt",
+      "overall": 74,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/09/Jackson-Drake_09012026MP_0090_PROFILE.png",
+      "birthYear": 2003
+    },
+    {
+      "id": "joaquin-wilde",
+      "name": "Joaquin Wilde",
+      "brand": "raw",
+      "overall": 74,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/07/Joaquin_Wilde_PROFILE.png",
+      "birthYear": 1986
+    },
+    {
+      "id": "lucien-price",
+      "name": "Lucien Price",
+      "brand": "raw",
+      "overall": 74,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/11/Lucien_Price_PROFILE.png",
+      "birthYear": 1997
+    },
+    {
+      "id": "angelo-dawkins",
+      "name": "Angelo Dawkins",
+      "brand": "smackdown",
+      "overall": 73,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/07/PROFITS_05042026RW_5024_Profile.png",
+      "birthYear": 1990
+    },
+    {
+      "id": "axiom",
+      "name": "Axiom",
+      "brand": "smackdown",
+      "overall": 73,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/01/Axiom_Profile.png",
+      "birthYear": 1996
+    },
+    {
+      "id": "erik",
+      "name": "Erik",
+      "brand": "smackdown",
+      "overall": 73,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2025/07/War_Raiders_06162025_430_Profile--3101409b8c78a27fbcde137223bf196b.png",
+      "birthYear": 1984
+    },
+    {
+      "id": "ivar",
+      "name": "Ivar",
+      "brand": "smackdown",
+      "overall": 73,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2025/07/War_Raiders_06162025_143_Profile--173cd97e7faaff56c5a3d135d67db19c.png",
+      "birthYear": 1984
+    },
+    {
+      "id": "nathan-frazer",
+      "name": "Nathan Frazer",
+      "brand": "smackdown",
+      "overall": 73,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2025/08/nathan_PROFILE.png",
+      "birthYear": 1998
+    },
+    {
+      "id": "cruz-del-toro",
+      "name": "Cruz Del Toro",
+      "brand": "raw",
+      "overall": 72,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/07/Cruz_Del_Toro_05302026EG_0021_Profile.png",
+      "birthYear": 1991
+    },
+    {
+      "id": "dragon-lee",
+      "name": "Dragon Lee",
+      "brand": "raw",
+      "overall": 72,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2023/04/DragonLee_PROFILE--1f4a6234a174e11bd6c26fda0292e73f.png",
+      "birthYear": 1995
+    },
+    {
+      "id": "noam-dar",
+      "name": "Noam Dar",
+      "brand": "nxt",
+      "overall": 72,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/12/ULTRANUEVA_12132026HA_7980_Profile.png",
+      "birthYear": 1993
+    },
+    {
+      "id": "romeo-moreno",
+      "name": "Romeo Moreno",
+      "brand": "nxt",
+      "overall": 72,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/12/Romeo_Moreno_PROFILE.png",
+      "birthYear": 2002
+    },
+    {
+      "id": "shiloh-hill",
+      "name": "Shiloh Hill",
+      "brand": "nxt",
+      "overall": 70,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/03/shiloh_hill_PROFILE.png",
+      "birthYear": 1999
+    },
+    {
+      "id": "myles-borne",
+      "name": "Myles Borne",
+      "brand": "nxt",
+      "overall": 69,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2025/05/Myles_Borne_Profile--f79f37896292d97128949956f6a4e040.png",
+      "birthYear": 1999
+    },
+    {
+      "id": "naraku",
+      "name": "Naraku",
+      "brand": "nxt",
+      "overall": 68,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/05/Evil_PROFILE.png",
+      "birthYear": 1987
+    },
+    {
+      "id": "tony-dangelo",
+      "name": "Tony D'Angelo",
+      "brand": "nxt",
+      "overall": 67,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/04/tony_dangelo_PROFILE%202.png",
+      "birthYear": 1995
+    },
+    {
+      "id": "channing-stacks-lorenzo",
+      "name": "Channing \"Stacks\" Lorenzo",
+      "brand": "nxt",
+      "overall": 66,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/07/Channing-Lorenzo_05192026MP_063_Profile.png",
+      "birthYear": 1995
+    },
+    {
+      "id": "mason-rook",
+      "name": "Mason Rook",
+      "brand": "nxt",
+      "overall": 66,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/06/mason_rooks_PROFILE.png",
+      "birthYear": 1996
+    },
+    {
+      "id": "ricky-smokes",
+      "name": "Ricky Smokes",
+      "brand": "nxt",
+      "overall": 66,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/12/Ricky_Smokes_PROFILE.png",
+      "birthYear": 2000
+    },
+    {
+      "id": "shawn-spears",
+      "name": "Shawn Spears",
+      "brand": "nxt",
+      "overall": 66,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/07/Shawn_Spears_PROFILE.png",
+      "birthYear": 1981
+    },
+    {
+      "id": "brad-baylor",
+      "name": "Brad Baylor",
+      "brand": "nxt",
+      "overall": 65,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/08/The-Vanity-Project_02242026MP_1510_Profile.png",
+      "birthYear": 2004
+    },
+    {
+      "id": "lexis-king",
+      "name": "Lexis King",
+      "brand": "nxt",
+      "overall": 65,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/04/lexis_king_PROFILE.png",
+      "birthYear": 1993
+    },
+    {
+      "id": "dion-lennox",
+      "name": "Dion Lennox",
+      "brand": "nxt",
+      "overall": 64,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2025/12/Dion-Lennox_03182025MP_0010_Profile.png",
+      "birthYear": 1998
+    },
+    {
+      "id": "hank-walker",
+      "name": "Hank Walker",
+      "brand": "nxt",
+      "overall": 64,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/04/hank_PROFILE.png",
+      "birthYear": 1998
+    },
+    {
+      "id": "osiris-griffin",
+      "name": "Osiris Griffin",
+      "brand": "nxt",
+      "overall": 64,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2025/04/Osiris-Griffin_03182025MP_0016_Profile--c415f9efddd3b3880c05ad369582f19d.png",
+      "birthYear": null
+    },
+    {
+      "id": "saquon-shugars",
+      "name": "Saquon Shugars",
+      "brand": "nxt",
+      "overall": 64,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/10/Shaquon_Shugars_PROFILE.png",
+      "birthYear": 2000
+    },
+    {
+      "id": "ek-prosper",
+      "name": "EK Prosper",
+      "brand": "nxt",
+      "overall": 63,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/02/Eli-Knight_12172025MP_0068_Profile.png",
+      "birthYear": 2002
+    },
+    {
+      "id": "josh-briggs",
+      "name": "Josh Briggs",
+      "brand": "nxt",
+      "overall": 63,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2025/04/Josh_Briggs_PROFILE--1d2eb377803cab22377ffb4663ac3ceb.png",
+      "birthYear": 1993
+    },
+    {
+      "id": "niko-vance",
+      "name": "Niko Vance",
+      "brand": "nxt",
+      "overall": 63,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/07/Niko-Vance_05052026CK_4820_Profile.png",
+      "birthYear": 1999
+    },
+    {
+      "id": "sean-legacy",
+      "name": "Sean Legacy",
+      "brand": "nxt",
+      "overall": 63,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/01/Sean_Legacy_profile.png",
+      "birthYear": 1995
+    },
+    {
+      "id": "tank-ledger",
+      "name": "Tank Ledger",
+      "brand": "nxt",
+      "overall": 63,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/04/tank_PROFILE.png",
+      "birthYear": 1999
+    },
+    {
+      "id": "tristan-angels",
+      "name": "Tristan Angels",
+      "brand": "nxt",
+      "overall": 63,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/06/Nathan_ANgel_PROFILE.png",
+      "birthYear": 2003
+    },
+    {
+      "id": "charlie-dempsey",
+      "name": "Charlie Dempsey",
+      "brand": "nxt",
+      "overall": 62,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/05/Charlie_Dempsey_PROFILE.png",
+      "birthYear": 1996
+    },
+    {
+      "id": "cutler-james",
+      "name": "Cutler James",
+      "brand": "nxt",
+      "overall": 62,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2025/04/Cutler-James_03182025MP_0014_Profile--9a0e105835468fea5f342ebba1c422a6.png",
+      "birthYear": null
+    },
+    {
+      "id": "dorian-van-dux",
+      "name": "Dorian Van Dux",
+      "brand": "nxt",
+      "overall": 62,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/09/DorianVanDux_PROFILE.png",
+      "birthYear": 1996
+    },
+    {
+      "id": "elio-lefleur",
+      "name": "Elio LeFleur",
+      "brand": "nxt",
+      "overall": 62,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/03/Elio-Lefleur_02242026MP_2480_Profile.png",
+      "birthYear": 1998
+    },
+    {
+      "id": "tavion-heights",
+      "name": "Tavion Heights",
+      "brand": "nxt",
+      "overall": 62,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/all/2024/07/Tavion_Heights_PROFILE--4badfe17d2f5af5d25dac84c319871ff.png",
+      "birthYear": 1997
+    },
+    {
+      "id": "uriah-connors",
+      "name": "Uriah Connors",
+      "brand": "nxt",
+      "overall": 62,
+      "photo": "https://www.wwe.com/f/styles/talent_champion_m/public/2026/04/uriah_PROFILE.png",
+      "birthYear": 2002
+    }
+  ],
+  "champions": {
+    "world-heavyweight": [
+      "roman-reigns"
+    ],
+    "intercontinental": [
+      "chad-gable"
+    ],
+    "world-tag-team": [
+      "penta",
+      "jevon-evans"
+    ],
+    "undisputed-wwe": [
+      "sami-zayn"
+    ],
+    "united-states": [
+      "trick-williams"
+    ],
+    "wwe-tag-team": [
+      "tama-tonga",
+      "talla-tonga"
+    ],
+    "nxt-championship": [
+      "grayson-waller"
+    ],
+    "nxt-north-american": [
+      "jackson-drake"
+    ],
+    "nxt-tag-team": [
+      "noam-dar",
+      "romeo-moreno"
+    ]
+  },
+  "beltImages": {
+    "undisputed-wwe": "https://www.wwe.com/f/styles/wwe_16_9_s/public/all/2024/04/TITLE_04192023gd_0062_Fin--b4ea60da7626c3ce7fe770d2f0955917.png",
+    "world-heavyweight": "https://www.wwe.com/f/styles/wwe_16_9_s/public/all/2023/05/WWE_World_Championship--3f7deec341d4257875929ee8ab140834.png",
+    "intercontinental": "https://www.wwe.com/f/styles/wwe_16_9_s/public/all/2019/11/_Intercontinental_Title_Belts_1920x1080_updated--7d94c38bf0d90f5cb2f3bad36490dd70.png",
+    "united-states": "https://www.wwe.com/f/styles/wwe_16_9_s/public/all/2020/10/WWE_US_Championship--8a7032700a1cafff3403b6192157f15c.png",
+    "world-tag-team": "https://www.wwe.com/f/styles/wwe_16_9_s/public/all/2024/04/TITLES_03282024gd_0349_cropped_Fin_revisedA--4e2365ba0473f4c396c17b990a1950c5.png",
+    "wwe-tag-team": "https://www.wwe.com/f/styles/wwe_16_9_s/public/all/2024/04/TITLES_03212024gd_0025_crop_Fin_%282%29--03ef24470e34bc0f7065611873d7e8df.png",
+    "nxt-championship": "https://www.wwe.com/f/styles/wwe_16_9_s/public/all/2024/10/NXT_Champion--56965a73fd86a9d4ca0f42e525a1f0a1.png",
+    "nxt-north-american": "https://www.wwe.com/f/styles/wwe_16_9_s/public/all/2018/04/NXT_North_American_Championship--ce0883c1531cfc9330a5a50c8e82b44d.png",
+    "nxt-tag-team": "https://www.wwe.com/f/styles/wwe_16_9_s/public/all/2017/04/NXT_Tag_Team--ff5b24fcb35964613e5d0cb6f7e82e8a.png"
+  }
+}

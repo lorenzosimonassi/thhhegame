@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "data:wwe": "node scripts/import-wwe.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

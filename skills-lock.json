@@ -14,6 +14,13 @@
       "source": "Leonxlnx/taste-skill",
       "sourceType": "github"
     },
+    "game-feel": {
+      "commit": "47ad654288b1dfa9056d8109af64e0e337e9e4d9",
+      "computedHash": "46e1d4adef01ae2b63aa69ca6faa41d1830da3088a04f6655eeb1bc29e6c7cb2",
+      "skillPath": "skills/disciplines/game-feel/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
     "game-ui-ux": {
       "commit": "47ad654288b1dfa9056d8109af64e0e337e9e4d9",
       "computedHash": "0fb4cfd34e6781c2c87e1756f2ddf6e6374d498edffb288cbb195fea04fee39f",

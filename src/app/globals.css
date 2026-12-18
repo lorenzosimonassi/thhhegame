@@ -103,3 +103,12 @@
     @apply font-sans;
   }
 }
+/* Barra da temporada sendo simulada (animação da decisão). */
+@keyframes season-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
