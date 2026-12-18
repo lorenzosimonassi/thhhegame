@@ -2,21 +2,13 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 
-import type { ArchetypeId, Attributes } from "./data";
-
-export interface Fighter {
-  ringName: string;
-  nickname: string | null;
-  countryCode: string;
-  archetypeId: ArchetypeId;
-  themeId: string;
-  age: number;
-  attributes: Attributes;
-}
+import { createCareer, resolveYear } from "./engine";
+import type { CareerState, FighterIdentity } from "./types";
 
 interface GameState {
-  fighter: Fighter | null;
-  startCareer: (fighter: Fighter) => void;
+  career: CareerState | null;
+  startCareer: (identity: FighterIdentity) => void;
+  decide: (accepted: boolean) => void;
   resetCareer: () => void;
 }
 
@@ -27,14 +19,16 @@ const GameContext = createContext<GameState | null>(null);
  * começa uma carreira nova (decisão de design).
  */
 export function GameProvider({ children }: { children: ReactNode }) {
-  const [fighter, setFighter] = useState<Fighter | null>(null);
+  const [career, setCareer] = useState<CareerState | null>(null);
 
   return (
     <GameContext
       value={{
-        fighter,
-        startCareer: setFighter,
-        resetCareer: () => setFighter(null),
+        career,
+        startCareer: (identity) =>
+          setCareer(createCareer(identity, Math.floor(Math.random() * 2 ** 31))),
+        decide: (accepted) => setCareer((c) => (c ? resolveYear(c, accepted) : c)),
+        resetCareer: () => setCareer(null),
       }}
     >
       {children}

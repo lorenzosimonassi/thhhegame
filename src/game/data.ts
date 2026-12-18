@@ -102,3 +102,92 @@ export function overallOf(attributes: Attributes): number {
   const values = Object.values(attributes);
   return Math.round(values.reduce((sum, v) => sum + v, 0) / values.length);
 }
+
+// ---------------------------------------------------------------------------
+// Carreira: marcas, cinturões e elenco.
+// O elenco é provisório e fictício (Rex Calloway vem do protótipo). Quando os
+// dados da WWE entrarem pelo banco, eles substituem estas listas no mesmo formato.
+
+export type BrandId = "territorio" | "segunda" | "sexta" | "japao";
+
+export const BRANDS: Record<BrandId, { name: string; mainRoster: boolean }> = {
+  territorio: { name: "Território", mainRoster: false },
+  segunda: { name: "Segunda Pesada", mainRoster: true },
+  sexta: { name: "Sexta Explosiva", mainRoster: true },
+  japao: { name: "Turnê no Japão", mainRoster: false },
+};
+
+export type BeltId = "territorio" | "nacional" | "duplas" | "mundial";
+
+export interface Belt {
+  id: BeltId;
+  name: string;
+  shortName: string;
+  icon: string;
+  miniIcon: string;
+}
+
+export const BELTS: Belt[] = [
+  {
+    id: "territorio",
+    name: "Campeonato do Território",
+    shortName: "Camp. do Território",
+    icon: "/figma/belts/territorio.svg",
+    miniIcon: "/figma/belts/mini-territorio.svg",
+  },
+  {
+    id: "nacional",
+    name: "Campeonato Nacional",
+    shortName: "Campeonato Nacional",
+    icon: "/figma/belts/nacional.svg",
+    miniIcon: "/figma/belts/mini-nacional.svg",
+  },
+  {
+    id: "duplas",
+    name: "Campeonato de Duplas",
+    shortName: "Camp. de Duplas",
+    icon: "/figma/belts/duplas.svg",
+    miniIcon: "/figma/belts/mini-duplas.svg",
+  },
+  {
+    id: "mundial",
+    name: "Campeonato Mundial",
+    shortName: "Campeonato Mundial",
+    // O Figma só tem a versão bloqueada; ao conquistar, o tile perde o apagado.
+    icon: "/figma/belts/mundial-bloqueado.svg",
+    miniIcon: "/figma/belts/mini-nacional.svg",
+  },
+];
+
+export const LOCKED_WORLD_BELT_ICON = "/figma/belts/mundial-bloqueado.svg";
+
+export interface RosterWrestler {
+  id: string;
+  name: string;
+  overall: number;
+}
+
+export const ROSTER: RosterWrestler[] = [
+  { id: "rex-calloway", name: "Rex Calloway", overall: 74 },
+  { id: "dante-vega", name: "Dante Vega", overall: 82 },
+  { id: "marcus-steele", name: "Marcus Steele", overall: 88 },
+  { id: "kenji-arata", name: "Kenji Arata", overall: 79 },
+  { id: "bruno-ferraz", name: "Bruno Ferraz", overall: 71 },
+  { id: "silas-crowe", name: "Silas Crowe", overall: 77 },
+  { id: "tommy-blaze", name: "Tommy Blaze", overall: 68 },
+  { id: "viktor-hale", name: "Viktor Hale", overall: 85 },
+  { id: "jax-mercer", name: "Jax Mercer", overall: 66 },
+  { id: "omar-raines", name: "Omar Raines", overall: 80 },
+  { id: "leo-santana", name: "Leo Santana", overall: 73 },
+  { id: "cole-hardy", name: "Cole Hardy", overall: 69 },
+  { id: "ryder-knox", name: "Ryder Knox", overall: 76 },
+  { id: "mateo-cruz", name: "Mateo Cruz", overall: 72 },
+  { id: "grant-wolfe", name: "Grant Wolfe", overall: 90 },
+  { id: "nico-sterling", name: "Nico Sterling", overall: 64 },
+];
+
+/** Ano da estreia (a carreira começa na temporada atual). */
+export const DEBUT_YEAR = 2026;
+export const RETIREMENT_AGE = 60;
+export const MAX_FRIENDS = 4;
+export const MAX_ENEMIES = 4;

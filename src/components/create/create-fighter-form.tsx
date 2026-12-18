@@ -3,8 +3,9 @@
 /* eslint-disable @next/next/no-img-element -- SVGs pequenos do Figma, sem otimização necessária */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useMemo, useState, type ReactNode } from "react";
+import { useId, useMemo, useState } from "react";
 
+import { Tile } from "@/components/game/tile";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -89,8 +90,6 @@ export function CreateFighterForm() {
       countryCode,
       archetypeId,
       themeId,
-      age: DEBUT_AGE,
-      attributes: { ...archetype.attributes },
     });
     router.push("/carreira");
   }
@@ -362,44 +361,6 @@ export function CreateFighterForm() {
         </Button>
       </div>
     </form>
-  );
-}
-
-function Tile({
-  title,
-  titleId,
-  className,
-  compactTitle,
-  children,
-}: {
-  title?: string;
-  titleId?: string;
-  className?: string;
-  /** Esconde o título (mantendo-o para leitores de tela) em telas baixas. */
-  compactTitle?: boolean;
-  children: ReactNode;
-}) {
-  return (
-    <section
-      aria-labelledby={titleId}
-      className={cn(
-        "flex min-w-0 flex-col gap-2.5 border-2 border-[#2a2a2a] bg-[#151515] p-3.5 shadow-[6px_6px_0_black] lg:min-h-0",
-        className,
-      )}
-    >
-      {title && (
-        <h2
-          id={titleId}
-          className={cn(
-            "w-fit border-b-3 border-primary pb-1 font-display text-xl tracking-[0.04em] text-cream uppercase",
-            compactTitle && "lg:[@media(max-height:700px)]:sr-only",
-          )}
-        >
-          {title}
-        </h2>
-      )}
-      {children}
-    </section>
   );
 }
 
