@@ -4,7 +4,7 @@ import Link from "next/link";
 import { CreateFighterForm } from "@/components/create/create-fighter-form";
 
 export const metadata: Metadata = {
-  title: "Nova carreira — Main Event",
+  title: "Nova carreira — Thhhe Game",
 };
 
 /**
@@ -19,10 +19,10 @@ export default function CreateFighterPage() {
           <Link
             href="/"
             className="font-display text-[26px] tracking-[0.02em]"
-            aria-label="Main Event — voltar ao início"
+            aria-label="Thhhe Game — voltar ao início"
           >
-            <span className="text-cream">MAIN</span>{" "}
-            <span className="text-primary">EVENT</span>
+            <span className="text-cream">THHHE</span>{" "}
+            <span className="text-primary">GAME</span>
           </Link>
           <h1 className="font-display text-[clamp(26px,2.6vw,38px)] leading-none text-cream">
             DEFINA SUA IDENTIDADE

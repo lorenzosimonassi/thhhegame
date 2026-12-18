@@ -24,7 +24,7 @@ const permanentMarker = Permanent_Marker({
 });
 
 export const metadata: Metadata = {
-  title: "Main Event — Modo Carreira",
+  title: "Thhhe Game — Modo Carreira",
   description:
     "Crie seu lutador e decida cada ano da carreira, dos 23 aos 60 anos.",
 };

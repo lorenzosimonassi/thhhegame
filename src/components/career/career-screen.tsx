@@ -45,8 +45,8 @@ function useDemoCareer() {
 function Header() {
   return (
     <header className="flex items-center justify-between gap-6 border-b-3 border-primary bg-black px-4 py-3 sm:px-8 xl:px-[52px]">
-      <Link href="/" className="font-display text-[28px] leading-none tracking-[0.02em]" aria-label="Main Event — início">
-        <span className="text-cream">MAIN</span> <span className="text-primary">EVENT</span>
+      <Link href="/" className="font-display text-[28px] leading-none tracking-[0.02em]" aria-label="Thhhe Game — início">
+        <span className="text-cream">THHHE</span> <span className="text-primary">GAME</span>
       </Link>
       <Link
         href="/criar"

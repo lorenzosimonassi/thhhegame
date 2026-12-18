@@ -17,7 +17,7 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
-        // Botões de arcade do Main Event (protótipo Figma)
+        // Botões de arcade do Thhhe Game (protótipo Figma)
         arcade:
           "rounded-none border-3 border-black bg-primary font-display tracking-[0.06em] text-primary-foreground shadow-[7px_7px_0_var(--cream)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[9px_9px_0_var(--cream)] active:translate-x-1 active:translate-y-1 active:shadow-[3px_3px_0_var(--cream)]",
         "arcade-outline":
