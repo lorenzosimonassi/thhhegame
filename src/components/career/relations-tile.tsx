@@ -25,7 +25,7 @@ function Slots({
       <p
         className={cn(
           "mb-1.5 text-[11px] font-extrabold tracking-[0.16em] uppercase",
-          tone === "friend" ? "text-cream" : "text-[#ff5a4e]",
+          tone === "friend" ? "text-cream" : "text-bad-bright",
         )}
       >
         {label} <span className="text-ash">{ids.length}/{max}</span>
@@ -36,7 +36,7 @@ function Slots({
             key={id}
             className={cn(
               "flex min-w-0 items-center gap-1.5 border-l-3 bg-ink pr-2 text-xs font-bold text-cream",
-              tone === "friend" ? "border-cream" : "border-primary",
+              tone === "friend" ? "border-cream" : "border-bad",
             )}
             title={wrestlerName(career, id)}
           >
@@ -49,7 +49,7 @@ function Slots({
               className="h-7 w-7 shrink-0 bg-[#1c1c1c] object-cover object-top"
             />
             <span className="truncate py-1">{wrestlerName(career, id)}</span>
-            {id === partnerId && <span className="text-[#ff5a4e]">★</span>}
+            {id === partnerId && <span className="text-primary-bright">★</span>}
           </li>
         ))}
         {Array.from({ length: empty }, (_, i) => (

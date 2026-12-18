@@ -6,7 +6,7 @@ import type { CareerState } from "@/game/types";
 import { holderName, holdsBelt } from "@/game/world";
 import { cn } from "@/lib/utils";
 
-const ROWS: Exclude<BrandId, "japao">[] = ["nxt", "raw", "smackdown"];
+const ROWS: BrandId[] = ["nxt", "raw", "smackdown"];
 // Ordem dentro de cada marca: o principal primeiro.
 const TIER_ORDER = { mundial: 0, nxt: 0, secundario: 1, duplas: 2 } as const;
 
@@ -16,7 +16,7 @@ const TIER_ORDER = { mundial: 0, nxt: 0, secundario: 1, duplas: 2 } as const;
  */
 export function BeltsTile({ career }: { career: CareerState }) {
   const stats = reignStats(career);
-  const home = career.brand === "japao" ? career.homeBrand : career.brand;
+  const home = career.brand;
 
   return (
     <Tile
@@ -36,11 +36,11 @@ export function BeltsTile({ career }: { career: CareerState }) {
         {ROWS.map((brand) => {
           const belts = BELTS.filter((b) => b.brand === brand).sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
           return (
-            <div key={brand} className="grid grid-cols-[76px_repeat(3,minmax(0,1fr))] items-stretch gap-1.5">
+            <div key={brand} data-show={brand} className="grid grid-cols-[76px_repeat(3,minmax(0,1fr))] items-stretch gap-1.5">
               <p
                 className={cn(
                   "flex items-center font-display text-[15px] leading-none uppercase",
-                  brand === home ? "text-[#ff5a4e]" : "text-ash",
+                  brand === home ? "text-primary-bright" : "text-ash",
                 )}
               >
                 {BRANDS[brand].name}
@@ -54,7 +54,7 @@ export function BeltsTile({ career }: { career: CareerState }) {
                     title={belt.name}
                     className={cn(
                       "relative flex min-w-0 items-center gap-2 border-2 px-1.5 py-1",
-                      holding ? "border-primary bg-[#2a1210]" : "border-black bg-[#1c1c1c]",
+                      holding ? "border-primary bg-primary-deep" : "border-black bg-[#1c1c1c]",
                     )}
                   >
                     <RemoteImg
@@ -72,7 +72,7 @@ export function BeltsTile({ career }: { career: CareerState }) {
                       <span
                         className={cn(
                           "block truncate text-xs leading-tight font-bold",
-                          holding ? "text-[#ff5a4e]" : "text-cream",
+                          holding ? "text-primary-bright" : "text-cream",
                         )}
                       >
                         {holding ? "VOCÊ" : holderName(career, career.champions[belt.id])}
@@ -80,7 +80,7 @@ export function BeltsTile({ career }: { career: CareerState }) {
                     </span>
                     {reigns > 0 && (
                       <span
-                        className="absolute top-0 right-0 bg-primary px-1 font-mono text-sm leading-tight text-white"
+                        className="absolute top-0 right-0 bg-primary px-1 font-mono text-sm leading-tight text-primary-foreground"
                         aria-label={`${reigns} ${reigns === 1 ? "reinado seu" : "reinados seus"}`}
                       >
                         ×{reigns}

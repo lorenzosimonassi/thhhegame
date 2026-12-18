@@ -1,6 +1,7 @@
 import {
   ARCHETYPES,
   BELTS,
+  BRANDS,
   BELT_TIERS,
   DEBUT_AGE,
   DEBUT_YEAR,
@@ -25,6 +26,7 @@ import {
   type InjuryType,
   type RollMode,
 } from "./development";
+import { buildMatch } from "./match";
 import { generateProposal } from "./proposals";
 import { clamp, randInt, rngForYear, type Rng } from "./rng";
 import type { CareerState, FighterIdentity, OutcomeOption, YearResult } from "./types";
@@ -36,7 +38,6 @@ import {
   holdsBelt,
   initialRoster,
   passBelt,
-  simulateWorld,
   updateChampions,
   wrestlerOverall,
 } from "./world";
@@ -55,7 +56,6 @@ export function createCareer(identity: FighterIdentity, seed: number): CareerSta
     year: DEBUT_YEAR,
     age: DEBUT_AGE,
     brand: "nxt",
-    homeBrand: "nxt",
     alignment: "face",
     popularity: 20,
     focus: "none",
@@ -73,6 +73,8 @@ export function createCareer(identity: FighterIdentity, seed: number): CareerSta
     lastSummary: null,
     lastResult: null,
     retired: false,
+    peakAge: DEBUT_AGE,
+    briefcase: null,
   };
   state.proposal = generateProposal(state, rngForYear(seed, -1));
   state.recentKinds.push(state.proposal.kind);
@@ -143,7 +145,14 @@ interface Effect {
   injury: InjuryType | null;
   /** Fração das lutas normais do ano. */
   matchesFactor: number;
-  seasonBrand: BrandId | null;
+}
+
+/** Ao trocar de show, os cinturões do show antigo ficam para trás. */
+function moveToShow(state: CareerState, rng: Rng, target: BrandId) {
+  for (const belt of BELTS.filter((b) => b.brand !== target)) {
+    if (holdsBelt(state, belt.id)) endReign(state, belt.id, rng, randInt(rng, 30, 200));
+  }
+  state.brand = target;
 }
 
 /** Efeitos colaterais de cada desfecho, além do OVR e da popularidade da tela. */
@@ -156,7 +165,6 @@ function applySideEffects(state: CareerState, outcome: OutcomeOption, rng: Rng):
     mode: outcome.tone === "bad" ? "disadvantage" : "normal",
     injury: null,
     matchesFactor: 1,
-    seasonBrand: null,
   };
 
   switch (`${p.kind}:${outcome.id}`) {
@@ -175,7 +183,32 @@ function applySideEffects(state: CareerState, outcome: OutcomeOption, rng: Rng):
       effect.focus = ["tec", "vel"];
       break;
     case "promo:aprende":
+    case "promo:natural":
+    case "manager:voz":
+    case "figurino:iconico":
+    case "entrada:arena":
+    case "gimmick:icone":
       effect.focus = ["car"];
+      break;
+    case "manager:topo":
+      effect.focus = ["car"];
+      effect.mode = "advantage";
+      if (BRANDS[state.brand].mainRoster) state.focus = "mundial";
+      break;
+    case "moveset:marca":
+    case "moveset:refina":
+    case "academia:lota":
+      effect.focus = ["tec", "vel"];
+      break;
+    case "familia:casa":
+    case "familia:cuida":
+      effect.matchesFactor = 0.7;
+      break;
+    case "familia:homenagem":
+      effect.mode = "advantage";
+      break;
+    case "luta-titulo:vence":
+      winBelt(state, p.beltId!, rng);
       break;
     case "fisio:cuida":
       state.injuryShield = 3;
@@ -189,6 +222,7 @@ function applySideEffects(state: CareerState, outcome: OutcomeOption, rng: Rng):
       effect.mode = "advantage";
       break;
     case "carga:poupa":
+    case "carga:sumido":
       effect.matchesFactor = 0.75;
       break;
     case "carga:lesao":
@@ -199,27 +233,28 @@ function applySideEffects(state: CareerState, outcome: OutcomeOption, rng: Rng):
       effect.injury = injuryById(p.injuryId!);
       effect.quality = -1;
       break;
-    case "vaias:troca":
+    case "vaias:recomeco":
+    case "vaias:perdido":
     case "troca-marca:destaque":
     case "troca-marca:perdido":
-      state.brand = state.homeBrand = p.targetBrand!;
+      moveToShow(state, rng, p.targetBrand!);
       break;
     case "convocacao:estreia":
     case "convocacao:sofre":
       // Quem sobe do NXT deixa os cinturões do NXT para trás.
-      for (const belt of BELTS.filter((b) => b.brand === "nxt")) {
-        if (holdsBelt(state, belt.id)) endReign(state, belt.id, rng, randInt(rng, 30, 200));
-      }
-      state.brand = state.homeBrand = p.targetBrand!;
+      moveToShow(state, rng, p.targetBrand!);
       effect.mode = outcome.id === "estreia" ? "advantage" : "normal";
       break;
     case "japao:evolui":
-      effect.seasonBrand = "japao";
       effect.focus = ["tec", "res"];
       effect.mode = "advantage";
+      effect.matchesFactor = 0.75;
       break;
     case "japao:esquecido":
-      effect.seasonBrand = "japao";
+      effect.matchesFactor = 0.75;
+      break;
+    case "mitb:maleta":
+      state.briefcase = state.year;
       break;
     case "foco-mundial:candidato":
     case "foco-mundial:cobranca":
@@ -231,6 +266,7 @@ function applySideEffects(state: CareerState, outcome: OutcomeOption, rng: Rng):
       state.focus = "duplas";
       break;
     case "dupla:traicao":
+    case "dupla:magoa":
     case "faccao:ofende":
     case "rivalidade:fogo":
     case "rivalidade:morna":
@@ -256,7 +292,7 @@ function applySideEffects(state: CareerState, outcome: OutcomeOption, rng: Rng):
 function winBelt(state: CareerState, belt: BeltId, rng: Rng) {
   const tag = beltById(belt).tier === "duplas";
   state.champions[belt] = tag && state.tagPartnerId ? ["player", state.tagPartnerId] : ["player"];
-  state.reigns.push({ beltId: belt, startYear: state.year, days: randInt(rng, 60, 300), active: true });
+  state.reigns.push({ beltId: belt, startYear: state.year, days: randInt(rng, 20, 100), active: true });
 }
 
 function endReign(state: CareerState, belt: BeltId, rng: Rng, extraDays: number) {
@@ -284,6 +320,10 @@ function bestChallenger(state: CareerState, belt: BeltId): number {
     .reduce((m, w) => Math.max(m, w.overall), 0);
 }
 
+/** Etapas da temporada, cada uma com defesas e disputas: dá para ganhar, perder e reconquistar no mesmo ano. */
+const SEGMENTS = 3;
+const SEGMENT_DAYS = 120;
+
 /** Até que posição do ranking da marca dá para disputar cada nível. */
 const CONTENTION: Record<BeltTier, number> = { mundial: 3, nxt: 3, secundario: 8, duplas: 10 };
 
@@ -293,7 +333,6 @@ const CONTENTION: Record<BeltTier, number> = { mundial: 3, nxt: 3, secundario: 8
  */
 function seasonTitles(state: CareerState, rng: Rng, overall: number, quality: number): BeltId | null {
   const brand = state.brand;
-  if (brand === "japao") return null;
   const score = contenderScore(state, overall);
   const rank = brandRank(state, overall);
   const partner = state.tagPartnerId ? findWrestler(state, state.tagPartnerId) : undefined;
@@ -312,9 +351,10 @@ function seasonTitles(state: CareerState, rng: Rng, overall: number, quality: nu
     }
     const window = CONTENTION[tier] + (tier === "mundial" && state.focus === "mundial" ? 2 : 0);
     if (myRank > window) continue;
-    const baseChance = tier === "mundial" ? 0.3 : 0.4;
-    const chance = clamp(baseChance + (myScore - holderOvr(state, belt.id)) * 0.04 + quality * 0.08, 0.05, 0.8);
-    if (rng() < chance) return belt.id;
+    const baseChance = tier === "mundial" ? 0.22 : 0.3;
+    const yearly = clamp(baseChance + (myScore - holderOvr(state, belt.id)) * 0.04 + quality * 0.08, 0.05, 0.8);
+    // A temporada tem várias chances (uma por etapa): a do ano se divide entre elas.
+    if (rng() < 1 - (1 - yearly) ** (1 / SEGMENTS)) return belt.id;
   }
   return null;
 }
@@ -339,8 +379,12 @@ export function resolveYear(previous: CareerState, accepted: boolean): CareerSta
   if (proposal.refuse.length === 0) accepted = true;
   const options = accepted ? proposal.accept : proposal.refuse;
   const outcome = rollOutcome(rng, options);
+  // Luta especial: o roteiro sai antes do cinturão trocar de mãos (com os campeões de agora).
+  const match =
+    proposal.kind === "luta-titulo" && accepted
+      ? buildMatch(state, rngForYear(state.seed, state.year + 7000), proposal.beltId!, outcome.id === "vence", proposal.accept[0].chance)
+      : null;
   const effect = applySideEffects(state, outcome, rng);
-  const seasonBrand = effect.seasonBrand ?? state.brand;
   const ovrBefore = overallOf(previous.attributes);
   const popBefore = previous.popularity;
 
@@ -358,10 +402,13 @@ export function resolveYear(previous: CareerState, accepted: boolean): CareerSta
     state.age,
   );
   const ovrAfter = overallOf(state.attributes);
-  state.peakOverall = Math.max(state.peakOverall, ovrAfter);
+  if (ovrAfter > state.peakOverall) {
+    state.peakOverall = ovrAfter;
+    state.peakAge = state.age;
+  }
 
   // Lutas e vitórias.
-  let matches = seasonBrand === "japao" ? randInt(rng, 30, 40) : randInt(rng, 38, 52);
+  let matches = randInt(rng, 38, 52);
   matches = Math.max(1, Math.round(matches * effect.matchesFactor));
   const winRate = clamp(
     0.45 + (ovrBefore - 62) * 0.01 + effect.quality * 0.06 + (rng() - 0.5) * 0.06,
@@ -370,36 +417,38 @@ export function resolveYear(previous: CareerState, accepted: boolean): CareerSta
   );
   const wins = Math.round(matches * winRate);
 
-  // O mundo anda: o elenco envelhece, se aposenta, o NXT promove.
-  simulateWorld(state, rng);
 
-  // Defesas dos cinturões que você segura: perde quando aparece alguém mais forte.
+  // A temporada em etapas: defesas dos seus cinturões, depois as suas disputas.
   const beltsLost: BeltId[] = [];
   const score = contenderScore(state, ovrAfter);
-  for (const reign of state.reigns.filter((r) => r.active)) {
-    const belt = beltById(reign.beltId);
-    const partner = state.tagPartnerId ? findWrestler(state, state.tagPartnerId) : undefined;
-    const lostPartner = belt.tier === "duplas" && (!partner || partner.retired);
-    const keepChance = clamp(0.6 + (score - bestChallenger(state, belt.id)) * 0.04, 0.2, 0.92);
-    const keep = !lostPartner && seasonBrand !== "japao" && rng() < keepChance;
-    if (keep) reign.days += 365;
-    else {
-      endReign(state, reign.beltId, rng, randInt(rng, 30, 330));
-      beltsLost.push(reign.beltId);
+  // Suspenso ou machucado quase o ano todo: fica fora da disputa.
+  const contending = effect.matchesFactor >= 0.4;
+  for (let segment = 0; segment < SEGMENTS; segment++) {
+    for (const reign of state.reigns.filter((r) => r.active)) {
+      const belt = beltById(reign.beltId);
+      const partner = state.tagPartnerId ? findWrestler(state, state.tagPartnerId) : undefined;
+      const lostPartner = belt.tier === "duplas" && (!partner || partner.retired);
+      const yearlyKeep = clamp(0.6 + (score - bestChallenger(state, belt.id)) * 0.04, 0.2, 0.92);
+      const keep = !lostPartner && (!contending || rng() < yearlyKeep ** (1 / SEGMENTS));
+      if (keep) reign.days += SEGMENT_DAYS;
+      else {
+        endReign(state, reign.beltId, rng, randInt(rng, 10, SEGMENT_DAYS - 10));
+        beltsLost.push(reign.beltId);
+      }
     }
+    // Cinturões do elenco: vagos ganham dono, campeões fracos caem (uma vez por ano).
+    if (segment === 0) updateChampions(state, rng);
+    if (!contending) continue;
+    const won = seasonTitles(state, rng, ovrAfter, effect.quality);
+    if (won) winBelt(state, won, rng);
   }
-
-  // Cinturões do elenco: vagos ganham dono, campeões fracos caem.
-  updateChampions(state, rng);
-
-  // Você na disputa: a temporada pode te dar um cinturão.
-  const beltWon = seasonTitles(state, rng, ovrAfter, effect.quality);
-  if (beltWon) winBelt(state, beltWon, rng);
+  // Tudo que você conquistou no ano, cash-in incluído.
+  const beltsWon = state.reigns.filter((r) => r.startYear === state.year).map((r) => r.beltId);
 
   // Popularidade: o efeito da escolha, o título, e uma leve volta ao meio (o público esquece).
   const drift = Math.round((50 - state.popularity) * 0.12);
   state.popularity = clamp(
-    state.popularity + (outcome.pop ?? 0) + effect.quality * 2 + (beltWon ? 6 : 0) + drift + randInt(rng, -2, 2),
+    state.popularity + (outcome.pop ?? 0) + effect.quality * 2 + Math.min(2, beltsWon.length) * 6 + drift + randInt(rng, -2, 2),
     0,
     100,
   );
@@ -413,19 +462,22 @@ export function resolveYear(previous: CareerState, accepted: boolean): CareerSta
   state.timeline.push({
     year: state.year,
     age: state.age,
-    brand: seasonBrand,
+    brand: state.brand,
     overall: ovrAfter,
     matches,
     wins,
     losses: matches - wins,
     decision,
-    beltWon,
+    beltsWon,
   });
   state.lastSummary = `${state.year}: ${decision} · ${formatOvrChange(ovrAfter - ovrBefore)}`;
-  state.brand = state.homeBrand;
+  // A maleta vale por duas temporadas depois de conquistada.
+  const briefcaseWon = state.briefcase === state.year;
+  if (state.briefcase !== null && state.year - state.briefcase >= 2) state.briefcase = null;
 
   const retiring = state.age >= RETIREMENT_AGE;
   state.lastResult = {
+    kind: "season",
     year: state.year,
     accepted,
     options,
@@ -437,8 +489,10 @@ export function resolveYear(previous: CareerState, accepted: boolean): CareerSta
     matches,
     wins,
     losses: matches - wins,
-    beltWon,
+    beltsWon,
     beltsLost,
+    briefcaseWon,
+    match,
     injury: effect.injury?.name ?? null,
     retired: retiring,
   } satisfies YearResult;
@@ -452,6 +506,67 @@ export function resolveYear(previous: CareerState, accepted: boolean): CareerSta
   state.year += 1;
   state.proposal = generateProposal(state, rngForYear(state.seed, state.year + 5000));
   state.recentKinds = [...state.recentKinds, state.proposal.kind].slice(-12);
+  return state;
+}
+
+// ---------------------------------------------------------------------------
+// Money in the Bank: com a maleta, você escolhe um cinturão e tenta roubá-lo.
+
+export const CASH_IN_CHANCE = 0.85;
+
+/** Último ano em que a maleta ainda pode ser usada. */
+export function briefcaseDeadline(state: CareerState): number | null {
+  return state.briefcase === null ? null : state.briefcase + 2;
+}
+
+/** Cinturões do seu show que dá para atacar com a maleta. */
+export function cashInTargets(state: CareerState): BeltId[] {
+  if (state.briefcase === null || state.retired) return [];
+  const partner = state.tagPartnerId ? findWrestler(state, state.tagPartnerId) : undefined;
+  return BELTS.filter(
+    (b) =>
+      b.brand === state.brand &&
+      !holdsBelt(state, b.id) &&
+      (b.tier !== "duplas" || (partner && !partner.retired && partner.brand === state.brand)),
+  ).map((b) => b.id);
+}
+
+/** Usa a maleta: 85% de chance de sair com o cinturão. Não avança o ano. */
+export function cashIn(previous: CareerState, belt: BeltId): CareerState {
+  if (!cashInTargets(previous).includes(belt)) return previous;
+  const state: CareerState = structuredClone(previous);
+  const rng = rngForYear(state.seed, state.year + 9000);
+  const options: OutcomeOption[] = [
+    { id: "rouba", label: "Rouba o cinturão", chance: CASH_IN_CHANCE, tone: "good", pop: 5 },
+    { id: "falha", label: "O campeão escapa", chance: 1 - CASH_IN_CHANCE, tone: "bad", pop: -4 },
+  ];
+  const outcome = rollOutcome(rng, options);
+  const ovr = overallOf(state.attributes);
+  const popBefore = state.popularity;
+  state.briefcase = null;
+  const won = outcome.id === "rouba";
+  if (won) winBelt(state, belt, rng);
+  state.popularity = clamp(state.popularity + (outcome.pop ?? 0), 0, 100);
+  state.lastResult = {
+    kind: "cashin",
+    year: state.year,
+    accepted: true,
+    options,
+    outcome,
+    ovrBefore: ovr,
+    ovrAfter: ovr,
+    popBefore,
+    popAfter: state.popularity,
+    matches: 1,
+    wins: won ? 1 : 0,
+    losses: won ? 0 : 1,
+    beltsWon: won ? [belt] : [],
+    beltsLost: [],
+    briefcaseWon: false,
+    match: null,
+    injury: null,
+    retired: false,
+  };
   return state;
 }
 
@@ -480,3 +595,27 @@ export function reignStats(state: CareerState) {
   return { counts, byBelt, longest, total: state.reigns.length };
 }
 
+
+/** Hall da Fama: precisa de títulos mundiais, de um ápice enorme, ou de muitos reinados. */
+export function careerLegacy(state: CareerState) {
+  const stats = reignStats(state);
+  const world = stats.counts.mundial;
+  const reasons: string[] = [];
+  if (world >= 2) reasons.push(`${world}× campeão mundial`);
+  else if (world === 1 && state.peakOverall >= 91) reasons.push(`campeão mundial com ápice de ${state.peakOverall}`);
+  if (state.peakOverall >= 95) reasons.push(`ápice de ${state.peakOverall} de OVR`);
+  if (stats.total >= 8) reasons.push(`${stats.total} reinados`);
+  const titles = BELTS.filter((b) => stats.byBelt[b.id] > 0)
+    .map((b) => ({ belt: b, count: stats.byBelt[b.id] }))
+    .sort((a, b) => b.count - a.count);
+  return {
+    hallOfFame: reasons.length > 0,
+    reasons,
+    peakOverall: state.peakOverall,
+    peakAge: state.peakAge,
+    peakYear: DEBUT_YEAR + (state.peakAge - DEBUT_AGE),
+    titles,
+    totalReigns: stats.total,
+    longestReign: stats.longest,
+  };
+}

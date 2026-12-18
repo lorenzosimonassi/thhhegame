@@ -1,19 +1,11 @@
-// O mundo em volta do jogador: o elenco envelhece, evolui, se aposenta, o NXT
-// promove gente e novatos (fictícios) chegam. Os cinturões trocam de dono de um jeito
-// que faz sentido: quem tem o OVR mais alto da marca tende a virar campeão.
+// O mundo em volta do jogador: o elenco real da WWE, congelado no tempo. Ninguém
+// envelhece, se aposenta ou muda de OVR: são sempre os mesmos lutadores em cada show.
+// Os cinturões trocam de dono de um jeito que faz sentido: quem tem o OVR mais alto
+// do show tende a virar campeão.
 
 import { BELTS, ROSTER, beltById, type BeltId, type BeltTier, type BrandId } from "./data";
-import { clamp, pick, randInt, type Rng } from "./rng";
+import { clamp, type Rng } from "./rng";
 import type { CareerState, LiveWrestler } from "./types";
-
-type RosterBrand = LiveWrestler["brand"];
-const MAIN_BRANDS: RosterBrand[] = ["raw", "smackdown"];
-
-/** Tamanho mínimo de cada elenco: abaixo disso, o NXT promove ou chegam novatos. */
-const MIN_MAIN = 26;
-const MIN_NXT = 26;
-/** O elenco nunca passa de 97: o 99 fica para o jogador. */
-const ROSTER_MAX_OVR = 97;
 
 function hash(text: string): number {
   let h = 2166136261;
@@ -21,6 +13,7 @@ function hash(text: string): number {
   return h >>> 0;
 }
 
+/** O elenco real, igual do primeiro ao último ano da carreira. */
 export function initialRoster(debutYear: number): LiveWrestler[] {
   return ROSTER.map((w) => ({
     id: w.id,
@@ -79,93 +72,9 @@ export function contenderScore(state: CareerState, overall: number): number {
 
 /** Posição do jogador no ranking da marca (1 = o melhor). */
 export function brandRank(state: CareerState, overall: number): number {
-  const brand = state.brand === "japao" ? state.homeBrand : state.brand;
+  const brand = state.brand;
   const score = contenderScore(state, overall);
   return activeIn(state, brand).filter((w) => w.overall > score).length + 1;
-}
-
-// ---------------------------------------------------------------------------
-// Novatos fictícios: nomes originais, para o elenco não acabar em 38 anos.
-
-const FIRST = [
-  "Ace", "Blake", "Cash", "Dax", "Ezra", "Flint", "Gage", "Hollis", "Jett", "Knox", "Lane", "Mace",
-  "Nash", "Orion", "Pike", "Quinn", "Rhett", "Slade", "Tate", "Vance", "Wade", "Zane", "Kai", "Leon",
-  "Marco", "Rocco", "Tito", "Bruno", "Diego", "Kenji", "Malik", "Theo", "Axel", "Cyrus", "Rafael", "Yuto",
-];
-const LAST = [
-  "Steele", "Crowe", "Vega", "Ryder", "Stone", "Blaze", "Mercer", "Hale", "Knight", "Wolfe", "Sterling",
-  "Fury", "Rivers", "Graves", "Bishop", "Calloway", "Ventura", "Navarro", "Arata", "Okafor", "Lindqvist",
-  "Moreau", "Santos", "Kovac", "Rourke", "Thorne", "Vale", "Draven", "Sloan", "Ibarra", "Kade", "Monroe",
-];
-
-function rookieName(rng: Rng, taken: Set<string>): string {
-  for (let i = 0; i < 40; i++) {
-    const name = `${pick(rng, FIRST)} ${pick(rng, LAST)}`;
-    if (!taken.has(name)) return name;
-  }
-  return `${pick(rng, FIRST)} ${pick(rng, LAST)} ${taken.size}`;
-}
-
-function addRookie(state: CareerState, rng: Rng) {
-  const name = rookieName(rng, new Set(state.roster.map((w) => w.name)));
-  state.roster.push({
-    id: `novato-${state.year}-${state.roster.length}`,
-    name,
-    brand: "nxt",
-    overall: randInt(rng, 56, 66),
-    photo: null,
-    birthYear: state.year - randInt(rng, 20, 24),
-    retired: false,
-    // Alguns novatos são fenômenos: evoluem bem mais rápido.
-    talent: rng() < 0.15 ? 1.5 : 0.8 + rng() * 0.5,
-    rookie: true,
-  });
-}
-
-// ---------------------------------------------------------------------------
-// Um ano no mundo.
-
-function ageDelta(rng: Rng, age: number, talent: number): number {
-  let delta: number;
-  if (age <= 24) delta = randInt(rng, 2, 5);
-  else if (age <= 28) delta = randInt(rng, 1, 4);
-  else if (age <= 32) delta = randInt(rng, -1, 2);
-  else if (age <= 35) delta = randInt(rng, -2, 1);
-  else if (age <= 38) delta = randInt(rng, -3, 0);
-  else delta = randInt(rng, -4, -1);
-  return delta > 0 ? Math.round(delta * talent) : delta;
-}
-
-export function simulateWorld(state: CareerState, rng: Rng): void {
-  const year = state.year;
-
-  for (const w of state.roster) {
-    if (w.retired) continue;
-    const age = year - w.birthYear;
-    w.overall = clamp(w.overall + ageDelta(rng, age, w.talent), 45, ROSTER_MAX_OVR);
-    const retireChance = age >= 50 ? 1 : age >= 38 ? 0.06 + (age - 38) * 0.06 : 0;
-    if (rng() < retireChance || (w.overall < 58 && age >= 30)) w.retired = true;
-  }
-
-  // O NXT promove quem está pronto (até 3 por ano) e quem for preciso para completar o main roster.
-  const ready = activeIn(state, "nxt")
-    .filter((w) => w.overall >= 75 && year - w.birthYear >= 23)
-    .sort((a, b) => b.overall - a.overall);
-  let promoted = 0;
-  const promote = (w: LiveWrestler) => {
-    const target = [...MAIN_BRANDS].sort((a, b) => activeIn(state, a).length - activeIn(state, b).length)[0];
-    w.brand = target;
-    promoted += 1;
-  };
-  for (const w of ready) if (promoted < 3) promote(w);
-  for (const brand of MAIN_BRANDS) {
-    while (activeIn(state, brand).length < MIN_MAIN) {
-      const best = activeIn(state, "nxt").sort((a, b) => b.overall - a.overall)[0];
-      if (!best) break;
-      best.brand = brand;
-    }
-  }
-  while (activeIn(state, "nxt").length < MIN_NXT) addRookie(state, rng);
 }
 
 // ---------------------------------------------------------------------------

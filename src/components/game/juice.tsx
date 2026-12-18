@@ -78,13 +78,14 @@ interface Particle {
 }
 
 const PALETTES: Record<BurstKind, string[]> = {
-  good: ["#e1251b", "#edeae4", "#f5c542", "#ff5a4e"],
-  title: ["#f5c542", "#ffe08a", "#edeae4", "#e1251b"],
+  good: ["#edeae4", "#f5c542"],
+  title: ["#f5c542", "#ffe08a", "#edeae4"],
   bad: ["#3a3a3a", "#5a5a5a", "#8a867f", "#e1251b"],
 };
 
-function spawn(kind: BurstKind, width: number, height: number): Particle[] {
-  const palette = PALETTES[kind];
+function spawn(kind: BurstKind, width: number, height: number, accent: string): Particle[] {
+  // A cor do show entra no confete (vermelho no Raw, azul no SmackDown, amarelo no NXT).
+  const palette = kind === "bad" ? PALETTES.bad : [...PALETTES[kind], accent, accent];
   const out: Particle[] = [];
   const make = (x: number, y: number, angle: number, speed: number, gravity: number, size: number) => {
     const life = 1.2 + Math.random() * 1.2;
@@ -149,7 +150,8 @@ export function Particles({ burst }: { burst: { kind: BurstKind; key: number } |
     const ctx = el.getContext("2d");
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    particles.current.push(...spawn(burst.kind, window.innerWidth, window.innerHeight));
+    const accent = getComputedStyle(el).getPropertyValue("--primary").trim() || "#e1251b";
+    particles.current.push(...spawn(burst.kind, window.innerWidth, window.innerHeight, accent));
 
     cancelAnimationFrame(frame.current);
     let last = performance.now();

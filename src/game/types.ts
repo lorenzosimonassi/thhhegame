@@ -1,5 +1,6 @@
 import type { ArchetypeId, Attributes, BeltId, BrandId } from "./data";
 import type { DevelopmentCycle, DevelopmentProfile } from "./development";
+import type { MatchScript } from "./match";
 
 /** O que a tela de criação entrega para começar a carreira. */
 export interface FighterIdentity {
@@ -16,6 +17,14 @@ export type Focus = "none" | "duplas" | "mundial";
 /** Propostas de gestão de carreira (nada de "luta contra fulano"). */
 export type ProposalKind =
   | "virada"
+  | "figurino"
+  | "entrada"
+  | "manager"
+  | "moveset"
+  | "familia"
+  | "academia"
+  | "videogame"
+  | "luta-titulo"
   | "suco"
   | "treino"
   | "tecnica"
@@ -36,7 +45,8 @@ export type ProposalKind =
   | "troca-marca"
   | "convocacao"
   | "japao"
-  | "foco-mundial";
+  | "foco-mundial"
+  | "mitb";
 
 export type OutcomeTone = "good" | "bad" | "neutral";
 
@@ -86,14 +96,15 @@ export interface TimelineEntry {
   losses: number;
   /** Ex.: "Aceitou: Química explosiva". */
   decision: string;
-  beltWon: BeltId | null;
+  /** Cinturões conquistados no ano (o mesmo pode aparecer duas vezes). */
+  beltsWon: BeltId[];
 }
 
 /** Lutador do elenco durante a carreira: envelhece, evolui e se aposenta. */
 export interface LiveWrestler {
   id: string;
   name: string;
-  brand: Exclude<BrandId, "japao">;
+  brand: BrandId;
   overall: number;
   photo: string | null;
   birthYear: number;
@@ -106,6 +117,8 @@ export interface LiveWrestler {
 
 /** O que aconteceu no ano que acabou de ser decidido: alimenta a animação. */
 export interface YearResult {
+  /** Temporada normal, ou o cash-in da maleta (não avança o ano). */
+  kind: "season" | "cashin";
   year: number;
   accepted: boolean;
   /** Todas as opções do lado escolhido, para a roleta. */
@@ -118,8 +131,12 @@ export interface YearResult {
   matches: number;
   wins: number;
   losses: number;
-  beltWon: BeltId | null;
+  beltsWon: BeltId[];
   beltsLost: BeltId[];
+  /** Ganhou a maleta do Money in the Bank neste ano. */
+  briefcaseWon: boolean;
+  /** Luta especial pelo título, narrada na tela antes do resultado. */
+  match: MatchScript | null;
   injury: string | null;
   retired: boolean;
 }
@@ -134,9 +151,8 @@ export interface CareerState {
   attributes: Attributes;
   year: number;
   age: number;
+  /** Show em que você está. */
   brand: BrandId;
-  /** Marca para onde volta depois de um ano no Japão. */
-  homeBrand: BrandId;
   alignment: Alignment;
   popularity: number;
   focus: Focus;
@@ -158,6 +174,9 @@ export interface CareerState {
   lastSummary: string | null;
   lastResult: YearResult | null;
   retired: boolean;
-  /** Maior OVR da carreira. */
+  /** Maior OVR da carreira, e a idade em que chegou nele. */
   peakOverall: number;
+  peakAge: number;
+  /** Maleta do Money in the Bank: ano em que você ganhou (null = sem maleta). */
+  briefcase: number | null;
 }

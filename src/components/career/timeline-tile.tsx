@@ -15,7 +15,7 @@ const COLS =
 function OvrChip({ entry, best, previous }: { entry: TimelineEntry; best: number; previous: number }) {
   const style =
     entry.overall === best && entry.overall > previous
-      ? "bg-primary text-white"
+      ? "bg-primary text-primary-foreground"
       : entry.overall > previous
         ? "bg-cream text-ink"
         : "bg-[#333] text-cream";
@@ -44,20 +44,32 @@ export function TimelineTile({ career }: { career: CareerState }) {
   const rows = timeline.map((entry, i) => {
     const previous = i === 0 ? 62 : timeline[i - 1].overall;
     const best = bestSoFar[i];
-    const belt = entry.beltWon ? BELTS.find((b) => b.id === entry.beltWon) : null;
+    // Títulos do ano, agrupados: o mesmo cinturão duas vezes vira "×2".
+    const won = BELTS.filter((b) => entry.beltsWon.includes(b.id)).map((b) => ({
+      belt: b,
+      count: entry.beltsWon.filter((id) => id === b.id).length,
+    }));
+    const belt = won[0]?.belt ?? null;
+    const label =
+      won.length === 1
+        ? `${belt!.shortName}${won[0].count > 1 ? ` ×${won[0].count}` : ""}`
+        : `${entry.beltsWon.length} títulos`;
     return (
       <li
         key={entry.year}
+        // Cada ano usa a cor do show em que você estava.
+        data-show={entry.brand}
         className={cn(
           COLS,
-          "min-h-[50px] border-l-4 py-1.5 pr-2 pl-3",
+          // relative: o rótulo sr-only (absoluto) não pode vazar da lista e criar rolagem na página.
+          "relative min-h-[50px] border-l-4 py-1.5 pr-2 pl-3",
           belt ? "border-primary bg-[#1e1e1e]" : "border-[#2e2e2e] bg-[#181818]",
         )}
       >
         <span
           className={cn(
             "w-fit px-1.5 font-mono text-xl leading-tight",
-            belt ? "bg-primary text-white" : "bg-[#3a3a3a] text-cream",
+            belt ? "bg-primary text-primary-foreground" : "bg-[#3a3a3a] text-cream",
           )}
         >
           {entry.year}
@@ -76,9 +88,22 @@ export function TimelineTile({ career }: { career: CareerState }) {
         <span className="flex min-w-0 items-center gap-2">
           {belt && (
             <>
-              <RemoteImg src={belt.image} fallback={belt.icon} alt="" width={32} height={18} className="h-[18px] w-8 shrink-0 object-contain" title={belt.name} />
-              <span className="truncate text-[13px] font-extrabold text-[#ff5a4e] sr-only @min-[640px]:not-sr-only @min-[640px]:whitespace-nowrap">
-                {belt.shortName}
+              <span className="flex shrink-0 -space-x-3">
+                {won.slice(0, 3).map(({ belt: b }) => (
+                  <RemoteImg
+                    key={b.id}
+                    src={b.image}
+                    fallback={b.icon}
+                    alt=""
+                    width={32}
+                    height={18}
+                    className="h-[18px] w-8 object-contain"
+                    title={b.name}
+                  />
+                ))}
+              </span>
+              <span className="truncate text-[13px] font-extrabold text-primary-bright sr-only @min-[640px]:not-sr-only @min-[640px]:whitespace-nowrap">
+                {label}
               </span>
             </>
           )}
@@ -100,7 +125,7 @@ export function TimelineTile({ career }: { career: CareerState }) {
       <div className={cn(COLS, "px-3 pr-[18px] text-[11px] font-extrabold tracking-[0.14em] text-muted-foreground")} aria-hidden>
         <span>ANO</span>
         <span>IDADE</span>
-        <span>MARCA</span>
+        <span>SHOW</span>
         <span className="text-center">OVR</span>
         <span className="text-center">LUTAS</span>
         <span className="text-center">V</span>
@@ -115,12 +140,12 @@ export function TimelineTile({ career }: { career: CareerState }) {
         {!career.retired && (
           <li
             ref={currentRef}
-            className="flex min-h-[46px] items-center gap-4 border-3 border-dashed border-primary bg-[#241312] px-3"
+            className="flex min-h-[46px] items-center gap-4 border-3 border-dashed border-primary bg-primary-deep px-3"
           >
             <span className="bg-cream px-1.5 font-mono text-xl leading-tight text-ink">{career.year}</span>
             <span className="font-display text-lg text-cream">{career.age}</span>
             <span className="truncate text-[15px] font-extrabold text-cream">DECIDINDO O FUTURO…</span>
-            <span className="ml-auto hidden font-marker text-base text-[#ff5a4e] sm:inline">
+            <span className="ml-auto hidden font-marker text-base text-primary-bright sm:inline">
               responda a proposta!
             </span>
           </li>

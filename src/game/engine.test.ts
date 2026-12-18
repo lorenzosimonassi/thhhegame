@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { ARCHETYPES, REAL_CHAMPIONS, RETIREMENT_AGE, beltById, overallOf, type BeltId } from "./data";
-import { careerTotals, createCareer, resolveYear } from "./engine";
+import { careerLegacy, careerTotals, cashIn, cashInTargets, createCareer, resolveYear } from "./engine";
+import { titleMatchChance } from "./match";
 import { createRng } from "./rng";
+import { initialRoster } from "./world";
 import type { CareerState, FighterIdentity } from "./types";
 
 const identity = (archetypeId: FighterIdentity["archetypeId"]): FighterIdentity => ({
@@ -18,7 +20,12 @@ function playCareer(seed: number, decide: (s: CareerState) => boolean): CareerSt
   const archetype = ARCHETYPES[seed % ARCHETYPES.length].id;
   let state = createCareer(identity(archetype), seed);
   let guard = 0;
-  while (!state.retired && guard++ < 100) state = resolveYear(state, decide(state));
+  while (!state.retired && guard++ < 100) {
+    // Com a maleta, o jogador usa no cinturão principal do show assim que pode.
+    const targets = cashInTargets(state);
+    if (targets.length > 0) state = cashIn(state, targets[0]);
+    state = resolveYear(state, decide(state));
+  }
   return state;
 }
 
@@ -204,6 +211,103 @@ describe("carreira", () => {
       }
     }
   });
+
+  it("Money in the Bank: a maleta aparece, e o cash-in rouba o cinturão em ~85% das vezes", () => {
+    let attempts = 0;
+    let wins = 0;
+    let withBriefcase = 0;
+    for (let seed = 1; seed <= 600; seed++) {
+      let state = createCareer(identity("tecnico"), seed);
+      let got = false;
+      while (!state.retired) {
+        const targets = cashInTargets(state);
+        if (targets.length > 0) {
+          got = true;
+          state = cashIn(state, targets[0]);
+          attempts += 1;
+          if (state.lastResult!.beltsWon.length > 0) wins += 1;
+          expect(state.briefcase).toBeNull();
+          expect(state.lastResult!.kind).toBe("cashin");
+        }
+        state = resolveYear(state, true);
+      }
+      if (got) withBriefcase += 1;
+    }
+    console.log(`maleta em ${((withBriefcase / 600) * 100).toFixed(0)}% das carreiras · cash-in ${((wins / attempts) * 100).toFixed(0)}%`);
+    expect(withBriefcase / 600).toBeGreaterThan(0.1);
+    expect(wins / attempts).toBeGreaterThan(0.75);
+    expect(wins / attempts).toBeLessThan(0.93);
+  }, 60_000);
+
+  it("um ano pode ter mais de um título, e o Hall da Fama é para poucos", () => {
+    const multi = randomCareers.filter((c) => c.timeline.some((e) => e.beltsWon.length >= 2)).length;
+    const hof = randomCareers.filter((c) => careerLegacy(c).hallOfFame).length;
+    console.log(
+      `carreiras com 2+ títulos num ano: ${((multi / CAREERS) * 100).toFixed(1)}% · Hall da Fama: ${((hof / CAREERS) * 100).toFixed(1)}%`,
+    );
+    expect(multi).toBeGreaterThan(0);
+    expect(hof / CAREERS).toBeGreaterThan(0.1);
+    expect(hof / CAREERS).toBeLessThan(0.45);
+    for (const c of randomCareers.slice(0, 100)) {
+      const legacy = careerLegacy(c);
+      expect(legacy.titles.reduce((s, t) => s + t.count, 0)).toBe(c.reigns.length);
+      expect(c.timeline.find((e) => e.age === legacy.peakAge)!.overall).toBe(legacy.peakOverall);
+    }
+  });
+
+  it("o elenco real fica igual a carreira inteira: ninguém envelhece nem se aposenta", () => {
+    const start = initialRoster(2026);
+    for (const c of randomCareers.slice(0, 50)) {
+      expect(c.roster).toEqual(start);
+    }
+    const names = start.map((w) => w.name);
+    for (const star of ["Roman Reigns", "Seth Rollins", "CM Punk", "Penta", "Cody Rhodes", "Gunther", "Randy Orton"]) {
+      expect(names).toContain(star);
+    }
+  });
+
+  it("recusar também pode dar bom", () => {
+    let choices = 0;
+    let goodRefuse = 0;
+    for (const c of randomCareers.slice(0, 200)) {
+      // Refaz a carreira olhando cada proposta.
+      let state = createCareer(identity(ARCHETYPES[0].id), c.seed);
+      while (!state.retired) {
+        const p = state.proposal!;
+        if (p.refuse.length > 0) {
+          choices += 1;
+          if (p.refuse.some((o) => o.tone === "good")) goodRefuse += 1;
+        }
+        state = resolveYear(state, true);
+      }
+    }
+    console.log(`propostas com desfecho bom ao recusar: ${((goodRefuse / choices) * 100).toFixed(0)}%`);
+    expect(goodRefuse / choices).toBeGreaterThan(0.8);
+  }, 60_000);
+
+  it("luta especial pelo título: chance pelo OVR, e a narração bate com o resultado", () => {
+    expect(titleMatchChance(80, 50, 80)).toBe(0.5);
+    expect(titleMatchChance(90, 50, 80)).toBeGreaterThan(0.85);
+    expect(titleMatchChance(70, 50, 95)).toBe(0.08);
+    let matches = 0;
+    let wins = 0;
+    for (let seed = 1; seed <= 400; seed++) {
+      let state = createCareer(identity("powerhouse"), seed);
+      while (!state.retired) {
+        state = resolveYear(state, true);
+        const m = state.lastResult!.match;
+        if (!m) continue;
+        matches += 1;
+        if (m.won) wins += 1;
+        if (m.won) expect(state.lastResult!.beltsWon).toContain(m.beltId);
+        expect(m.events.length).toBeGreaterThan(8);
+        expect(m.events.at(-1)!.text).toMatch(m.won ? /NOVO CAMPEÃO/ : /continua campeão/);
+        for (let i = 1; i < m.events.length; i++) expect(m.events[i].at).toBeGreaterThan(m.events[i - 1].at);
+      }
+    }
+    console.log(`lutas pelo título: ${(matches / 400).toFixed(1)} por carreira, ${((wins / matches) * 100).toFixed(0)}% de vitórias`);
+    expect(matches / 400).toBeGreaterThan(1);
+  }, 60_000);
 
   it("é determinística: mesma semente e decisões, mesma carreira", () => {
     const a = playCareer(42, () => true);

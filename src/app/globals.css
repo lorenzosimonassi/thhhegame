@@ -13,6 +13,10 @@
   --font-display: var(--font-anton);
   --font-marker: var(--font-permanent-marker);
   --color-cream: var(--cream);
+  --color-primary-bright: var(--primary-bright);
+  --color-primary-deep: var(--primary-deep);
+  --color-bad: var(--bad);
+  --color-bad-bright: var(--bad-bright);
   --color-ash: var(--ash);
   --color-ink: var(--ink);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -66,6 +70,12 @@
   --popover-foreground: var(--cream);
   --primary: #e1251b;
   --primary-foreground: #ffffff;
+  /* Cor do show: texto de destaque sobre fundo escuro, e fundo tingido. */
+  --primary-bright: #ff5a4e;
+  --primary-deep: #2a1210;
+  /* "Deu ruim" fica vermelho em qualquer show. */
+  --bad: #e1251b;
+  --bad-bright: #ff5a4e;
   --secondary: #1f1f1f;
   --secondary-foreground: var(--cream);
   --muted: #1f1f1f;
@@ -90,6 +100,23 @@
   --sidebar-accent-foreground: var(--cream);
   --sidebar-border: #2a2a2a;
   --sidebar-ring: #e1251b;
+}
+
+/* Cada show tem a sua cor: NXT amarelo, Raw vermelho (o padrão acima), SmackDown azul. */
+[data-show="nxt"] {
+  --primary: #f2c300;
+  --primary-foreground: #0d0d0d;
+  --primary-bright: #ffd84d;
+  --primary-deep: #282105;
+  --ring: #f2c300;
+}
+
+[data-show="smackdown"] {
+  --primary: #1f5eff;
+  --primary-foreground: #ffffff;
+  --primary-bright: #7aa2ff;
+  --primary-deep: #0e1731;
+  --ring: #1f5eff;
 }
 
 @layer base {

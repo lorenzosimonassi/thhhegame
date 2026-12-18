@@ -2,13 +2,16 @@
 
 import { createContext, useContext, useState, type ReactNode } from "react";
 
-import { createCareer, resolveYear } from "./engine";
+import type { BeltId } from "./data";
+import { cashIn, createCareer, resolveYear } from "./engine";
 import type { CareerState, FighterIdentity } from "./types";
 
 interface GameState {
   career: CareerState | null;
   startCareer: (identity: FighterIdentity) => void;
   decide: (accepted: boolean) => void;
+  /** Usa a maleta do Money in the Bank no cinturão escolhido. */
+  cashIn: (belt: BeltId) => void;
   resetCareer: () => void;
 }
 
@@ -28,6 +31,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         startCareer: (identity) =>
           setCareer(createCareer(identity, Math.floor(Math.random() * 2 ** 31))),
         decide: (accepted) => setCareer((c) => (c ? resolveYear(c, accepted) : c)),
+        cashIn: (belt) => setCareer((c) => (c ? cashIn(c, belt) : c)),
         resetCareer: () => setCareer(null),
       }}
     >

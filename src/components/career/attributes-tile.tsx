@@ -41,8 +41,8 @@ function Radar({ attributes }: { attributes: Attributes }) {
       })}
       <polygon
         points={polygon(AXES.map((k) => attributes[k]), r, c)}
-        fill="rgb(225 37 27 / 0.35)"
-        stroke="#e1251b"
+        style={{ fill: "color-mix(in srgb, var(--primary) 35%, transparent)" }}
+        stroke="var(--primary)"
         strokeWidth="3"
         strokeLinejoin="round"
         className="transition-all duration-500 motion-reduce:transition-none"
@@ -75,7 +75,7 @@ export function attributeTrend(career: CareerState) {
   }
   return last > before
     ? { text: "EM ALTA ▲", className: "text-cream" }
-    : { text: "EM QUEDA ▼", className: "text-[#ff5a4e]" };
+    : { text: "EM QUEDA ▼", className: "text-bad-bright" };
 }
 
 /** Atributos (Figma 4:43): radar + barras. */

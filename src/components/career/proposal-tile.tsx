@@ -1,10 +1,12 @@
 "use client";
 
 import { RemoteImg } from "@/components/game/remote-img";
-import { beltById } from "@/game/data";
+import { beltById, type BeltId } from "@/game/data";
 import type { CareerState, OutcomeOption } from "@/game/types";
 import { holderName, wrestlerPhoto } from "@/game/world";
 import { cn } from "@/lib/utils";
+
+import { BriefcaseBar } from "./briefcase-bar";
 
 function percent(chance: number) {
   return `${Math.round(chance * 100)}%`;
@@ -28,7 +30,7 @@ export function EffectChips({ option, size = "sm" }: { option: OutcomeOption; si
           className={cn(
             "font-mono leading-none",
             size === "sm" ? "px-1 py-0.5 text-[15px]" : "px-2 py-1 text-3xl",
-            value > 0 ? "bg-cream text-ink" : "bg-primary text-white",
+            value > 0 ? "bg-cream text-ink" : "bg-bad text-white",
           )}
         >
           {signed(value)} {label}
@@ -38,13 +40,13 @@ export function EffectChips({ option, size = "sm" }: { option: OutcomeOption; si
   );
 }
 
-function Outcome({ option }: { option: OutcomeOption }) {
+function Outcome({ option, hideChance = false }: { option: OutcomeOption; hideChance?: boolean }) {
   return (
     <li
       className={cn(
         "flex items-center justify-between gap-2 border-l-3 bg-[#1c1c1c] px-2 py-1.5",
         option.tone === "good" && "border-cream",
-        option.tone === "bad" && "border-primary",
+        option.tone === "bad" && "border-bad",
         option.tone === "neutral" && "border-[#555]",
       )}
     >
@@ -52,8 +54,8 @@ function Outcome({ option }: { option: OutcomeOption }) {
         <span className="text-xs leading-tight font-bold text-cream">{option.label}</span>
         <EffectChips option={option} />
       </span>
-      <span className={cn("font-mono text-xl leading-none", option.tone === "bad" ? "text-[#ff5a4e]" : "text-cream")}>
-        {percent(option.chance)}
+      <span className={cn("font-mono text-xl leading-none", option.tone === "bad" ? "text-bad-bright" : "text-cream")}>
+        {hideChance ? "?" : percent(option.chance)}
       </span>
     </li>
   );
@@ -64,11 +66,14 @@ function Choice({
   options,
   primary,
   onChoose,
+  hideChances = false,
 }: {
   label: string;
   options: OutcomeOption[];
   primary: boolean;
   onChoose: () => void;
+  /** Luta especial: as chances só aparecem no ringue. */
+  hideChances?: boolean;
 }) {
   return (
     <button
@@ -84,14 +89,14 @@ function Choice({
       <span
         className={cn(
           "block py-1.5 text-center font-display text-[22px] leading-tight tracking-[0.08em]",
-          primary ? "bg-primary text-white" : "bg-cream text-ink",
+          primary ? "bg-primary text-primary-foreground" : "bg-cream text-ink",
         )}
       >
         {label}
       </span>
       <ul className="flex flex-col gap-1.5" aria-label={`Se ${label.toLowerCase()}`}>
         {options.map((o) => (
-          <Outcome key={o.id} option={o} />
+          <Outcome key={o.id} option={o} hideChance={hideChances} />
         ))}
       </ul>
     </button>
@@ -102,9 +107,11 @@ function Choice({
 export function ProposalTile({
   career,
   onDecide,
+  onCashIn,
 }: {
   career: CareerState;
   onDecide: (accepted: boolean) => void;
+  onCashIn: (belt: BeltId) => void;
 }) {
   const proposal = career.proposal;
   if (!proposal) return null;
@@ -117,7 +124,7 @@ export function ProposalTile({
       aria-labelledby="proposal-title"
       className="flex min-w-0 flex-col border-3 border-black bg-[#151515] shadow-[8px_8px_0_var(--primary)] lg:min-h-0 lg:[grid-area:proposal]"
     >
-      <div className="flex items-center justify-between border-b-3 border-black bg-primary px-4 py-2 text-white">
+      <div className="flex items-center justify-between border-b-3 border-black bg-primary px-4 py-2 text-primary-foreground">
         <h2 id="proposal-title" className="font-display text-[22px] tracking-[0.06em]">
           NOVA PROPOSTA ★
         </h2>
@@ -135,8 +142,10 @@ export function ProposalTile({
           </p>
         )}
 
+        <BriefcaseBar career={career} onCashIn={onCashIn} />
+
         <div key={career.year} className="flex flex-col gap-2 animate-in duration-500 fade-in motion-reduce:animate-none">
-          <p className="text-xs font-extrabold tracking-[0.18em] text-[#ff5a4e] uppercase">
+          <p className="text-xs font-extrabold tracking-[0.18em] text-primary-bright uppercase">
             {proposal.category}
           </p>
           <p className="font-display text-[clamp(22px,1.9vw,28px)] leading-[1.1] text-cream uppercase">
@@ -149,7 +158,7 @@ export function ProposalTile({
           {(belt || who) && (
             <div className="flex items-center gap-3 border-2 border-[#2e2e2e] bg-ink pr-3">
               {people.length > 0 && (
-                <div className="flex shrink-0 self-stretch bg-[radial-gradient(circle_at_50%_70%,#3a1512,#0d0d0d_70%)]">
+                <div className="flex shrink-0 self-stretch bg-[radial-gradient(circle_at_50%_70%,var(--primary-deep),#0d0d0d_70%)]">
                   {people.map((id) => (
                     <RemoteImg
                       key={id}
@@ -171,7 +180,7 @@ export function ProposalTile({
                 )}
                 {who && (
                   <p className="truncate font-display text-lg leading-tight text-cream uppercase">
-                    {proposal.kind === "rivalidade" ? `vs ${who}` : `com ${who}`}
+                    {proposal.kind === "rivalidade" || proposal.kind === "luta-titulo" ? `vs ${who}` : `com ${who}`}
                   </p>
                 )}
               </div>
@@ -193,6 +202,7 @@ export function ProposalTile({
           <Choice
             label={proposal.acceptLabel ?? "ACEITAR"}
             options={proposal.accept}
+            hideChances={proposal.kind === "luta-titulo"}
             primary
             onChoose={() => onDecide(true)}
           />

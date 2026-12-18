@@ -110,13 +110,13 @@ export function overallOf(attributes: Attributes): number {
 // O elenco vem de src/game/wwe-roster.json, gerado por `npm run data:wwe`
 // (Wikipédia + WWE.com). Só a divisão masculina de Raw, SmackDown e NXT.
 
-export type BrandId = "nxt" | "raw" | "smackdown" | "japao";
+/** Os três shows da WWE. */
+export type BrandId = "nxt" | "raw" | "smackdown";
 
 export const BRANDS: Record<BrandId, { name: string; mainRoster: boolean }> = {
   nxt: { name: "NXT", mainRoster: false },
   raw: { name: "Raw", mainRoster: true },
   smackdown: { name: "SmackDown", mainRoster: true },
-  japao: { name: "Turnê no Japão", mainRoster: false },
 };
 
 /** Nível do cinturão. Cada marca tem o seu cinturão de cada nível. */
@@ -145,7 +145,7 @@ export interface Belt {
   name: string;
   shortName: string;
   tier: BeltTier;
-  brand: Exclude<BrandId, "japao">;
+  brand: BrandId;
   /** Foto do cinturão no WWE.com (16:9); `icon` é o desenho do Figma, usado se ela falhar. */
   image: string | null;
   icon: string;
@@ -183,7 +183,7 @@ export function beltFor(brand: BrandId, tier: BeltTier): Belt | null {
 export interface RosterWrestler {
   id: string;
   name: string;
-  brand: Exclude<BrandId, "japao">;
+  brand: BrandId;
   overall: number;
   photo: string | null;
   birthYear: number | null;

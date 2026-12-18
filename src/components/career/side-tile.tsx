@@ -33,7 +33,7 @@ export function SideTile({ career }: { career: CareerState }) {
             <TabsTrigger value="relations" className={trigger}>
               Relações
               {relations > 0 && (
-                <span className="ml-1 bg-primary px-1.5 font-mono text-base leading-tight text-white">
+                <span className="ml-1 bg-primary px-1.5 font-mono text-base leading-tight text-primary-foreground">
                   {relations}
                 </span>
               )}
