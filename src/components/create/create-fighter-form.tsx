@@ -9,18 +9,25 @@ import { Tile } from "@/components/game/tile";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
+  ARCHETYPE_BONUS,
   ARCHETYPES,
-  ATTRIBUTE_LABELS,
+  ATTRIBUTE_KEYS,
+  BASE_ATTRIBUTE,
   COUNTRIES,
+  CREATION_POINTS,
   DEBUT_AGE,
   ENTRANCE_THEMES,
   overallOf,
+  startingAttributes,
   type ArchetypeId,
-  type AttributeKey,
+  type AttributePoints,
 } from "@/game/data";
+import { ARCHETYPE_EXAMPLES } from "@/game/archetype-examples";
 import { useGame } from "@/game/game-provider";
 import { cn } from "@/lib/utils";
 
+import { ArchetypeExamplesPanel } from "./archetype-examples-panel";
+import { AttributeEditor } from "./attribute-editor";
 import { FighterCard } from "./fighter-card";
 
 const NAME_MAX = 20;
@@ -62,13 +69,20 @@ export function CreateFighterForm() {
   const [countryCode, setCountryCode] = useState(COUNTRIES[0].code);
   const [countryQuery, setCountryQuery] = useState("");
   const [archetypeId, setArchetypeId] = useState<ArchetypeId>("powerhouse");
+  /** Card de arquétipo com o mouse ou o foco do teclado: abre o painel de exemplos. */
+  const [previewId, setPreviewId] = useState<ArchetypeId | null>(null);
+  const [points, setPoints] = useState<AttributePoints>({});
+  const [showPointsError, setShowPointsError] = useState(false);
   const [themeId, setThemeId] = useState(ENTRANCE_THEMES[0].id);
   const [showNameError, setShowNameError] = useState(false);
 
   const country = COUNTRIES.find((c) => c.code === countryCode)!;
   const archetype = ARCHETYPES.find((a) => a.id === archetypeId)!;
   const theme = ENTRANCE_THEMES.find((t) => t.id === themeId)!;
-  const overall = overallOf(archetype.attributes);
+  const preview = ARCHETYPES.find((a) => a.id === (previewId ?? archetypeId))!;
+  const attributes = startingAttributes(archetypeId, points);
+  const pointsLeft = CREATION_POINTS - ATTRIBUTE_KEYS.reduce((sum, k) => sum + (points[k] ?? 0), 0);
+  const overall = overallOf(attributes);
 
   const visibleCountries = useMemo(() => {
     const q = normalize(countryQuery);
@@ -78,10 +92,23 @@ export function CreateFighterForm() {
   const trimmedName = ringName.trim();
   const nameError = showNameError && !trimmedName;
 
+  function chooseArchetype(id: ArchetypeId) {
+    setArchetypeId(id);
+    // A assinatura nova já ganha o bônus: os pontos que estavam nela voltam para você.
+    const { signature } = ARCHETYPES.find((a) => a.id === id)!;
+    setPoints((current) => ({ ...current, [signature]: 0 }));
+  }
+
   function confirm() {
     if (!trimmedName) {
       setShowNameError(true);
       document.getElementById(`${ids}-name`)?.focus();
+      return;
+    }
+    if (pointsLeft > 0) {
+      setShowPointsError(true);
+      const first = ATTRIBUTE_KEYS.find((k) => k !== archetype.signature)!;
+      document.getElementById(`${ids}-points-${first}`)?.focus();
       return;
     }
     startCareer({
@@ -89,6 +116,7 @@ export function CreateFighterForm() {
       nickname: nickname.trim() || null,
       countryCode,
       archetypeId,
+      points,
       themeId,
     });
     router.push("/carreira");
@@ -118,9 +146,14 @@ export function CreateFighterForm() {
               />
             </div>
           </div>
-          <AttributeBars
-            attributes={archetype.attributes}
+          <AttributeEditor
+            id={`${ids}-points`}
+            attributes={attributes}
             signature={archetype.signature}
+            points={points}
+            left={pointsLeft}
+            error={showPointsError && pointsLeft > 0}
+            onChange={setPoints}
           />
         </Tile>
 
@@ -171,7 +204,7 @@ export function CreateFighterForm() {
         </Tile>
 
         {/* Arquétipo */}
-        <Tile title="Arquétipo" titleId={`${ids}-arch`} className="md:max-lg:col-span-2 lg:[grid-area:arch]">
+        <Tile title="Arquétipo" titleId={`${ids}-arch`} className="relative md:max-lg:col-span-2 lg:[grid-area:arch]">
           <fieldset
             aria-labelledby={`${ids}-arch`}
             className="grid min-h-0 min-w-0 flex-1 grid-cols-2 gap-3 lg:grid-rows-2"
@@ -181,6 +214,8 @@ export function CreateFighterForm() {
               return (
                 <label
                   key={a.id}
+                  onPointerEnter={() => setPreviewId(a.id)}
+                  onPointerLeave={() => setPreviewId(null)}
                   className={cn(
                     "group relative flex min-h-[120px] cursor-pointer flex-col overflow-hidden border-2 p-3.5 transition-[background-color,border-color,box-shadow,translate]",
                     focusRing,
@@ -194,7 +229,15 @@ export function CreateFighterForm() {
                     name="archetype"
                     value={a.id}
                     checked={selected}
-                    onChange={() => setArchetypeId(a.id)}
+                    aria-describedby={`${ids}-fit-${a.id}`}
+                    onChange={() => chooseArchetype(a.id)}
+                    onFocus={(e) => {
+                      if (e.target.matches(":focus-visible")) setPreviewId(a.id);
+                    }}
+                    onBlur={() => setPreviewId(null)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") setPreviewId(null);
+                    }}
                     className="sr-only"
                   />
                   <span className="font-display text-[clamp(20px,1.9vw,28px)] leading-none tracking-[0.02em] text-cream uppercase">
@@ -202,6 +245,9 @@ export function CreateFighterForm() {
                   </span>
                   <span className="mt-1.5 max-w-[22ch] text-[13px] leading-snug text-[#c9c5be]">
                     {a.description}
+                  </span>
+                  <span id={`${ids}-fit-${a.id}`} hidden>
+                    Lutadores que se encaixam: {ARCHETYPE_EXAMPLES[a.id].map((w) => w.name).join(", ")}
                   </span>
                   <span className="mt-auto flex items-end justify-end gap-1.5 pt-2">
                     <span
@@ -218,13 +264,14 @@ export function CreateFighterForm() {
                         selected ? "text-primary" : "text-[#3a3a3a] group-hover:text-[#5a5a5a]",
                       )}
                     >
-                      {a.attributes[a.signature]}
+                      {BASE_ATTRIBUTE + ARCHETYPE_BONUS}
                     </span>
                   </span>
                 </label>
               );
             })}
           </fieldset>
+          <ArchetypeExamplesPanel key={preview.id} archetype={preview} open={previewId !== null} />
         </Tile>
 
         {/* Nacionalidade */}
@@ -251,7 +298,7 @@ export function CreateFighterForm() {
           {/* Mostra 4 países por vez; o resto rola dentro da caixa. */}
           <fieldset
             aria-labelledby={`${ids}-country`}
-            className="h-[188px] min-w-0 snap-y lg:h-auto lg:min-h-[100px] lg:flex-[0_1_188px] overflow-y-auto overscroll-contain border-2 border-[#2e2e2e] bg-ink p-1.5 [scrollbar-color:var(--primary)_transparent] [scrollbar-width:thin]"
+            className="relative h-[188px] min-w-0 snap-y lg:h-auto lg:min-h-[100px] lg:flex-[0_1_188px] overflow-y-auto overscroll-contain border-2 border-[#2e2e2e] bg-ink p-1.5 [scrollbar-color:var(--primary)_transparent] [scrollbar-width:thin]"
           >
             {visibleCountries.length === 0 ? (
               <p className="p-3 text-sm text-ash">Nenhum país encontrado.</p>
@@ -361,48 +408,5 @@ export function CreateFighterForm() {
         </Button>
       </div>
     </form>
-  );
-}
-
-/** Mostra os atributos de estreia; muda na hora ao trocar de arquétipo. */
-function AttributeBars({
-  attributes,
-  signature,
-}: {
-  attributes: Record<AttributeKey, number>;
-  signature: AttributeKey;
-}) {
-  return (
-    <dl className="flex flex-col gap-1.5 border-t-2 border-[#2a2a2a] pt-3">
-      {(Object.keys(ATTRIBUTE_LABELS) as AttributeKey[]).map((key) => {
-        const value = attributes[key];
-        const strong = key === signature;
-        return (
-          <div key={key} className="grid grid-cols-[42px_1fr_28px] items-center gap-2">
-            <dt
-              className={cn(
-                "font-mono text-lg leading-none uppercase",
-                strong ? "text-[#ff5a4e]" : "text-muted-foreground",
-              )}
-              title={ATTRIBUTE_LABELS[key]}
-            >
-              {key}
-            </dt>
-            <span className="h-2.5 border border-[#3a3a3a] bg-ink" aria-hidden>
-              <span
-                className={cn(
-                  "block h-full transition-[width] duration-300 motion-reduce:transition-none",
-                  strong ? "bg-primary" : "bg-cream/70",
-                )}
-                style={{ width: `${value}%` }}
-              />
-            </span>
-            <dd className="text-right font-display text-lg leading-none text-cream">
-              {value}
-            </dd>
-          </div>
-        );
-      })}
-    </dl>
   );
 }

@@ -49,8 +49,6 @@ export interface Archetype {
   description: string;
   /** Atributo em que o arquétipo começa forte. */
   signature: AttributeKey;
-  /** Atributos iniciais aos 23 anos. A média dá o OVR de estreia (62). */
-  attributes: Attributes;
 }
 
 export const ARCHETYPES: Archetype[] = [
@@ -59,30 +57,50 @@ export const ARCHETYPES: Archetype[] = [
     name: "Powerhouse",
     description: "Força bruta e golpes de impacto",
     signature: "for",
-    attributes: { for: 74, vel: 52, tec: 58, res: 66, car: 60 },
   },
   {
     id: "high-flyer",
     name: "High-Flyer",
     description: "Velocidade e golpes aéreos",
     signature: "vel",
-    attributes: { for: 54, vel: 74, tec: 62, res: 56, car: 64 },
   },
   {
     id: "tecnico",
     name: "Técnico",
     description: "Submissões e contra-golpes",
     signature: "tec",
-    attributes: { for: 58, vel: 60, tec: 75, res: 62, car: 55 },
   },
   {
     id: "brawler",
     name: "Brawler",
     description: "Briga de rua e resistência",
     signature: "res",
-    attributes: { for: 66, vel: 54, tec: 56, res: 72, car: 62 },
   },
 ];
+
+// Estreia: tudo em 50, o arquétipo soma na assinatura e o jogador distribui o resto nos
+// outros quatro. A soma é sempre 310, então todo lutador estreia com OVR 62.
+export const BASE_ATTRIBUTE = 50;
+export const ARCHETYPE_BONUS = 30;
+export const CREATION_POINTS = 30;
+
+export const ATTRIBUTE_KEYS = Object.keys(ATTRIBUTE_LABELS) as AttributeKey[];
+
+/** Pontos que o jogador colocou em cada atributo na criação. */
+export type AttributePoints = Partial<Attributes>;
+
+/** Atributos de estreia. Pontos na assinatura, negativos ou além do limite são ignorados. */
+export function startingAttributes(archetypeId: ArchetypeId, points: AttributePoints): Attributes {
+  const { signature } = ARCHETYPES.find((a) => a.id === archetypeId)!;
+  let left = CREATION_POINTS;
+  const attributes = {} as Attributes;
+  for (const key of ATTRIBUTE_KEYS) {
+    const spent = key === signature ? 0 : Math.min(left, Math.max(0, Math.floor(points[key] ?? 0)));
+    left -= spent;
+    attributes[key] = BASE_ATTRIBUTE + spent + (key === signature ? ARCHETYPE_BONUS : 0);
+  }
+  return attributes;
+}
 
 export interface EntranceTheme {
   id: string;

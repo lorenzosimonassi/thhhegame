@@ -1,5 +1,6 @@
 import {
   ARCHETYPES,
+  ATTRIBUTE_KEYS,
   BELTS,
   BRANDS,
   BELT_TIERS,
@@ -12,6 +13,7 @@ import {
   beltById,
   beltFor,
   overallOf,
+  startingAttributes,
   type AttributeKey,
   type Attributes,
   type BeltId,
@@ -27,6 +29,7 @@ import {
   type RollMode,
 } from "./development";
 import { buildMatch } from "./match";
+import { ringEdge, scalePopularity } from "./perks";
 import { generateProposal } from "./proposals";
 import { clamp, randInt, rngForYear, type Rng } from "./rng";
 import type { CareerState, FighterIdentity, OutcomeOption, YearResult } from "./types";
@@ -42,17 +45,15 @@ import {
   wrestlerOverall,
 } from "./world";
 
-const ATTRIBUTE_KEYS: AttributeKey[] = ["for", "vel", "tec", "res", "car"];
-
 export function createCareer(identity: FighterIdentity, seed: number): CareerState {
-  const archetype = ARCHETYPES.find((a) => a.id === identity.archetypeId)!;
+  const attributes = startingAttributes(identity.archetypeId, identity.points);
   const state: CareerState = {
     seed,
     identity,
     profile: rollProfile(rngForYear(seed, -2)),
     cycle: null,
-    peakOverall: overallOf(archetype.attributes),
-    attributes: { ...archetype.attributes },
+    peakOverall: overallOf(attributes),
+    attributes,
     year: DEBUT_YEAR,
     age: DEBUT_AGE,
     brand: "nxt",
@@ -411,7 +412,7 @@ export function resolveYear(previous: CareerState, accepted: boolean): CareerSta
   let matches = randInt(rng, 38, 52);
   matches = Math.max(1, Math.round(matches * effect.matchesFactor));
   const winRate = clamp(
-    0.45 + (ovrBefore - 62) * 0.01 + effect.quality * 0.06 + (rng() - 0.5) * 0.06,
+    0.45 + (ovrBefore - 62) * 0.01 + ringEdge(previous.attributes) * 0.005 + effect.quality * 0.06 + (rng() - 0.5) * 0.06,
     0.2,
     0.85,
   );
@@ -447,8 +448,12 @@ export function resolveYear(previous: CareerState, accepted: boolean): CareerSta
 
   // Popularidade: o efeito da escolha, o título, e uma leve volta ao meio (o público esquece).
   const drift = Math.round((50 - state.popularity) * 0.12);
+  // O `pop` do desfecho já vem com o carisma aplicado (é o número que a tela mostrou).
+  const charisma = previous.attributes.car;
+  const buzz =
+    scalePopularity(effect.quality * 2, charisma) + scalePopularity(Math.min(2, beltsWon.length) * 6, charisma);
   state.popularity = clamp(
-    state.popularity + (outcome.pop ?? 0) + effect.quality * 2 + Math.min(2, beltsWon.length) * 6 + drift + randInt(rng, -2, 2),
+    state.popularity + (outcome.pop ?? 0) + buzz + drift + randInt(rng, -2, 2),
     0,
     100,
   );
@@ -537,7 +542,7 @@ export function cashIn(previous: CareerState, belt: BeltId): CareerState {
   const state: CareerState = structuredClone(previous);
   const rng = rngForYear(state.seed, state.year + 9000);
   const options: OutcomeOption[] = [
-    { id: "rouba", label: "Rouba o cinturão", chance: CASH_IN_CHANCE, tone: "good", pop: 5 },
+    { id: "rouba", label: "Rouba o cinturão", chance: CASH_IN_CHANCE, tone: "good", pop: scalePopularity(5, state.attributes.car) },
     { id: "falha", label: "O campeão escapa", chance: 1 - CASH_IN_CHANCE, tone: "bad", pop: -4 },
   ];
   const outcome = rollOutcome(rng, options);
@@ -547,6 +552,12 @@ export function cashIn(previous: CareerState, belt: BeltId): CareerState {
   const won = outcome.id === "rouba";
   if (won) winBelt(state, belt, rng);
   state.popularity = clamp(state.popularity + (outcome.pop ?? 0), 0, 100);
+  // A luta marcada era por este cinturão: agora ele é seu, então a diretoria propõe outra coisa.
+  if (won && state.proposal?.kind === "luta-titulo" && state.proposal.beltId === belt) {
+    state.recentKinds = state.recentKinds.slice(0, -1);
+    state.proposal = generateProposal(state, rngForYear(state.seed, state.year + 11000));
+    state.recentKinds.push(state.proposal.kind);
+  }
   state.lastResult = {
     kind: "cashin",
     year: state.year,

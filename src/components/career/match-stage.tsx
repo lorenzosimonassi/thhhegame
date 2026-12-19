@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 
-import { useReducedMotion } from "@/components/game/juice";
 import { RemoteImg } from "@/components/game/remote-img";
 import { beltById } from "@/game/data";
 import type { MatchEvent, MatchScript } from "@/game/match";
@@ -23,6 +22,8 @@ function Fighter({
   photos,
   label,
   pulse,
+  hp,
+  maxHp,
 }: {
   side: "player" | "opp";
   name: string;
@@ -30,6 +31,8 @@ function Fighter({
   photos: (string | null)[];
   label: string;
   pulse: number;
+  hp: number;
+  maxHp: number;
 }) {
   const mine = side === "player";
   return (
@@ -71,7 +74,16 @@ function Fighter({
       <p className={cn("w-full truncate font-display text-[clamp(18px,2vw,24px)] leading-tight text-cream uppercase", mine ? "text-left" : "text-right")}>
         {name}
       </p>
-      <p className={cn("w-full font-mono text-lg leading-none text-ash", mine ? "text-left" : "text-right")}>OVR {ovr}</p>
+      <p className={cn("w-full font-mono text-lg leading-none text-ash", mine ? "text-left" : "text-right")}>
+        OVR {ovr} · HP {hp}/{maxHp}
+      </p>
+      {/* As barras esvaziam de fora para o centro. */}
+      <div aria-hidden className={cn("flex h-3 w-full border-2 border-black bg-[#2a2a2a]", mine && "justify-end")}>
+        <span
+          className={cn("h-full transition-[width] duration-500 ease-out motion-reduce:transition-none", mine ? "bg-primary" : "bg-cream")}
+          style={{ width: `${(hp / maxHp) * 100}%` }}
+        />
+      </div>
     </div>
   );
 }
@@ -106,7 +118,7 @@ function EventLine({ event, latest, playerName }: { event: MatchEvent; latest: b
 }
 
 /**
- * A luta especial: você de um lado, o campeão do outro, chances pelo OVR, e 30 minutos
+ * A luta especial: você de um lado, o campeão do outro, a chance de vencer, o HP de cada um, e 30 minutos
  * de luta narrados em 30 segundos. Golpes grandes chamam `onImpact` (tremor).
  */
 export function MatchStage({
@@ -118,7 +130,6 @@ export function MatchStage({
   onImpact: (trauma: number) => void;
   onEnd: () => void;
 }) {
-  const reduced = useReducedMotion();
   const [elapsed, setElapsed] = useState(0);
   const lastShown = useRef(-1);
   const ended = useRef(false);
@@ -152,7 +163,7 @@ export function MatchStage({
     if (latest && latest.impact > 0) onImpact(latest.impact === 2 ? 0.45 : 0.2);
   }, [shown.length, latest, onImpact]);
 
-  const momentum = latest?.momentum ?? 0;
+  const hp = latest?.hp ?? match.maxHp;
   const pulseFor = (side: "player" | "opp") => shown.filter((e) => e.side === side && e.impact > 0).length;
   const crowdLabel =
     match.crowd === "split"
@@ -176,40 +187,24 @@ export function MatchStage({
 
       {/* Os dois lados. */}
       <div className="flex items-center gap-3">
-        <Fighter side="player" name={match.playerName} ovr={match.playerOvr} photos={match.playerPhotos} label="VOCÊ" pulse={pulseFor("player")} />
+        <Fighter side="player" name={match.playerName} ovr={match.playerOvr} photos={match.playerPhotos} label="VOCÊ" pulse={pulseFor("player")} hp={hp.player} maxHp={match.maxHp.player} />
         <span className="font-display text-5xl leading-none text-primary animate-in duration-500 zoom-in-[2] ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:animate-none">
           VS
         </span>
-        <Fighter side="opp" name={match.opponentName} ovr={match.opponentOvr} photos={match.opponentPhotos} label="CAMPEÃO" pulse={pulseFor("opp")} />
+        <Fighter side="opp" name={match.opponentName} ovr={match.opponentOvr} photos={match.opponentPhotos} label="CAMPEÃO" pulse={pulseFor("opp")} hp={hp.opp} maxHp={match.maxHp.opp} />
       </div>
 
-      {/* Chance de vitória pelo OVR. */}
+      {/* Chance de vitória, e a torcida. */}
       <div>
         <div className="flex justify-between text-[11px] font-extrabold tracking-[0.14em] text-ash uppercase">
           <span>Chance de vitória</span>
-          <span>pelo OVR</span>
+          <span>{crowdLabel}</span>
         </div>
         <div className="mt-1 flex h-7 border-2 border-black font-display text-base leading-none">
           <span className="flex items-center bg-primary px-2 text-primary-foreground" style={{ width: `${winPct}%` }}>
             {winPct}%
           </span>
           <span className="flex flex-1 items-center justify-end bg-[#3a3a3a] px-2 text-cream">{100 - winPct}%</span>
-        </div>
-      </div>
-
-      {/* Quem domina a luta agora, e a torcida. */}
-      <div>
-        <div className="flex justify-between text-[11px] font-extrabold tracking-[0.14em] text-ash uppercase">
-          <span>Domínio</span>
-          <span>{crowdLabel}</span>
-        </div>
-        <div className="relative mt-1 h-2.5 border-2 border-black bg-[linear-gradient(90deg,var(--primary),#1c1c1c_50%,var(--cream))]">
-          <span aria-hidden className="absolute inset-y-[-2px] left-1/2 w-0.5 bg-black" />
-          <span
-            aria-hidden
-            className={cn("absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 border-2 border-black bg-white", !reduced && "transition-[left] duration-700 ease-out")}
-            style={{ left: `${50 - momentum * 45}%` }}
-          />
         </div>
       </div>
 

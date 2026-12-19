@@ -34,6 +34,7 @@ function useDemoCareer() {
       nickname: "O Furacão",
       countryCode: "BRA",
       archetypeId: "powerhouse",
+      points: { tec: 10, res: 10, car: 10 },
       themeId: "thunder-gate",
     });
     for (let i = 0; i < Math.min(years, 38); i++) decide(i % 3 !== 2);

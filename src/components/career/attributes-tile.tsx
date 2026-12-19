@@ -1,4 +1,5 @@
 import { ATTRIBUTE_LABELS, type AttributeKey, type Attributes } from "@/game/data";
+import { PERK_TEXT } from "@/game/perks";
 import type { CareerState } from "@/game/types";
 import { cn } from "@/lib/utils";
 
@@ -89,7 +90,7 @@ export function AttributesContent({ career }: { career: CareerState }) {
         {AXES.map((key) => {
           const value = career.attributes[key];
           return (
-            <div key={key} className="grid grid-cols-[96px_1fr_30px] items-center gap-2.5">
+            <div key={key} title={PERK_TEXT[key](value)} className="grid grid-cols-[96px_1fr_30px] items-center gap-2.5">
               <dt className="text-[13px] font-bold tracking-[0.06em] text-[#c9c5be] uppercase">
                 {ATTRIBUTE_LABELS[key]}
               </dt>

@@ -4,10 +4,12 @@
 
 import { BRANDS, beltById, beltFor, overallOf, type BeltId, type BeltTier, type BrandId } from "./data";
 import { rollInjury } from "./development";
-import { titleMatchChance } from "./match";
+import { fightChance } from "./fight";
+import { titleMatchStats } from "./match";
+import { scalePopularity } from "./perks";
 import { pick, type Rng } from "./rng";
 import type { CareerState, OutcomeOption, Proposal, ProposalKind } from "./types";
-import { activeIn, brandRank, findWrestler, holderName, holdsBelt, holdsTier, wrestlerName, wrestlerOverall } from "./world";
+import { activeIn, brandRank, findWrestler, holderName, holdsBelt, holdsTier, wrestlerName } from "./world";
 
 type Effect = { ovr?: number; pop?: number };
 
@@ -421,16 +423,14 @@ const BUILDERS: Record<ProposalKind, Builder> = {
     }
     if (!belt) return null;
     const holders = state.champions[belt];
-    const oppOvr = holders.reduce((s, id) => s + wrestlerOverall(state, id), 0) / holders.length;
-    const myOvr = beltById(belt).tier === "duplas" ? (ovr + partner!.overall) / 2 : ovr;
-    const chance = titleMatchChance(myOvr, state.popularity, oppOvr);
+    const chance = fightChance(titleMatchStats(state, belt), state.popularity);
     const who = holderName(state, holders);
     return {
       ...base(
         "luta-titulo",
         "Luta especial",
         `Luta pelo ${beltById(belt).name} contra ${who}`,
-        "A diretoria marcou a luta para o próximo grande evento. No ringue, o OVR fala mais alto, mas tudo pode acontecer.",
+        "A diretoria marcou a luta para o próximo grande evento. O OVR pesa, e o seu estilo também: cada atributo conta no ringue.",
       ),
       wrestlerId: holders[0],
       beltId: belt,
@@ -589,7 +589,17 @@ function weights(state: CareerState): [ProposalKind, number][] {
   return list.map(([kind, w]) => [kind, w * recent(kind)]);
 }
 
+/** Carisma alto rende mais popularidade: o número da tela já é o que você vai ganhar. */
+function withCharisma(proposal: Proposal, charisma: number): Proposal {
+  const scale = (o: OutcomeOption) => (o.pop ? { ...o, pop: scalePopularity(o.pop, charisma) } : o);
+  return { ...proposal, accept: proposal.accept.map(scale), refuse: proposal.refuse.map(scale) };
+}
+
 export function generateProposal(state: CareerState, rng: Rng): Proposal {
+  return withCharisma(drawProposal(state, rng), state.attributes.car);
+}
+
+function drawProposal(state: CareerState, rng: Rng): Proposal {
   const pool = weights(state).filter(([, w]) => w > 0);
   for (let attempt = 0; attempt < 16 && pool.length > 0; attempt++) {
     let roll = rng() * pool.reduce((sum, [, w]) => sum + w, 0);

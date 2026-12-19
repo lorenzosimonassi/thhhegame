@@ -1,4 +1,4 @@
-import type { ArchetypeId, Attributes, BeltId, BrandId } from "./data";
+import type { ArchetypeId, AttributePoints, Attributes, BeltId, BrandId } from "./data";
 import type { DevelopmentCycle, DevelopmentProfile } from "./development";
 import type { MatchScript } from "./match";
 
@@ -8,6 +8,8 @@ export interface FighterIdentity {
   nickname: string | null;
   countryCode: string;
   archetypeId: ArchetypeId;
+  /** Os 30 pontos distribuídos na criação. */
+  points: AttributePoints;
   themeId: string;
 }
 

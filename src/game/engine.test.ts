@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { ARCHETYPES, REAL_CHAMPIONS, RETIREMENT_AGE, beltById, overallOf, type BeltId } from "./data";
+import { ARCHETYPES, REAL_CHAMPIONS, RETIREMENT_AGE, beltById, overallOf, startingAttributes, type AttributeKey, type Attributes, type BeltId } from "./data";
 import { careerLegacy, careerTotals, cashIn, cashInTargets, createCareer, resolveYear } from "./engine";
-import { titleMatchChance } from "./match";
+import { rosterAttributes } from "./archetype-examples";
+import { fightChance, simulateFight } from "./fight";
+import { scalePopularity } from "./perks";
 import { createRng } from "./rng";
 import { initialRoster } from "./world";
 import type { CareerState, FighterIdentity } from "./types";
@@ -12,6 +14,7 @@ const identity = (archetypeId: FighterIdentity["archetypeId"]): FighterIdentity 
   nickname: null,
   countryCode: "BRA",
   archetypeId,
+  points: { for: 8, vel: 8, tec: 8, res: 8, car: 8 },
   themeId: "thunder-gate",
 });
 
@@ -228,6 +231,8 @@ describe("carreira", () => {
           if (state.lastResult!.beltsWon.length > 0) wins += 1;
           expect(state.briefcase).toBeNull();
           expect(state.lastResult!.kind).toBe("cashin");
+          // Nunca sobra uma luta contra si mesmo pelo cinturão recém-roubado.
+          if (state.proposal!.kind === "luta-titulo") expect(state.champions[state.proposal!.beltId!]).not.toContain("player");
         }
         state = resolveYear(state, true);
       }
@@ -285,10 +290,43 @@ describe("carreira", () => {
     expect(goodRefuse / choices).toBeGreaterThan(0.8);
   }, 60_000);
 
-  it("luta especial pelo título: chance pelo OVR, e a narração bate com o resultado", () => {
-    expect(titleMatchChance(80, 50, 80)).toBe(0.5);
-    expect(titleMatchChance(90, 50, 80)).toBeGreaterThan(0.85);
-    expect(titleMatchChance(70, 50, 95)).toBe(0.08);
+  it("criação: tudo em 50, +30 na assinatura, 30 pontos nos outros", () => {
+    expect(startingAttributes("powerhouse", {})).toEqual({ for: 80, vel: 50, tec: 50, res: 50, car: 50 });
+    expect(startingAttributes("powerhouse", { vel: 10, car: 20 })).toEqual({ for: 80, vel: 60, tec: 50, res: 50, car: 70 });
+    // Pontos na assinatura, negativos ou acima do limite não passam.
+    expect(startingAttributes("tecnico", { tec: 30, for: -5, vel: 99 })).toEqual({ for: 50, vel: 80, tec: 80, res: 50, car: 50 });
+  });
+
+  it("cada atributo do ringue aumenta a chance de vencer, e o carisma rende popularidade", () => {
+    const flat = (v: number): Attributes => ({ for: v, vel: v, tec: v, res: v, car: v });
+    const winRate = (player: Attributes) => {
+      const rng = createRng(7);
+      let wins = 0;
+      for (let i = 0; i < 6000; i++) if (simulateFight({ player, opp: flat(75) }, 50, rng).winner === "player") wins += 1;
+      return wins / 6000;
+    };
+    // Mesmo OVR: 20 pontos saem do carisma e vão para um atributo do ringue.
+    const rates = Object.fromEntries(
+      (["for", "vel", "tec", "res"] as AttributeKey[]).map((k) => [k, winRate({ ...flat(75), car: 55, [k]: 95 })]),
+    );
+    console.log("vitória com +20 em cada atributo →", JSON.stringify(rates), "equilibrado", winRate(flat(75)));
+    for (const rate of Object.values(rates)) {
+      expect(rate).toBeGreaterThan(0.52);
+      expect(rate).toBeLessThan(0.72);
+    }
+    expect(scalePopularity(10, 80)).toBe(13);
+    expect(scalePopularity(-6, 80)).toBe(-6);
+    expect(overallOf(rosterAttributes("Penta", 89))).toBe(89);
+  });
+
+  it("luta especial pelo título: chance pela simulação, e a narração bate com o resultado", () => {
+    const flat = (v: number): Attributes => ({ for: v, vel: v, tec: v, res: v, car: v });
+    const chance = (me: number, opp: number) => fightChance({ player: flat(me), opp: flat(opp) }, 50);
+    console.log("chance por diferença de OVR →", [-15, -10, -5, 0, 5, 10, 15].map((d) => `${d}: ${chance(80 + d, 80)}`).join(" | "));
+    expect(Math.abs(chance(80, 80) - 0.5)).toBeLessThan(0.07);
+    expect(chance(90, 80)).toBeGreaterThan(0.8);
+    expect(chance(70, 95)).toBeLessThan(0.1);
+    let lines = 0;
     let matches = 0;
     let wins = 0;
     for (let seed = 1; seed <= 400; seed++) {
@@ -300,12 +338,16 @@ describe("carreira", () => {
         matches += 1;
         if (m.won) wins += 1;
         if (m.won) expect(state.lastResult!.beltsWon).toContain(m.beltId);
-        expect(m.events.length).toBeGreaterThan(8);
+        lines += m.events.length;
+        const last = m.events.at(-1)!.hp;
+        // Quem perde por pin acaba sem HP; numa submissão fatal ainda pode sobrar algum.
+        if (m.finish === "pin") expect(m.won ? last.opp : last.player).toBe(0);
+        expect(m.won ? last.player : last.opp).toBeGreaterThan(0);
         expect(m.events.at(-1)!.text).toMatch(m.won ? /NOVO CAMPEÃO/ : /continua campeão/);
         for (let i = 1; i < m.events.length; i++) expect(m.events[i].at).toBeGreaterThan(m.events[i - 1].at);
       }
     }
-    console.log(`lutas pelo título: ${(matches / 400).toFixed(1)} por carreira, ${((wins / matches) * 100).toFixed(0)}% de vitórias`);
+    console.log(`${(lines / matches).toFixed(1)} falas por luta · lutas pelo título: ${(matches / 400).toFixed(1)} por carreira, ${((wins / matches) * 100).toFixed(0)}% de vitórias`);
     expect(matches / 400).toBeGreaterThan(1);
   }, 60_000);
 
