@@ -32,6 +32,7 @@ import { buildMatch } from "./match";
 import { ringEdge, scalePopularity } from "./perks";
 import { generateProposal } from "./proposals";
 import { clamp, randInt, rngForYear, type Rng } from "./rng";
+import { themeById } from "./themes";
 import type { CareerState, FighterIdentity, OutcomeOption, YearResult } from "./types";
 import {
   activeIn,
@@ -50,6 +51,8 @@ export function createCareer(identity: FighterIdentity, seed: number): CareerSta
   const state: CareerState = {
     seed,
     identity,
+    themeId: identity.themeId,
+    themeOffer: false,
     profile: rollProfile(rngForYear(seed, -2)),
     cycle: null,
     peakOverall: overallOf(attributes),
@@ -244,6 +247,7 @@ function applySideEffects(state: CareerState, outcome: OutcomeOption, rng: Rng):
     case "convocacao:sofre":
       // Quem sobe do NXT deixa os cinturões do NXT para trás.
       moveToShow(state, rng, p.targetBrand!);
+      state.themeOffer = true;
       effect.mode = outcome.id === "estreia" ? "advantage" : "normal";
       break;
     case "japao:evolui":
@@ -291,7 +295,10 @@ function applySideEffects(state: CareerState, outcome: OutcomeOption, rng: Rng):
 // Cinturões do jogador.
 
 function winBelt(state: CareerState, belt: BeltId, rng: Rng) {
-  const tag = beltById(belt).tier === "duplas";
+  const { tier } = beltById(belt);
+  const tag = tier === "duplas";
+  // Primeiro título mundial: a produção quer uma entrada à altura.
+  if (tier === "mundial" && !state.reigns.some((r) => beltById(r.beltId).tier === "mundial")) state.themeOffer = true;
   state.champions[belt] = tag && state.tagPartnerId ? ["player", state.tagPartnerId] : ["player"];
   state.reigns.push({ beltId: belt, startYear: state.year, days: randInt(rng, 20, 100), active: true });
 }
@@ -366,11 +373,19 @@ function formatOvrChange(delta: number): string {
   return "OVR estável";
 }
 
+/** Sorteia a próxima proposta e anota o tipo, para não repetir. */
+function nextProposal(state: CareerState, rng: Rng) {
+  state.proposal = generateProposal(state, rng);
+  if (state.proposal.kind === "entrada") state.themeOffer = false;
+  state.recentKinds = [...state.recentKinds, state.proposal.kind].slice(-12);
+}
+
 /**
  * Resolve a proposta do ano e simula a temporada inteira.
+ * `themeId`: a música escolhida, quando a proposta é de entrada nova.
  * Não altera o estado recebido: devolve um novo.
  */
-export function resolveYear(previous: CareerState, accepted: boolean): CareerState {
+export function resolveYear(previous: CareerState, accepted: boolean, themeId?: string): CareerState {
   if (previous.retired || !previous.proposal) return previous;
   const state: CareerState = structuredClone(previous);
   const rng = rngForYear(state.seed, state.year);
@@ -385,6 +400,9 @@ export function resolveYear(previous: CareerState, accepted: boolean): CareerSta
     proposal.kind === "luta-titulo" && accepted
       ? buildMatch(state, rngForYear(state.seed, state.year + 7000), proposal.beltId!, outcome.id === "vence", proposal.accept[0].chance)
       : null;
+  const newTheme =
+    accepted && proposal.themeIds ? (proposal.themeIds.find((id) => id === themeId) ?? proposal.themeIds[0]) : null;
+  if (newTheme) state.themeId = newTheme;
   const effect = applySideEffects(state, outcome, rng);
   const ovrBefore = overallOf(previous.attributes);
   const popBefore = previous.popularity;
@@ -463,7 +481,7 @@ export function resolveYear(previous: CareerState, accepted: boolean): CareerSta
   const decision =
     proposal.kind === "lesao"
       ? `Lesão: ${proposal.headline}`
-      : `${accepted ? "Aceitou" : "Recusou"}: ${outcome.label}` + (effect.injury ? ` · ${effect.injury.name}` : "");
+      : `${accepted ? "Aceitou" : "Recusou"}: ${outcome.label}` + (newTheme ? ` · ♪ ${themeById(newTheme).title}` : "") + (effect.injury ? ` · ${effect.injury.name}` : "");
   state.timeline.push({
     year: state.year,
     age: state.age,
@@ -509,8 +527,7 @@ export function resolveYear(previous: CareerState, accepted: boolean): CareerSta
   }
   state.age += 1;
   state.year += 1;
-  state.proposal = generateProposal(state, rngForYear(state.seed, state.year + 5000));
-  state.recentKinds = [...state.recentKinds, state.proposal.kind].slice(-12);
+  nextProposal(state, rngForYear(state.seed, state.year + 5000));
   return state;
 }
 
@@ -555,8 +572,7 @@ export function cashIn(previous: CareerState, belt: BeltId): CareerState {
   // A luta marcada era por este cinturão: agora ele é seu, então a diretoria propõe outra coisa.
   if (won && state.proposal?.kind === "luta-titulo" && state.proposal.beltId === belt) {
     state.recentKinds = state.recentKinds.slice(0, -1);
-    state.proposal = generateProposal(state, rngForYear(state.seed, state.year + 11000));
-    state.recentKinds.push(state.proposal.kind);
+    nextProposal(state, rngForYear(state.seed, state.year + 11000));
   }
   state.lastResult = {
     kind: "cashin",

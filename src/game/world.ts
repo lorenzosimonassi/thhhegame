@@ -4,6 +4,7 @@
 // do show tende a virar campeão.
 
 import { BELTS, ROSTER, beltById, type BeltId, type BeltTier, type BrandId } from "./data";
+import { lookPhoto } from "./looks";
 import { clamp, type Rng } from "./rng";
 import type { CareerState, LiveWrestler } from "./types";
 
@@ -41,6 +42,7 @@ export function wrestlerName(state: CareerState, id: string | null): string {
 }
 
 export function wrestlerPhoto(state: CareerState, id: string | null): string | null {
+  if (id === "player") return lookPhoto(state.identity.lookId);
   return findWrestler(state, id)?.photo ?? null;
 }
 

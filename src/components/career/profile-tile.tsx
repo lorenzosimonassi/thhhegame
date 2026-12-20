@@ -1,9 +1,9 @@
-/* eslint-disable @next/next/no-img-element -- bandeira SVG pequena do Figma */
+/* eslint-disable @next/next/no-img-element -- bandeira SVG do Figma e foto já otimizada */
 import { Tile } from "@/components/game/tile";
 import { ARCHETYPES, BRANDS, COUNTRIES, overallOf } from "@/game/data";
 import { careerTotals } from "@/game/engine";
 import type { CareerState } from "@/game/types";
-import { brandRank } from "@/game/world";
+import { brandRank, wrestlerPhoto } from "@/game/world";
 
 /** Perfil (Figma 4:13): OVR, identidade e totais da carreira. */
 export function ProfileTile({ career }: { career: CareerState }) {
@@ -11,6 +11,7 @@ export function ProfileTile({ career }: { career: CareerState }) {
   const country = COUNTRIES.find((c) => c.code === identity.countryCode)!;
   const archetype = ARCHETYPES.find((a) => a.id === identity.archetypeId)!;
   const totals = careerTotals(career);
+  const photo = wrestlerPhoto(career, "player");
 
   const stats = [
     { label: "Lutas", value: totals.matches },
@@ -22,14 +23,24 @@ export function ProfileTile({ career }: { career: CareerState }) {
   return (
     <Tile className="gap-0 p-0 lg:[grid-area:profile]">
       <div className="flex min-w-0">
-        <div className="flex w-[104px] shrink-0 flex-col items-center justify-center border-r-3 border-black bg-primary py-3 text-primary-foreground">
-          <span className="text-xs font-extrabold tracking-[0.2em]">OVR</span>
-          <span className="font-display text-[56px] leading-none">
-            {overallOf(career.attributes)}
-          </span>
-          <span className="mt-0.5 text-[11px] font-extrabold tracking-[0.12em]" title="Popularidade">
-            POP {career.popularity}
-          </span>
+        <div className="flex w-[112px] shrink-0 flex-col border-r-3 border-black">
+          <div className="relative min-h-[92px] flex-1 overflow-hidden bg-[radial-gradient(circle_at_50%_70%,var(--primary),#0d0d0d_95%)]">
+            {photo && (
+              <img
+                src={photo}
+                alt={`Foto de ${identity.ringName}`}
+                className="absolute inset-x-0 top-1.5 h-[130%] w-full object-cover object-top"
+              />
+            )}
+          </div>
+          <div className="flex items-center justify-between border-t-3 border-black bg-primary px-2 py-0.5 text-primary-foreground">
+            <span className="font-display text-[34px] leading-none">{overallOf(career.attributes)}</span>
+            <span className="text-right text-[11px] leading-tight font-extrabold tracking-[0.1em]">
+              OVR
+              <br />
+              <span title="Popularidade">POP {career.popularity}</span>
+            </span>
+          </div>
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-1.5 px-3.5 py-3">
           <div className="flex flex-wrap gap-1.5 text-[11px] font-extrabold tracking-[0.12em]">
@@ -54,7 +65,7 @@ export function ProfileTile({ career }: { career: CareerState }) {
               &ldquo;{identity.nickname}&rdquo;
             </p>
           )}
-          <p className="truncate font-display text-[clamp(26px,2.4vw,36px)] leading-none text-cream uppercase">
+          <p className="truncate font-display text-[clamp(22px,1.9vw,34px)] leading-none text-cream uppercase">
             {identity.ringName}
           </p>
         </div>

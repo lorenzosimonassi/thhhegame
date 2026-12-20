@@ -14,6 +14,7 @@ import { beltById } from "@/game/data";
 import type { YearResult } from "@/game/types";
 import { cn } from "@/lib/utils";
 
+import { EntranceStage } from "./entrance-stage";
 import { MATCH_MS, MatchStage } from "./match-stage";
 import { EffectChips } from "./proposal-tile";
 
@@ -91,6 +92,8 @@ export function DecisionOverlay({
   // A luta especial dura 30 segundos; a roleta normal, pouco mais de 2.
   const rollMs = match ? MATCH_MS : reduced ? 400 : ROLL_MS;
   const [phase, setPhase] = useState<Phase>("rolling");
+  /** Antes da luta pelo título: as entradas dos dois lutadores. */
+  const [entering, setEntering] = useState(match !== null);
   const [highlight, setHighlight] = useState(0);
   const [burst, setBurst] = useState<{ kind: BurstKind; key: number } | null>(
     null,
@@ -154,6 +157,8 @@ export function DecisionOverlay({
   // Enter/Espaço/Esc: pula o suspense ou avança.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // A entrada tem os próprios botões (e Esc) para pular.
+      if (entering) return;
       if (!["Enter", " ", "Escape"].includes(e.key)) return;
       // Na luta especial, só o botão "pular" (ou Esc) corta a narração.
       if (phase === "rolling" && (!match || e.key === "Escape")) {
@@ -164,7 +169,7 @@ export function DecisionOverlay({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase]);
+  }, [phase, entering]);
 
   const cashin = result.kind === "cashin";
   // Títulos do ano agrupados: o mesmo cinturão duas vezes vira "×2".
@@ -194,6 +199,7 @@ export function DecisionOverlay({
       onClick={() => (phase === "rolling" && !match ? reveal() : undefined)}
     >
       <Particles burst={burst} />
+      {match && entering && <EntranceStage match={match} onDone={() => setEntering(false)} />}
 
       {/* Virada de ano: o próximo ano varre a tela. */}
       {phase === "leaving" && !result.retired && !cashin && (
@@ -218,7 +224,7 @@ export function DecisionOverlay({
           phase === "leaving" && "scale-95 opacity-0",
         )}
       >
-        {match && phase === "rolling" ? (
+        {match && entering ? null : match && phase === "rolling" ? (
           <MatchStage match={match} onImpact={addShake} onEnd={reveal} />
         ) : (
           <>
@@ -387,8 +393,8 @@ export function DecisionOverlay({
                 {(result.injury || result.beltsLost.length > 0) && (
                   <ul className="flex flex-col gap-1 text-sm text-bad-bright">
                     {result.injury && <li>Lesão: {result.injury}</li>}
-                    {result.beltsLost.map((id) => (
-                      <li key={id}>Perdeu o {beltById(id).name}</li>
+                    {result.beltsLost.map((id, i) => (
+                      <li key={`${id}-${i}`}>Perdeu o {beltById(id).name}</li>
                     ))}
                   </ul>
                 )}

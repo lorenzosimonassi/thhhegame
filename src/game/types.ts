@@ -8,8 +8,11 @@ export interface FighterIdentity {
   nickname: string | null;
   countryCode: string;
   archetypeId: ArchetypeId;
+  /** Aparência escolhida (ver looks.ts). */
+  lookId: string;
   /** Os 30 pontos distribuídos na criação. */
   points: AttributePoints;
+  /** Música de entrada da estreia; a atual fica em CareerState. */
   themeId: string;
 }
 
@@ -74,6 +77,8 @@ export interface Proposal {
   targetBrand: BrandId | null;
   /** Em lesões: qual foi. */
   injuryId?: string | null;
+  /** Em "entrada": as músicas para escolher (ids de themes.ts). */
+  themeIds?: string[];
   acceptLabel?: string;
   refuseLabel?: string;
   accept: OutcomeOption[];
@@ -146,6 +151,10 @@ export interface YearResult {
 export interface CareerState {
   seed: number;
   identity: FighterIdentity;
+  /** Música de entrada atual. */
+  themeId: string;
+  /** Um marco da carreira (main roster, primeiro mundial) pede uma proposta de música nova. */
+  themeOffer: boolean;
   /** Perfil de desenvolvimento, sorteado e escondido até a aposentadoria. */
   profile: DevelopmentProfile;
   /** Ciclo de 2 anos em andamento (o segundo ano ainda vai ser aplicado). */

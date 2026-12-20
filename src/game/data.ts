@@ -102,20 +102,6 @@ export function startingAttributes(archetypeId: ArchetypeId, points: AttributePo
   return attributes;
 }
 
-export interface EntranceTheme {
-  id: string;
-  title: string;
-  genre: string;
-}
-
-// Faixas provisórias do protótipo; os arquivos de áudio entram no final.
-export const ENTRANCE_THEMES: EntranceTheme[] = [
-  { id: "thunder-gate", title: "Thunder Gate", genre: "Rock pesado" },
-  { id: "neon-collapse", title: "Neon Collapse", genre: "Industrial" },
-  { id: "last-bell", title: "Last Bell", genre: "Rap" },
-  { id: "concrete-crown", title: "Concrete Crown", genre: "Metal" },
-];
-
 export const DEBUT_AGE = 23;
 
 export function overallOf(attributes: Attributes): number {

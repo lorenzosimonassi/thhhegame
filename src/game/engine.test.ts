@@ -1,11 +1,17 @@
+import { existsSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
-import { ARCHETYPES, REAL_CHAMPIONS, RETIREMENT_AGE, beltById, overallOf, startingAttributes, type AttributeKey, type Attributes, type BeltId } from "./data";
+import { ARCHETYPES, BELTS, REAL_CHAMPIONS, RETIREMENT_AGE, beltById, overallOf, startingAttributes, type AttributeKey, type Attributes, type BeltId } from "./data";
 import { careerLegacy, careerTotals, cashIn, cashInTargets, createCareer, resolveYear } from "./engine";
 import { rosterAttributes } from "./archetype-examples";
 import { fightChance, simulateFight } from "./fight";
 import { scalePopularity } from "./perks";
+import { FIGHTER_LOOKS, looksFor } from "./looks";
+import { buildMatch } from "./match";
 import { createRng } from "./rng";
+import { playerReaction, rivalReaction } from "./entrance";
+import { CAREER_THEMES, STARTER_THEMES } from "./themes";
 import { initialRoster } from "./world";
 import type { CareerState, FighterIdentity } from "./types";
 
@@ -14,8 +20,9 @@ const identity = (archetypeId: FighterIdentity["archetypeId"]): FighterIdentity 
   nickname: null,
   countryCode: "BRA",
   archetypeId,
+  lookId: looksFor(archetypeId)[0].id,
   points: { for: 8, vel: 8, tec: 8, res: 8, car: 8 },
-  themeId: "thunder-gate",
+  themeId: STARTER_THEMES[0].id,
 });
 
 /** Joga uma carreira inteira com decisões aleatórias (ou fixas). */
@@ -362,5 +369,64 @@ describe("carreira", () => {
     const copy = structuredClone(state);
     resolveYear(state, true);
     expect(state).toEqual(copy);
+  });
+});
+
+describe("aparência do lutador", () => {
+  it("todo arquétipo tem um lutador, e toda foto existe em public", () => {
+    for (const a of ARCHETYPES) expect(looksFor(a.id).length).toBeGreaterThan(0);
+    for (const look of FIGHTER_LOOKS) expect(existsSync(`public${look.photo}`), look.photo).toBe(true);
+    expect(new Set(FIGHTER_LOOKS.map((l) => l.id)).size).toBe(FIGHTER_LOOKS.length);
+  });
+
+  it("a foto escolhida aparece na disputa de cinturão", () => {
+    const state = createCareer(identity("brawler"), 3);
+    const match = buildMatch(state, createRng(1), BELTS[0].id, true, 0.5);
+    expect(match.playerPhotos).toEqual(["/fighters/brawler-1.webp"]);
+  });
+});
+
+describe("música de entrada", () => {
+  it("todo arquivo existe, e a carreira começa com a música escolhida", () => {
+    for (const t of [...STARTER_THEMES, ...CAREER_THEMES]) expect(existsSync(`public${t.src}`), t.src).toBe(true);
+    expect(createCareer({ ...identity("brawler"), themeId: STARTER_THEMES[1].id }, 1).themeId).toBe(STARTER_THEMES[1].id);
+  });
+
+  it("subir ao main roster traz a proposta; aceitar troca a música, recusar mantém", () => {
+    let offers = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      let state = createCareer(identity("tecnico"), seed);
+      let calledUp: number | null = null;
+      while (!state.retired) {
+        const p = state.proposal!;
+        if (p.kind === "entrada") {
+          offers += 1;
+          expect(new Set(p.themeIds).size).toBe(3);
+          expect(p.themeIds).not.toContain(state.themeId);
+          // Os dois lados podem dar certo ou errado.
+          for (const side of [p.accept, p.refuse]) expect(side.map((o) => o.tone)).toEqual(["good", "bad"]);
+          expect(resolveYear(state, true, p.themeIds![2]).themeId).toBe(p.themeIds![2]);
+          expect(resolveYear(state, true, "nao-existe").themeId).toBe(p.themeIds![0]);
+          expect(resolveYear(state, false, p.themeIds![2]).themeId).toBe(state.themeId);
+          if (calledUp !== null) calledUp = Infinity;
+        }
+        // Chega no ano seguinte, ou quando passar o intervalo de 4 anos sem repetir.
+        if (calledUp !== null) expect(state.year - calledUp).toBeLessThanOrEqual(5);
+        const wasNxt = state.brand === "nxt";
+        state = resolveYear(state, true);
+        if (wasNxt && state.brand !== "nxt" && calledUp === null) calledUp = state.year - 1;
+      }
+    }
+    expect(offers).toBeGreaterThan(60);
+  });
+
+  it("a torcida reage ao OVR do rival e à sua popularidade", () => {
+    expect(rivalReaction("face", 95).noise).toBeGreaterThan(rivalReaction("face", 75).noise);
+    expect(rivalReaction("heel", 80).reaction).toBe("boo");
+    expect(rivalReaction("heel", 95).reaction).toBe("mixed");
+    expect(playerReaction("face", 90)).toEqual({ reaction: "cheer", noise: 90 });
+    expect(playerReaction("face", 20).reaction).toBe("quiet");
+    expect(playerReaction("heel", 30).reaction).toBe("boo");
+    expect(playerReaction("heel", 85).reaction).toBe("cheer");
   });
 });

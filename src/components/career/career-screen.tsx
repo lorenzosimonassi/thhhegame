@@ -9,6 +9,7 @@ import { DEBUT_YEAR, type BeltId } from "@/game/data";
 import { PROFILE_LABELS } from "@/game/development";
 import { careerLegacy, careerTotals } from "@/game/engine";
 import { useGame } from "@/game/game-provider";
+import { STARTER_THEMES } from "@/game/themes";
 import type { CareerState } from "@/game/types";
 import { cn } from "@/lib/utils";
 
@@ -34,8 +35,9 @@ function useDemoCareer() {
       nickname: "O Furacão",
       countryCode: "BRA",
       archetypeId: "powerhouse",
+      lookId: "powerhouse-1",
       points: { tec: 10, res: 10, car: 10 },
-      themeId: "thunder-gate",
+      themeId: STARTER_THEMES[0].id,
     });
     for (let i = 0; i < Math.min(years, 38); i++) decide(i % 3 !== 2);
     // Roda uma vez ao abrir a página.
@@ -179,9 +181,9 @@ export function CareerScreen() {
 
   if (!career) return <NoCareer />;
 
-  const onDecide = (accepted: boolean) => {
+  const onDecide = (accepted: boolean, themeId?: string) => {
     setRevealYear(career.year);
-    decide(accepted);
+    decide(accepted, themeId);
   };
   const onCashIn = (belt: BeltId) => {
     setRevealYear(career.year);

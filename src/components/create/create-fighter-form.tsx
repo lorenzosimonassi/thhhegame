@@ -1,10 +1,11 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element -- SVGs pequenos do Figma, sem otimização necessária */
+/* eslint-disable @next/next/no-img-element -- SVGs do Figma e fotos já otimizadas em public/fighters */
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useMemo, useState } from "react";
 
+import { ThemePicker } from "@/components/game/theme-picker";
 import { Tile } from "@/components/game/tile";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +17,6 @@ import {
   COUNTRIES,
   CREATION_POINTS,
   DEBUT_AGE,
-  ENTRANCE_THEMES,
   overallOf,
   startingAttributes,
   type ArchetypeId,
@@ -24,6 +24,8 @@ import {
 } from "@/game/data";
 import { ARCHETYPE_EXAMPLES } from "@/game/archetype-examples";
 import { useGame } from "@/game/game-provider";
+import { looksFor } from "@/game/looks";
+import { STARTER_THEMES, themeById } from "@/game/themes";
 import { cn } from "@/lib/utils";
 
 import { ArchetypeExamplesPanel } from "./archetype-examples-panel";
@@ -69,17 +71,21 @@ export function CreateFighterForm() {
   const [countryCode, setCountryCode] = useState(COUNTRIES[0].code);
   const [countryQuery, setCountryQuery] = useState("");
   const [archetypeId, setArchetypeId] = useState<ArchetypeId>("powerhouse");
+  /** Qual dos lutadores do arquétipo é você. */
+  const [lookIndex, setLookIndex] = useState(0);
   /** Card de arquétipo com o mouse ou o foco do teclado: abre o painel de exemplos. */
   const [previewId, setPreviewId] = useState<ArchetypeId | null>(null);
   const [points, setPoints] = useState<AttributePoints>({});
   const [showPointsError, setShowPointsError] = useState(false);
-  const [themeId, setThemeId] = useState(ENTRANCE_THEMES[0].id);
+  const [themeId, setThemeId] = useState(STARTER_THEMES[0].id);
   const [showNameError, setShowNameError] = useState(false);
 
   const country = COUNTRIES.find((c) => c.code === countryCode)!;
   const archetype = ARCHETYPES.find((a) => a.id === archetypeId)!;
-  const theme = ENTRANCE_THEMES.find((t) => t.id === themeId)!;
+  const theme = themeById(themeId);
   const preview = ARCHETYPES.find((a) => a.id === (previewId ?? archetypeId))!;
+  const looks = looksFor(archetypeId);
+  const look = looks[lookIndex];
   const attributes = startingAttributes(archetypeId, points);
   const pointsLeft = CREATION_POINTS - ATTRIBUTE_KEYS.reduce((sum, k) => sum + (points[k] ?? 0), 0);
   const overall = overallOf(attributes);
@@ -94,6 +100,7 @@ export function CreateFighterForm() {
 
   function chooseArchetype(id: ArchetypeId) {
     setArchetypeId(id);
+    setLookIndex(0);
     // A assinatura nova já ganha o bônus: os pontos que estavam nela voltam para você.
     const { signature } = ARCHETYPES.find((a) => a.id === id)!;
     setPoints((current) => ({ ...current, [signature]: 0 }));
@@ -116,6 +123,7 @@ export function CreateFighterForm() {
       nickname: nickname.trim() || null,
       countryCode,
       archetypeId,
+      lookId: look.id,
       points,
       themeId,
     });
@@ -143,6 +151,10 @@ export function CreateFighterForm() {
                 archetypeName={archetype.name}
                 overall={overall}
                 age={DEBUT_AGE}
+                photo={look.photo}
+                lookIndex={lookIndex}
+                lookCount={looks.length}
+                onLookChange={setLookIndex}
               />
             </div>
           </div>
@@ -217,7 +229,7 @@ export function CreateFighterForm() {
                   onPointerEnter={() => setPreviewId(a.id)}
                   onPointerLeave={() => setPreviewId(null)}
                   className={cn(
-                    "group relative flex min-h-[120px] cursor-pointer flex-col overflow-hidden border-2 p-3.5 transition-[background-color,border-color,box-shadow,translate]",
+                    "group relative flex min-h-[160px] cursor-pointer sm:min-h-[120px] flex-col overflow-hidden border-2 p-3.5 transition-[background-color,border-color,box-shadow,translate]",
                     focusRing,
                     selected
                       ? "border-primary bg-[#241312] shadow-[5px_5px_0_var(--primary)]"
@@ -240,16 +252,24 @@ export function CreateFighterForm() {
                     }}
                     className="sr-only"
                   />
-                  <span className="font-display text-[clamp(20px,1.9vw,28px)] leading-none tracking-[0.02em] text-cream uppercase">
+                  <img
+                    src={selected ? look.photo : looksFor(a.id)[0].photo}
+                    alt=""
+                    className={cn(
+                      "pointer-events-none absolute right-0 bottom-0 h-[60%] w-[62%] sm:h-[88%] object-contain object-right-bottom transition-[opacity,filter] [mask-image:linear-gradient(to_right,transparent,#000_45%)]",
+                      selected ? "opacity-90" : "opacity-45 grayscale group-hover:opacity-80 group-hover:grayscale-0",
+                    )}
+                  />
+                  <span className="relative font-display text-[clamp(20px,1.9vw,28px)] leading-none tracking-[0.02em] text-cream uppercase">
                     {a.name}
                   </span>
-                  <span className="mt-1.5 max-w-[22ch] text-[13px] leading-snug text-[#c9c5be]">
+                  <span className="relative mt-1.5 max-w-[16ch] text-[13px] leading-snug text-[#c9c5be]">
                     {a.description}
                   </span>
                   <span id={`${ids}-fit-${a.id}`} hidden>
                     Lutadores que se encaixam: {ARCHETYPE_EXAMPLES[a.id].map((w) => w.name).join(", ")}
                   </span>
-                  <span className="mt-auto flex items-end justify-end gap-1.5 pt-2">
+                  <span className="relative mt-auto flex items-end gap-1.5 pt-2">
                     <span
                       className={cn(
                         "font-mono text-xl leading-none uppercase",
@@ -349,41 +369,13 @@ export function CreateFighterForm() {
 
         {/* Música de entrada */}
         <Tile title="Música de entrada" titleId={`${ids}-theme`} className="lg:[grid-area:music]">
-          <fieldset aria-labelledby={`${ids}-theme`} className="grid min-w-0 grid-cols-2 gap-2">
-            {ENTRANCE_THEMES.map((t, i) => {
-              const selected = t.id === themeId;
-              return (
-                <label
-                  key={t.id}
-                  className={cn(
-                    "flex min-w-0 cursor-pointer flex-col border-2 px-2.5 py-1.5 transition-colors",
-                    focusRing,
-                    selected
-                      ? "border-primary bg-primary text-white"
-                      : "border-[#2e2e2e] bg-ink text-cream hover:border-[#5a5a5a]",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    name="theme"
-                    value={t.id}
-                    checked={selected}
-                    onChange={() => setThemeId(t.id)}
-                    className="sr-only"
-                  />
-                  <span className="flex items-baseline gap-2">
-                    <span className="font-mono text-lg leading-none opacity-80">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="truncate text-sm font-bold">{t.title}</span>
-                  </span>
-                  <span className="mt-0.5 truncate pl-[26px] text-xs font-semibold opacity-80 lg:[@media(max-height:700px)]:hidden">
-                    {t.genre}
-                  </span>
-                </label>
-              );
-            })}
-          </fieldset>
+          <ThemePicker
+            themes={STARTER_THEMES}
+            value={themeId}
+            onChange={setThemeId}
+            name="theme"
+            labelledBy={`${ids}-theme`}
+          />
         </Tile>
       </div>
 

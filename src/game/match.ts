@@ -4,6 +4,7 @@
 
 import { rosterAttributes } from "./archetype-examples";
 import { ATTRIBUTE_KEYS, beltById, overallOf, type ArchetypeId, type Attributes, type BeltId } from "./data";
+import { buildEntrances, type EntranceScript } from "./entrance";
 import { fightWithWinner, otherSide, type Side } from "./fight";
 import { maxHp } from "./perks";
 import { pick, randInt, type Rng } from "./rng";
@@ -30,7 +31,7 @@ export interface MatchScript {
   beltId: BeltId;
   playerName: string;
   playerOvr: number;
-  /** Fotos do seu lado (você não tem foto; o parceiro de dupla, sim). */
+  /** Fotos do seu lado: você e, em duplas, o parceiro. */
   playerPhotos: (string | null)[];
   opponentIds: string[];
   opponentPhotos: (string | null)[];
@@ -47,6 +48,8 @@ export interface MatchScript {
   /** Para quem a torcida está. */
   crowd: Side | "split";
   events: MatchEvent[];
+  /** As entradas, antes do sino. */
+  entrances: EntranceScript;
 }
 
 /** Média dos dois lutadores, para as lutas de duplas. */
@@ -257,7 +260,7 @@ export function buildMatch(state: CareerState, rng: Rng, beltId: BeltId, won: bo
     beltId,
     playerName,
     playerOvr: overallOf(stats.player),
-    playerPhotos: tag ? [null, wrestlerPhoto(state, state.tagPartnerId!)] : [null],
+    playerPhotos: (tag ? ["player", state.tagPartnerId] : ["player"]).map((id) => wrestlerPhoto(state, id)),
     opponentIds: holders,
     opponentPhotos: holders.map((id) => wrestlerPhoto(state, id)),
     opponentName,
@@ -270,5 +273,12 @@ export function buildMatch(state: CareerState, rng: Rng, beltId: BeltId, won: bo
     minutes,
     crowd,
     events,
+    entrances: buildEntrances(
+      state,
+      rng,
+      beltId,
+      { name: opponentName, ovr: overallOf(stats.opp) },
+      tag ? wrestlerName(state, state.tagPartnerId) : null,
+    ),
   };
 }

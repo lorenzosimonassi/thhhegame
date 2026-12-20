@@ -8,6 +8,7 @@ import { fightChance } from "./fight";
 import { titleMatchStats } from "./match";
 import { scalePopularity } from "./perks";
 import { pick, type Rng } from "./rng";
+import { CAREER_THEMES } from "./themes";
 import type { CareerState, OutcomeOption, Proposal, ProposalKind } from "./types";
 import { activeIn, brandRank, findWrestler, holderName, holdsBelt, holdsTier, wrestlerName } from "./world";
 
@@ -45,6 +46,9 @@ function someone(state: CareerState, rng: Rng, exclude: (string | null)[]): stri
   const pool = activeIn(state, state.brand).filter((w) => !exclude.includes(w.id));
   return pool.length > 0 ? pick(rng, pool).id : null;
 }
+
+/** Quantas músicas cada proposta de entrada oferece. */
+const THEME_CHOICES = 3;
 
 type Builder = (state: CareerState, rng: Rng) => Proposal | null;
 
@@ -91,16 +95,27 @@ const BUILDERS: Record<ProposalKind, Builder> = {
     refuse: split(["classico", "O clássico nunca morre", { pop: 2 }], ["datado", "Fica com cara de datado", { pop: -1 }], 0.6, "neutral"),
   }),
 
-  entrada: () => ({
-    ...base(
-      "entrada",
-      "Produção",
-      "A produção quer uma entrada nova: música, pirotecnia e telão",
-      "Uma entrada marcante faz a arena levantar antes do sino. Uma ruim, todo mundo lembra.",
-    ),
-    accept: split(["arena", "A arena canta junto a música", { pop: 6 }], ["silencio", "Silêncio constrangedor", { pop: -3 }], 0.6),
-    refuse: split(["raiz", "Os fãs amam a entrada antiga", { pop: 2 }], ["nada", "Nada muda", {}], 0.5, "neutral"),
-  }),
+  entrada: (state, rng) => {
+    const pool = CAREER_THEMES.map((t) => t.id).filter((id) => id !== state.themeId);
+    const themeIds: string[] = [];
+    while (themeIds.length < THEME_CHOICES && pool.length > 0) {
+      themeIds.push(...pool.splice(Math.floor(rng() * pool.length), 1));
+    }
+    const main = BRANDS[state.brand].mainRoster;
+    return {
+      ...base(
+        "entrada",
+        "Música de entrada",
+        main ? `O ${BRANDS[state.brand].name} quer uma música de entrada nova para você` : "A produção quer trocar a sua música de entrada",
+        "Ela toca antes das suas lutas pelo título. Escolha uma e veja se a torcida compra, ou fique com a que já tem.",
+      ),
+      themeIds,
+      acceptLabel: "TROCAR",
+      refuseLabel: "MANTER",
+      accept: split(["arena", "A arena canta junto a música nova", { ovr: 1, pop: 6 }], ["silencio", "Silêncio: ninguém reconhece você", { pop: -5 }], 0.6),
+      refuse: split(["raiz", "Sua música vira hino da torcida", { pop: 4 }], ["enjoou", "A torcida enjoou da música antiga", { pop: -3 }], 0.5),
+    };
+  },
 
   manager: () => ({
     ...base(
@@ -559,7 +574,7 @@ function weights(state: CareerState): [ProposalKind, number][] {
     ["virada", 1.1],
     ["gimmick", 0.8],
     ["figurino", 0.8],
-    ["entrada", 0.7],
+    ["entrada", main ? 0.9 : 0.4],
     ["manager", main ? 0.9 : 0.5],
     ["moveset", 1.1],
     ["promo", 0.9],
@@ -600,6 +615,8 @@ export function generateProposal(state: CareerState, rng: Rng): Proposal {
 }
 
 function drawProposal(state: CareerState, rng: Rng): Proposal {
+  // Marco da carreira: a proposta de música nova passa na frente (se não veio há pouco).
+  if (state.themeOffer && !state.recentKinds.slice(-4).includes("entrada")) return BUILDERS.entrada(state, rng)!;
   const pool = weights(state).filter(([, w]) => w > 0);
   for (let attempt = 0; attempt < 16 && pool.length > 0; attempt++) {
     let roll = rng() * pool.reduce((sum, [, w]) => sum + w, 0);

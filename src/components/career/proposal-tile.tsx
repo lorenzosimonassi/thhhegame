@@ -1,7 +1,11 @@
 "use client";
 
+import { Fragment, useState } from "react";
+
 import { RemoteImg } from "@/components/game/remote-img";
+import { ThemePicker } from "@/components/game/theme-picker";
 import { beltById, type BeltId } from "@/game/data";
+import { themeById } from "@/game/themes";
 import type { CareerState, OutcomeOption } from "@/game/types";
 import { holderName, wrestlerPhoto } from "@/game/world";
 import { cn } from "@/lib/utils";
@@ -110,14 +114,21 @@ export function ProposalTile({
   onCashIn,
 }: {
   career: CareerState;
-  onDecide: (accepted: boolean) => void;
+  onDecide: (accepted: boolean, themeId?: string) => void;
   onCashIn: (belt: BeltId) => void;
 }) {
+  // Música marcada na proposta de entrada. Vale só para a proposta em que foi marcada.
+  const [pickedTheme, setPickedTheme] = useState<string | null>(null);
   const proposal = career.proposal;
   if (!proposal) return null;
+  const themeIds = proposal.themeIds ?? [];
+  const themeId = themeIds.find((id) => id === pickedTheme) ?? themeIds[0];
   const belt = proposal.beltId ? beltById(proposal.beltId) : null;
   const people = proposal.wrestlerId ? [proposal.wrestlerId] : [];
   const who = holderName(career, people);
+  // Disputa de cinturão: você VS o campeão. Os nomes já estão no título da proposta.
+  const titleFight = proposal.kind === "luta-titulo" && people.length > 0;
+  const faces = titleFight ? ["player", ...people] : people;
 
   return (
     <section
@@ -155,30 +166,49 @@ export function ProposalTile({
             {proposal.description}
           </p>
 
+          {themeId && (
+            <div className="flex flex-col gap-2">
+              <p className="text-xs font-extrabold tracking-[0.1em] text-muted-foreground uppercase">
+                Atual: <span className="text-cream normal-case">{themeById(career.themeId).title}</span>
+              </p>
+              <ThemePicker
+                themes={themeIds.map(themeById)}
+                value={themeId}
+                onChange={setPickedTheme}
+                name="proposal-theme"
+                labelledBy="proposal-title"
+              />
+            </div>
+          )}
+
           {(belt || who) && (
             <div className="flex items-center gap-3 border-2 border-[#2e2e2e] bg-ink pr-3">
               {people.length > 0 && (
                 <div className="flex shrink-0 self-stretch bg-[radial-gradient(circle_at_50%_70%,var(--primary-deep),#0d0d0d_70%)]">
-                  {people.map((id) => (
-                    <RemoteImg
-                      key={id}
-                      src={wrestlerPhoto(career, id)}
-                      fallback="/figma/silhouette.svg"
-                      alt=""
-                      width={64}
-                      height={64}
-                      className="h-16 w-16 object-cover object-top [@media(max-height:700px)]:lg:h-12 [@media(max-height:700px)]:lg:w-12"
-                    />
+                  {faces.map((id, i) => (
+                    <Fragment key={id}>
+                      {titleFight && i === 1 && (
+                        <span className="self-center px-2 font-display text-2xl leading-none text-primary">VS</span>
+                      )}
+                      <RemoteImg
+                        src={wrestlerPhoto(career, id)}
+                        fallback="/figma/silhouette.svg"
+                        alt=""
+                        width={64}
+                        height={64}
+                        className="h-16 w-16 object-cover object-top [@media(max-height:700px)]:lg:h-12 [@media(max-height:700px)]:lg:w-12"
+                      />
+                    </Fragment>
                   ))}
                 </div>
               )}
               <div className={cn("min-w-0 flex-1 py-2", people.length === 0 && "pl-3")}>
-                {belt && (
+                {belt && !titleFight && (
                   <p className="truncate text-xs font-extrabold tracking-[0.1em] text-muted-foreground uppercase">
                     {belt.name}
                   </p>
                 )}
-                {who && (
+                {who && !titleFight && (
                   <p className="truncate font-display text-lg leading-tight text-cream uppercase">
                     {proposal.kind === "rivalidade" || proposal.kind === "luta-titulo" ? `vs ${who}` : `com ${who}`}
                   </p>
@@ -204,7 +234,7 @@ export function ProposalTile({
             options={proposal.accept}
             hideChances={proposal.kind === "luta-titulo"}
             primary
-            onChoose={() => onDecide(true)}
+            onChoose={() => onDecide(true, themeId)}
           />
           {proposal.refuse.length > 0 && (
             <Choice

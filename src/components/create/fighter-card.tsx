@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element -- SVGs pequenos do Figma, sem otimização necessária */
+/* eslint-disable @next/next/no-img-element -- SVGs do Figma e fotos já otimizadas em public/fighters */
 import type { Country } from "@/game/data";
 
 interface FighterCardProps {
@@ -8,6 +8,10 @@ interface FighterCardProps {
   archetypeName: string;
   overall: number;
   age: number;
+  photo: string;
+  lookIndex: number;
+  lookCount: number;
+  onLookChange: (index: number) => void;
 }
 
 /** Carta do lutador na criação (Figma 3:15). */
@@ -18,6 +22,10 @@ export function FighterCard({
   archetypeName,
   overall,
   age,
+  photo,
+  lookIndex,
+  lookCount,
+  onLookChange,
 }: FighterCardProps) {
   return (
     <div className="mx-auto w-[246px] -rotate-2 border-3 border-black bg-[#1e1e1e] shadow-[8px_8px_0_var(--primary)]">
@@ -40,16 +48,33 @@ export function FighterCard({
         </span>
       </div>
 
-      <div className="relative h-[171px] overflow-hidden border-b-3 border-black bg-[#2a2a2a]">
+      <div className="relative h-[171px] overflow-hidden border-b-3 border-black bg-[radial-gradient(circle_at_50%_60%,#4a4a4a,#1e1e1e_75%)]">
         <img
-          src="/figma/silhouette.svg"
+          key={photo}
+          src={photo}
           alt=""
-          width={150}
-          height={150}
-          className="absolute top-[18px] left-[45px]"
+          className="absolute inset-x-0 top-2 h-[calc(100%-8px)] w-full animate-in object-contain object-bottom duration-300 fade-in slide-in-from-bottom-4 motion-reduce:animate-none"
         />
+        {lookCount > 1 && (
+          <div className="absolute inset-x-1.5 top-1/2 flex -translate-y-1/2 justify-between">
+            {[
+              { label: "Lutador anterior", symbol: "◂", step: -1 },
+              { label: "Próximo lutador", symbol: "▸", step: 1 },
+            ].map(({ label, symbol, step }) => (
+              <button
+                key={label}
+                type="button"
+                aria-label={label}
+                onClick={() => onLookChange((lookIndex + step + lookCount) % lookCount)}
+                className="grid size-8 cursor-pointer place-items-center border-2 border-black bg-primary text-xl leading-none text-primary-foreground outline-none hover:bg-cream hover:text-ink focus-visible:outline-2 focus-visible:outline-cream"
+              >
+                {symbol}
+              </button>
+            ))}
+          </div>
+        )}
         {nickname && (
-          <p className="absolute bottom-2 left-3 max-w-[210px] -rotate-4 truncate font-marker text-lg text-primary">
+          <p className="absolute bottom-2 left-3 max-w-[210px] -rotate-4 truncate font-marker text-lg text-primary-bright [text-shadow:0_0_4px_#000,0_0_8px_#000]">
             &ldquo;{nickname}&rdquo;
           </p>
         )}

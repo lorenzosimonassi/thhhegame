@@ -9,7 +9,8 @@ import type { CareerState, FighterIdentity } from "./types";
 interface GameState {
   career: CareerState | null;
   startCareer: (identity: FighterIdentity) => void;
-  decide: (accepted: boolean) => void;
+  /** `themeId`: a música escolhida, nas propostas de entrada nova. */
+  decide: (accepted: boolean, themeId?: string) => void;
   /** Usa a maleta do Money in the Bank no cinturão escolhido. */
   cashIn: (belt: BeltId) => void;
   resetCareer: () => void;
@@ -30,7 +31,7 @@ export function GameProvider({ children }: { children: ReactNode }) {
         career,
         startCareer: (identity) =>
           setCareer(createCareer(identity, Math.floor(Math.random() * 2 ** 31))),
-        decide: (accepted) => setCareer((c) => (c ? resolveYear(c, accepted) : c)),
+        decide: (accepted, themeId) => setCareer((c) => (c ? resolveYear(c, accepted, themeId) : c)),
         cashIn: (belt) => setCareer((c) => (c ? cashIn(c, belt) : c)),
         resetCareer: () => setCareer(null),
       }}
