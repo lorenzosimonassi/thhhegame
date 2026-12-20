@@ -188,6 +188,40 @@
   transform-origin: bottom;
 }
 
+/*
+ * Rastro de movimento: cada cópia sai de trás do lutador, corre na diagonal (direita e um pouco para cima) e
+ * some, uma depois da outra (--i de 1 a --frames). Parado, vira um leque fixo.
+ */
+.hero-trail {
+  --trail-time: 15s;
+  --trail-distance: 62%;
+  --trail-rise: -14%;
+  opacity: calc(0.6 * (1 - var(--i) / (var(--frames) + 1)));
+  transform: translate(
+    calc(var(--trail-distance) * var(--i) / (var(--frames) + 1)),
+    calc(var(--trail-rise) * var(--i) / (var(--frames) + 1))
+  );
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-trail {
+    animation: hero-trail var(--trail-time) linear infinite backwards;
+    animation-delay: calc(0.5s + var(--trail-time) * (var(--frames) - var(--i)) / var(--frames));
+  }
+}
+@keyframes hero-trail {
+  from {
+    opacity: 0;
+    transform: none;
+  }
+  12% {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--trail-distance), var(--trail-rise));
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

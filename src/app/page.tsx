@@ -1,8 +1,9 @@
-import { getImageProps } from "next/image";
 import Link from "next/link";
 
 import { HazardTape } from "@/components/home/hazard-tape";
+import { HeroPhoto, HeroTrailTint } from "@/components/home/hero-photo";
 import { HEROES } from "@/components/home/heroes";
+import { MusicPlayer } from "@/components/home/music-player";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { NeuralNoise } from "@/components/ui/neural-noise";
 import { cn } from "@/lib/utils";
@@ -18,12 +19,14 @@ export default function Home() {
       <NeuralNoise opacity={0.6} className="-z-10" />
 
       <div className="mx-auto flex w-full max-w-[1440px] min-h-0 flex-1 flex-col px-6 md:px-[100px]">
-        <header className="relative z-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-[clamp(16px,3.5vh,27px)]">
+        <header className="relative z-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-[clamp(16px,3.5vh,27px)] lg:grid lg:grid-cols-[1fr_auto_1fr]">
           <p className="flex items-center gap-2.5 font-mono text-xl whitespace-nowrap tracking-[0.06em] text-cream sm:text-2xl">
             <span aria-hidden className="size-3 animate-pulse rounded-full bg-primary" />
             PLAY ► SP 00:00:23
           </p>
-          <nav className="flex gap-[30px] text-[13px] font-bold tracking-[0.14em] text-muted-foreground">
+          {/* No centro no desktop; em tela menor, desce para a linha de baixo. */}
+          <MusicPlayer className="max-lg:order-last" />
+          <nav className="flex gap-[30px] text-[13px] font-bold tracking-[0.14em] text-muted-foreground lg:justify-self-end">
             <Link href="/como-funciona" className="hover:text-cream">
               COMO FUNCIONA
             </Link>
@@ -74,25 +77,13 @@ export default function Home() {
           </section>
 
           {/* Lutador da vez: encostado no chão, a base some atrás da fita.
-              O CSS esconde os outros, e o lazy evita que eles sejam baixados.
-              getImageProps em vez de <Image>: o aviso de LCP do Next pediria eager,
-              que baixaria os sete. */}
+              O CSS esconde os outros. */}
           <div className="pointer-events-none relative hidden min-h-0 lg:block">
-            <div className="absolute inset-x-0 top-0 -bottom-[clamp(28px,5vh,48px)] [clip-path:inset(-100vh_-100vw_0)]">
-              {HEROES.map((hero) => {
-                const { props } = getImageProps({
-                  src: hero.image,
-                  alt: hero.name,
-                  fill: true,
-                  loading: "lazy",
-                  fetchPriority: "high",
-                  sizes: "(min-width: 1024px) 44vw, 1px",
-                  className:
-                    "animate-in object-contain object-bottom fade-in-0 slide-in-from-bottom-6 duration-700 ease-out motion-reduce:animate-none",
-                });
-                // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text -- props (com alt) já otimizados pelo next/image
-                return <img key={hero.id} {...props} data-hero-image={hero.id} />;
-              })}
+            <div className="absolute inset-x-0 top-0 -bottom-[clamp(28px,5vh,48px)] [clip-path:inset(-100vh_-100vw_0)] animate-in fade-in-0 slide-in-from-bottom-6 duration-700 ease-out motion-reduce:animate-none">
+              <HeroTrailTint />
+              {HEROES.map((hero) => (
+                <HeroPhoto key={hero.id} hero={hero} />
+              ))}
             </div>
           </div>
         </div>
