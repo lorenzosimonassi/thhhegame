@@ -19,14 +19,8 @@ export function HazardTape() {
       role="img"
       className="pointer-events-none relative left-1/2 w-[max(1520px,110vw)] -translate-x-1/2 -rotate-[1.5deg] select-none"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- SVG decorativo do Figma, sem otimização necessária */}
-      <img
-        src="/figma/hazard-tape.svg"
-        alt=""
-        width={1520}
-        height={88}
-        className="block h-[88px] w-full"
-      />
+      {/* Listras em CSS para acompanhar a cor do lutador da vez. */}
+      <div className="h-[88px] w-full bg-[repeating-linear-gradient(135deg,var(--ink)_0_18px,var(--primary)_18px_36px)]" />
       <div className="absolute inset-x-0 top-[10px] flex h-[68px] items-center justify-center gap-3 overflow-hidden bg-ink px-6 font-display text-[clamp(18px,1.8vw,26px)] tracking-[0.12em] whitespace-nowrap uppercase">
         {SLOGANS.map((slogan, i) => (
           <Fragment key={slogan}>

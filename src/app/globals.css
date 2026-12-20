@@ -119,6 +119,75 @@
   --ring: #1f5eff;
 }
 
+/*
+ * Tela inicial: a paleta segue o lutador sorteado em <html data-hero> (ver
+ * components/home/heroes.ts). Vale só dentro de .hero-palette; o resto do jogo
+ * continua com a cor do show.
+ */
+/* vermelho */
+[data-hero="randy-orton"] .hero-palette {
+  --primary: #e1251b;
+  --primary-foreground: #ffffff;
+  --primary-bright: #ff6a5f;
+  --ring: #e1251b;
+}
+
+/* roxo */
+[data-hero="undertaker"] .hero-palette {
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
+  --primary-bright: #b794ff;
+  --ring: #7c3aed;
+}
+
+/* azul */
+[data-hero="roman-reigns"] .hero-palette,
+[data-hero="aj-styles"] .hero-palette {
+  --primary: #1f5eff;
+  --primary-foreground: #ffffff;
+  --primary-bright: #7aa2ff;
+  --ring: #1f5eff;
+}
+
+/* amarelo */
+[data-hero="rey-mysterio"] .hero-palette {
+  --primary: #f2c300;
+  --primary-foreground: #0d0d0d;
+  --primary-bright: #ffd84d;
+  --ring: #f2c300;
+}
+
+/* verde */
+[data-hero="triple-h"] .hero-palette,
+[data-hero="john-cena"] .hero-palette {
+  --primary: #15803d;
+  --primary-foreground: #ffffff;
+  --primary-bright: #4ade80;
+  --ring: #15803d;
+}
+
+/* Só a foto do lutador da vez aparece. */
+[data-hero-image] {
+  display: none;
+}
+[data-hero="undertaker"] [data-hero-image="undertaker"],
+[data-hero="roman-reigns"] [data-hero-image="roman-reigns"],
+[data-hero="rey-mysterio"] [data-hero-image="rey-mysterio"],
+[data-hero="triple-h"] [data-hero-image="triple-h"],
+[data-hero="aj-styles"] [data-hero-image="aj-styles"],
+[data-hero="randy-orton"] [data-hero-image="randy-orton"],
+[data-hero="john-cena"] [data-hero-image="john-cena"] {
+  display: block;
+}
+
+/* De braços abertos, a foto bate na largura e o corpo fica pequeno: passa da coluna,
+   e a mão encosta no slogan (que fica na frente). */
+[data-hero-image="randy-orton"] {
+  scale: 1.36;
+  translate: 0 5%;
+  transform-origin: bottom;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

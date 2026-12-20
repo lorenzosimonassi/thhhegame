@@ -2,11 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-type Rgb = readonly [number, number, number];
-
 type NeuralNoiseProps = {
-  /** Cor em RGB de 0 a 1. Padrão: o vermelho do jogo (#e1251b). */
-  color?: Rgb;
   opacity?: number;
   speed?: number;
   className?: string;
@@ -79,16 +75,14 @@ function compile(gl: WebGLRenderingContext, source: string, type: number) {
 
 /**
  * Fundo animado em WebGL: "veias" de ruído que reagem ao ponteiro.
- * Fica fixo atrás da página e não recebe cliques. Sem WebGL, não desenha nada.
+ * A cor vem de --primary. Fica fixo atrás da página e não recebe cliques. Sem WebGL, não desenha nada.
  */
 export function NeuralNoise({
-  color = [0.88, 0.145, 0.106],
   opacity = 0.95,
   speed = 0.001,
   className,
 }: NeuralNoiseProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [r, g, b] = color;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -122,7 +116,8 @@ export function NeuralNoise({
       color: gl.getUniformLocation(program, "u_color"),
       speed: gl.getUniformLocation(program, "u_speed"),
     };
-    gl.uniform3f(u.color, r, g, b);
+    const [r, g, b] = (getComputedStyle(canvas).color.match(/[\d.]+/g) ?? []).map(Number);
+    gl.uniform3f(u.color, r / 255, g / 255, b / 255);
     gl.uniform1f(u.speed, speed);
 
     const pointer = { x: 0, y: 0, tX: 0, tY: 0 };
@@ -180,7 +175,7 @@ export function NeuralNoise({
       gl.deleteShader(vs);
       gl.deleteShader(fs);
     };
-  }, [r, g, b, speed]);
+  }, [speed]);
 
   return (
     <canvas
@@ -193,6 +188,7 @@ export function NeuralNoise({
         width: "100%",
         height: "100%",
         pointerEvents: "none",
+        color: "var(--primary)",
         opacity,
       }}
     />
