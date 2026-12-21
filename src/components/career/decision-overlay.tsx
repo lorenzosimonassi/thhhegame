@@ -9,14 +9,13 @@ import {
   useShake,
   type BurstKind,
 } from "@/components/game/juice";
-import { RemoteImg } from "@/components/game/remote-img";
-import { beltById } from "@/game/data";
 import type { YearResult } from "@/game/types";
 import { cn } from "@/lib/utils";
 
 import { EntranceStage } from "./entrance-stage";
 import { MATCH_MS, MatchStage } from "./match-stage";
 import { EffectChips } from "./proposal-tile";
+import { TitleEventList } from "./title-events";
 
 const FINISH_LABEL = {
   pin: "pinfall",
@@ -172,11 +171,6 @@ export function DecisionOverlay({
   }, [phase, entering]);
 
   const cashin = result.kind === "cashin";
-  // Títulos do ano agrupados: o mesmo cinturão duas vezes vira "×2".
-  const won = [...new Set(result.beltsWon)].map((id) => ({
-    belt: beltById(id),
-    count: result.beltsWon.filter((b) => b === id).length,
-  }));
   const ovrDelta = result.ovrAfter - result.ovrBefore;
   const progress =
     phase === "rolling"
@@ -311,34 +305,7 @@ export function DecisionOverlay({
                   {v.text}
                 </p>
 
-                {won.length > 0 && (
-                  <ul className="flex flex-col gap-1.5">
-                    {won.map(({ belt, count }, i) => (
-                      <li
-                        key={belt.id}
-                        style={{ animationDelay: `${i * 180}ms` }}
-                        className="flex items-center gap-3 animate-in duration-700 fill-mode-backwards fade-in slide-in-from-bottom-4 motion-reduce:animate-none"
-                      >
-                        <RemoteImg
-                          src={belt.image}
-                          fallback={belt.icon}
-                          alt=""
-                          width={112}
-                          height={63}
-                          className="h-[52px] w-24 object-contain"
-                        />
-                        <span className="text-left font-display text-xl leading-tight text-cream uppercase">
-                          {belt.name}
-                        </span>
-                        {count > 1 && (
-                          <span className="font-display text-3xl leading-none text-[#f5c542]">
-                            ×{count}
-                          </span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
+                <TitleEventList events={result.titleEvents} animate className="w-full max-w-[440px]" />
                 {result.briefcaseWon && (
                   <p className="border-3 border-black bg-[linear-gradient(135deg,#f5c542,#c99512)] px-3 py-1.5 font-display text-lg text-ink uppercase">
                     Maleta do Money in the Bank: use quando quiser
@@ -390,11 +357,17 @@ export function DecisionOverlay({
                   </div>
                 </div>
 
-                {(result.injury || result.beltsLost.length > 0) && (
-                  <ul className="flex flex-col gap-1 text-sm text-bad-bright">
-                    {result.injury && <li>Lesão: {result.injury}</li>}
-                    {result.beltsLost.map((id, i) => (
-                      <li key={`${id}-${i}`}>Perdeu o {beltById(id).name}</li>
+                {result.injury && <p className="text-sm text-bad-bright">Lesão: {result.injury}</p>}
+                {result.news?.length > 0 && (
+                  <ul className="flex w-full max-w-[440px] flex-col gap-1 text-left">
+                    {result.news.map((n, i) => (
+                      <li
+                        key={i}
+                        style={{ animationDelay: `${600 + i * 200}ms` }}
+                        className="border-l-3 border-primary bg-ink px-2.5 py-1 text-sm font-bold text-cream animate-in duration-500 fill-mode-backwards fade-in motion-reduce:animate-none"
+                      >
+                        {n}
+                      </li>
                     ))}
                   </ul>
                 )}

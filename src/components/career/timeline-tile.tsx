@@ -12,16 +12,36 @@ import { cn } from "@/lib/utils";
 const COLS =
   "grid grid-cols-[58px_40px_minmax(0,1fr)_42px_42px_30px_30px_34px] items-center gap-x-2 @min-[640px]:grid-cols-[58px_40px_minmax(0,1fr)_42px_42px_30px_30px_minmax(0,150px)]";
 
+/** Faixa do OVR: até 69 bronze, 70–79 prata, 80–88 ouro, 89–95 diamante, 96+ elite. */
+export function ovrTier(ovr: number): { className: string; label: string } {
+  if (ovr >= 96) return { className: "ovr-elite", label: "Elite" };
+  if (ovr >= 89) return { className: "ovr-diamante", label: "Diamante" };
+  if (ovr >= 80) return { className: "ovr-ouro", label: "Ouro" };
+  if (ovr >= 70) return { className: "ovr-prata", label: "Prata" };
+  return { className: "ovr-bronze", label: "Bronze" };
+}
+
 function OvrChip({ entry, best, previous }: { entry: TimelineEntry; best: number; previous: number }) {
-  const style =
-    entry.overall === best && entry.overall > previous
-      ? "bg-primary text-primary-foreground"
-      : entry.overall > previous
-        ? "bg-cream text-ink"
-        : "bg-[#333] text-cream";
+  const tier = ovrTier(entry.overall);
+  const record = entry.overall === best && entry.overall > previous;
+  const trend = entry.overall > previous ? "▲" : entry.overall < previous ? "▼" : "";
   return (
-    <span className={cn("mx-auto w-[38px] py-0.5 text-center font-display text-[17px]", style)}>
+    <span
+      className={cn("ovr-tier mx-auto w-[40px] py-0.5 text-center font-display text-[17px] leading-tight", tier.className)}
+      title={`${tier.label}${record ? " · recorde da carreira" : ""}`}
+    >
       {entry.overall}
+      {trend && (
+        <span
+          aria-hidden
+          className={cn(
+            "absolute top-0 right-0.5 text-[8px] leading-none [text-shadow:none]",
+            record ? "text-primary" : trend === "▲" ? "text-black/60" : "text-bad",
+          )}
+        >
+          {record ? "★" : trend}
+        </span>
+      )}
     </span>
   );
 }
@@ -62,7 +82,7 @@ export function TimelineTile({ career }: { career: CareerState }) {
         className={cn(
           COLS,
           // relative: o rótulo sr-only (absoluto) não pode vazar da lista e criar rolagem na página.
-          "relative min-h-[50px] border-l-4 py-1.5 pr-2 pl-3",
+          "relative min-h-[44px] border-l-4 py-1.5 pr-2 pl-3",
           belt ? "border-primary bg-[#1e1e1e]" : "border-[#2e2e2e] bg-[#181818]",
         )}
       >
@@ -79,7 +99,6 @@ export function TimelineTile({ career }: { career: CareerState }) {
           <span className="block truncate text-[15px] font-extrabold tracking-[0.02em] text-cream uppercase">
             {BRANDS[entry.brand].name}
           </span>
-          <span className="block truncate text-xs text-muted-foreground">{entry.decision}</span>
         </span>
         <OvrChip entry={entry} best={best} previous={previous} />
         <span className="text-center text-base font-extrabold text-cream">{entry.matches}</span>

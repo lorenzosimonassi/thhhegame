@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { CareerState } from "@/game/types";
+import type { CareerAction, CareerState } from "@/game/types";
 import { cn } from "@/lib/utils";
 
 import { AttributesContent, attributeTrend } from "./attributes-tile";
@@ -13,7 +13,7 @@ const trigger =
   "h-auto flex-none rounded-none border-0 border-b-3 border-transparent px-0 pb-1 font-display text-xl tracking-[0.04em] text-ash uppercase after:hidden hover:text-cream data-active:border-primary data-active:bg-transparent data-active:text-cream dark:data-active:border-primary dark:data-active:bg-transparent";
 
 /** Atributos e relações dividem o bloco da esquerda, em abas. */
-export function SideTile({ career }: { career: CareerState }) {
+export function SideTile({ career, onAction }: { career: CareerState; onAction: (action: CareerAction) => void }) {
   const [tab, setTab] = useState<"attrs" | "relations">("attrs");
   const trend = attributeTrend(career);
   const relations = career.friends.length + career.enemies.length;
@@ -47,7 +47,7 @@ export function SideTile({ career }: { career: CareerState }) {
           <AttributesContent career={career} />
         </TabsContent>
         <TabsContent value="relations" className="min-h-0 overflow-y-auto">
-          <RelationsContent career={career} />
+          <RelationsContent career={career} onAction={onAction} />
         </TabsContent>
       </Tabs>
     </section>

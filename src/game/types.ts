@@ -17,7 +17,8 @@ export interface FighterIdentity {
 }
 
 export type Alignment = "face" | "heel";
-export type Focus = "none" | "duplas" | "mundial";
+/** Foco da temporada: o nível de cinturão em que você aposta as fichas. */
+export type Focus = "none" | "midcard" | "duplas" | "mundial";
 
 /** Propostas de gestão de carreira (nada de "luta contra fulano"). */
 export type ProposalKind =
@@ -50,8 +51,37 @@ export type ProposalKind =
   | "troca-marca"
   | "convocacao"
   | "japao"
-  | "foco-mundial"
-  | "mitb";
+  | "mitb"
+  | "rumble"
+  | "torneio"
+  | "celebridade"
+  | "lenda"
+  | "documentario"
+  | "aposta"
+  | "emboscada"
+  | "tregua"
+  | "ajuda-amigo"
+  | "cirurgia"
+  | "empresa-rival"
+  | "comentarista"
+  | "redes"
+  | "patrocinio"
+  | "reinvencao"
+  | "criar-faccao"
+  | "recruta"
+  | "motim"
+  // Iniciativas: ações suas, que tomam o lugar da proposta do ano.
+  | "trair"
+  | "provocar"
+  | "paz"
+  | "transferencia";
+
+/** Ações que o jogador toma por conta própria, no lugar de responder à proposta. */
+export type CareerAction =
+  | { type: "trair"; wrestlerId: string }
+  | { type: "provocar"; wrestlerId: string }
+  | { type: "paz"; wrestlerId: string }
+  | { type: "transferencia" };
 
 export type OutcomeTone = "good" | "bad" | "neutral";
 
@@ -77,6 +107,12 @@ export interface Proposal {
   targetBrand: BrandId | null;
   /** Em lesões: qual foi. */
   injuryId?: string | null;
+  /** Em "criar-faccao": o nome da facção. */
+  factionName?: string;
+  /** Em "moveset": o finalizador novo proposto. */
+  finisher?: string;
+  /** Iniciativa sua (não uma proposta da empresa). */
+  initiative?: boolean;
   /** Em "entrada": as músicas para escolher (ids de themes.ts). */
   themeIds?: string[];
   acceptLabel?: string;
@@ -93,6 +129,26 @@ export interface Reign {
   active: boolean;
 }
 
+/** A sua facção: você lidera, os membros são amigos que podem trair. */
+export interface Faction {
+  name: string;
+  founded: number;
+  members: string[];
+}
+
+/** Um momento de cinturão no ano, para contar a temporada em ordem. */
+export interface TitleEvent {
+  /** Dia da temporada (0 a 364). */
+  day: number;
+  beltId: BeltId;
+  /** Ganhou, perdeu no ringue, ou deixou para trás ao trocar de show. */
+  type: "won" | "lost" | "left";
+  /** Como ganhou: luta marcada, cash-in ou disputa durante a temporada. */
+  how?: "luta" | "cashin" | "temporada";
+  /** De quem ganhou, ou quem ficou com o cinturão. */
+  opponent: string | null;
+}
+
 export interface TimelineEntry {
   year: number;
   age: number;
@@ -105,6 +161,8 @@ export interface TimelineEntry {
   decision: string;
   /** Cinturões conquistados no ano (o mesmo pode aparecer duas vezes). */
   beltsWon: BeltId[];
+  /** Conquistas e perdas do ano, em ordem cronológica. */
+  titleEvents: TitleEvent[];
 }
 
 /** Lutador do elenco durante a carreira: envelhece, evolui e se aposenta. */
@@ -140,6 +198,10 @@ export interface YearResult {
   losses: number;
   beltsWon: BeltId[];
   beltsLost: BeltId[];
+  /** Conquistas e perdas do ano, em ordem cronológica. */
+  titleEvents: TitleEvent[];
+  /** Notícias do ano: traições na facção, amizades que esfriaram, dupla desfeita… */
+  news: string[];
   /** Ganhou a maleta do Money in the Bank neste ano. */
   briefcaseWon: boolean;
   /** Luta especial pelo título, narrada na tela antes do resultado. */
@@ -170,6 +232,22 @@ export interface CareerState {
   tagPartnerId: string | null;
   friends: string[];
   enemies: string[];
+  /** Força de cada relação (amigo ou inimigo), de 1 a 3. */
+  bonds: Record<string, number>;
+  /** Golpe que fecha as suas lutas (muda com a proposta de finalizador novo). */
+  finisher: string;
+  /** Ano em que você chegou ao show atual. */
+  brandSince: number;
+  /** Luta pelo título garantida (Royal Rumble, traição de campeão…): vira a próxima proposta. */
+  titleShot: BeltId | null;
+  /** Sua facção, se você fundou uma. */
+  faction: Faction | null;
+  /** Notícias do ano em andamento (vão para o resultado). */
+  news: string[];
+  /** Momentos de cinturão do ano em andamento (cash-in entra aqui antes da temporada). */
+  yearEvents: TitleEvent[];
+  /** Ano da última iniciativa (uma a cada dois anos). */
+  lastInitiative: number | null;
   /** Elenco vivo da carreira. */
   roster: LiveWrestler[];
   /** Quem segura cada cinturão: ids do elenco ou "player" (duplas têm dois). */

@@ -6,11 +6,12 @@ import { RemoteImg } from "@/components/game/remote-img";
 import { ThemePicker } from "@/components/game/theme-picker";
 import { beltById, type BeltId } from "@/game/data";
 import { themeById } from "@/game/themes";
-import type { CareerState, OutcomeOption } from "@/game/types";
+import type { CareerAction, CareerState, Focus, OutcomeOption } from "@/game/types";
 import { holderName, wrestlerPhoto } from "@/game/world";
 import { cn } from "@/lib/utils";
 
 import { BriefcaseBar } from "./briefcase-bar";
+import { SeasonPlan } from "./season-plan";
 
 function percent(chance: number) {
   return `${Math.round(chance * 100)}%`;
@@ -112,10 +113,14 @@ export function ProposalTile({
   career,
   onDecide,
   onCashIn,
+  onFocus,
+  onAction,
 }: {
   career: CareerState;
   onDecide: (accepted: boolean, themeId?: string) => void;
   onCashIn: (belt: BeltId) => void;
+  onFocus: (focus: Focus) => void;
+  onAction: (action: CareerAction) => void;
 }) {
   // Música marcada na proposta de entrada. Vale só para a proposta em que foi marcada.
   const [pickedTheme, setPickedTheme] = useState<string | null>(null);
@@ -210,7 +215,7 @@ export function ProposalTile({
                 )}
                 {who && !titleFight && (
                   <p className="truncate font-display text-lg leading-tight text-cream uppercase">
-                    {proposal.kind === "rivalidade" || proposal.kind === "luta-titulo" ? `vs ${who}` : `com ${who}`}
+                    {["rivalidade", "luta-titulo", "aposta", "emboscada", "motim", "tregua"].includes(proposal.kind) ? `vs ${who}` : `com ${who}`}
                   </p>
                 )}
               </div>
@@ -245,6 +250,7 @@ export function ProposalTile({
             />
           )}
         </div>
+        <SeasonPlan career={career} onFocus={onFocus} onAction={onAction} />
         <p className="text-xs text-muted-foreground">
           {career.age === 60
             ? "Última decisão: depois dela vem a aposentadoria."

@@ -68,6 +68,9 @@ export function ProfileTile({ career }: { career: CareerState }) {
           <p className="truncate font-display text-[clamp(22px,1.9vw,34px)] leading-none text-cream uppercase">
             {identity.ringName}
           </p>
+          <p className="truncate text-[11px] font-extrabold tracking-[0.12em] text-muted-foreground uppercase" title="Finalizador atual">
+            Finalizador · <span className="text-primary-bright">{career.finisher}</span>
+          </p>
         </div>
       </div>
       <dl className="grid grid-cols-4 border-t-3 border-black">

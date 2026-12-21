@@ -85,6 +85,19 @@ const PLAYER_ARSENAL: Record<ArchetypeId, Arsenal> = {
   brawler: { finisher: "Lariat", submission: "Sleeper Hold" },
 };
 
+/** O finalizador de estreia de cada arquétipo. */
+export function defaultFinisher(archetype: ArchetypeId): string {
+  return PLAYER_ARSENAL[archetype].finisher;
+}
+
+/** Finalizadores que o treinador pode propor, por estilo. */
+export const FINISHER_POOL: Record<ArchetypeId, string[]> = {
+  powerhouse: ["Jackhammer", "Chokeslam", "Military Press Slam", "Spear", "Pumphandle Slam", "Running Powerslam", "Torture Rack Bomb"],
+  "high-flyer": ["450 Splash", "Phoenix Splash", "Swanton Bomb", "Canadian Destroyer", "Springboard Cutter", "Frog Splash", "Corkscrew Moonsault"],
+  tecnico: ["Tiger Driver", "Brainbuster", "Fisherman Suplex", "Rainmaker", "Package Piledriver", "Bridging German Suplex", "Styles Clash"],
+  brawler: ["Stunner", "Pedigree", "Curb Stomp", "Running Knee", "Superkick", "Piledriver", "Discus Lariat"],
+};
+
 const ARCHETYPE_MOVES: Record<ArchetypeId, string[]> = {
   powerhouse: ["um spinebuster", "um suplex em pé por dez segundos", "um shoulder tackle que derruba como um caminhão", "uma powerslam"],
   "high-flyer": ["um hurricanrana", "um 450 splash", "um springboard dropkick", "um suicide dive por cima das cordas"],
@@ -175,7 +188,7 @@ export function buildMatch(state: CareerState, rng: Rng, beltId: BeltId, won: bo
   const archetype = state.identity.archetypeId;
   const lead = wrestlerName(state, holders[0]);
   const arsenal: Record<Side, Arsenal> = {
-    player: PLAYER_ARSENAL[archetype],
+    player: { ...PLAYER_ARSENAL[archetype], finisher: state.finisher || PLAYER_ARSENAL[archetype].finisher },
     opp: {
       finisher: KNOWN_FINISHERS[lead] ?? pick(rng, GENERIC_FINISHERS),
       submission: KNOWN_SUBMISSIONS[lead] ?? pick(rng, GENERIC_SUBMISSIONS),

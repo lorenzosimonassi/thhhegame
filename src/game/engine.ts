@@ -2,12 +2,9 @@ import {
   ARCHETYPES,
   ATTRIBUTE_KEYS,
   BELTS,
-  BRANDS,
   BELT_TIERS,
   DEBUT_AGE,
   DEBUT_YEAR,
-  MAX_ENEMIES,
-  MAX_FRIENDS,
   REAL_CHAMPIONS,
   RETIREMENT_AGE,
   beltById,
@@ -28,21 +25,25 @@ import {
   type InjuryType,
   type RollMode,
 } from "./development";
-import { buildMatch } from "./match";
+import { buildMatch, defaultFinisher } from "./match";
 import { ringEdge, scalePopularity } from "./perks";
-import { generateProposal } from "./proposals";
+import { buildInitiative, canTakeInitiative, generateProposal } from "./proposals";
+import { addEnemy, addFriend, bondOf, evolveRelations, forget, friendsInShow, randomFriend, relationPerks } from "./relations";
 import { clamp, randInt, rngForYear, type Rng } from "./rng";
 import { themeById } from "./themes";
-import type { CareerState, FighterIdentity, OutcomeOption, YearResult } from "./types";
+import type { CareerAction, CareerState, FighterIdentity, Focus, OutcomeOption, TitleEvent, YearResult } from "./types";
 import {
   activeIn,
   brandRank,
+  holderName,
   contenderScore,
   findWrestler,
+  focusTier,
   holdsBelt,
   initialRoster,
   passBelt,
   updateChampions,
+  wrestlerName,
   wrestlerOverall,
 } from "./world";
 
@@ -66,6 +67,14 @@ export function createCareer(identity: FighterIdentity, seed: number): CareerSta
     tagPartnerId: null,
     friends: [],
     enemies: [],
+    bonds: {},
+    finisher: defaultFinisher(identity.archetypeId),
+    brandSince: DEBUT_YEAR,
+    titleShot: null,
+    lastInitiative: null,
+    yearEvents: [],
+    faction: null,
+    news: [],
     roster: initialRoster(DEBUT_YEAR),
     // A carreira começa com os campeões reais do dia em que os dados foram gerados.
     champions: structuredClone(REAL_CHAMPIONS),
@@ -92,20 +101,6 @@ function rollOutcome(rng: Rng, options: OutcomeOption[]): OutcomeOption {
     if (roll < 0) return option;
   }
   return options[options.length - 1];
-}
-
-function addFriend(state: CareerState, id: string) {
-  state.enemies = state.enemies.filter((e) => e !== id);
-  state.friends = [id, ...state.friends.filter((f) => f !== id)].slice(0, MAX_FRIENDS);
-}
-
-function addEnemy(state: CareerState, id: string) {
-  state.friends = state.friends.filter((f) => f !== id);
-  state.enemies = [id, ...state.enemies.filter((e) => e !== id)].slice(0, MAX_ENEMIES);
-  if (state.tagPartnerId === id) {
-    state.tagPartnerId = null;
-    if (state.focus === "duplas") state.focus = "none";
-  }
 }
 
 /**
@@ -154,9 +149,28 @@ interface Effect {
 /** Ao trocar de show, os cinturões do show antigo ficam para trás. */
 function moveToShow(state: CareerState, rng: Rng, target: BrandId) {
   for (const belt of BELTS.filter((b) => b.brand !== target)) {
-    if (holdsBelt(state, belt.id)) endReign(state, belt.id, rng, randInt(rng, 30, 200));
+    if (holdsBelt(state, belt.id)) endReign(state, belt.id, rng, randInt(rng, 30, 200), 0, "left");
   }
+  if (state.brand !== target) state.brandSince = state.year;
   state.brand = target;
+  // Parceiro de dupla que fica no outro show: a dupla acaba (a amizade continua).
+  const partner = state.tagPartnerId ? findWrestler(state, state.tagPartnerId) : undefined;
+  if (partner && partner.brand !== target) {
+    state.news.push(`A dupla com ${partner.name} acabou: vocês ficaram em shows diferentes.`);
+    state.tagPartnerId = null;
+    if (state.focus === "duplas") state.focus = "none";
+  }
+}
+
+/** Primeiro cinturão do show que ainda dá para disputar: o do foco, senão o mais alto. */
+function rewardShot(state: CareerState): BeltId | null {
+  const focus = focusTier(state);
+  const tiers: BeltTier[] = [...(focus && focus !== "duplas" ? [focus] : []), "mundial", "nxt", "secundario"];
+  for (const tier of tiers) {
+    const belt = beltFor(state.brand, tier);
+    if (belt && !holdsBelt(state, belt.id) && state.champions[belt.id].length > 0) return belt.id;
+  }
+  return null;
 }
 
 /** Efeitos colaterais de cada desfecho, além do OVR e da popularidade da tela. */
@@ -197,7 +211,6 @@ function applySideEffects(state: CareerState, outcome: OutcomeOption, rng: Rng):
     case "manager:topo":
       effect.focus = ["car"];
       effect.mode = "advantage";
-      if (BRANDS[state.brand].mainRoster) state.focus = "mundial";
       break;
     case "moveset:marca":
     case "moveset:refina":
@@ -212,7 +225,8 @@ function applySideEffects(state: CareerState, outcome: OutcomeOption, rng: Rng):
       effect.mode = "advantage";
       break;
     case "luta-titulo:vence":
-      winBelt(state, p.beltId!, rng);
+      // A luta marcada acontece no primeiro grande evento do ano.
+      winBelt(state, p.beltId!, rng, 60, "luta");
       break;
     case "fisio:cuida":
       state.injuryShield = 3;
@@ -261,14 +275,10 @@ function applySideEffects(state: CareerState, outcome: OutcomeOption, rng: Rng):
     case "mitb:maleta":
       state.briefcase = state.year;
       break;
-    case "foco-mundial:candidato":
-    case "foco-mundial:cobranca":
-      state.focus = "mundial";
-      break;
     case "dupla:quimica":
       state.tagPartnerId = who;
-      addFriend(state, who!);
-      state.focus = "duplas";
+      addFriend(state, who!, 2);
+      if (state.focus === "none") state.focus = "duplas";
       break;
     case "dupla:traicao":
     case "dupla:magoa":
@@ -286,30 +296,188 @@ function applySideEffects(state: CareerState, outcome: OutcomeOption, rng: Rng):
       addFriend(state, who!);
       effect.mode = "disadvantage";
       break;
+    case "troca-marca:lider": {
+      // Líder do vestiário: alguém do show vira seu amigo.
+      const pool = activeIn(state, state.brand).filter((w) => !state.friends.includes(w.id) && !state.enemies.includes(w.id));
+      if (pool.length > 0) addFriend(state, pool[Math.floor(rng() * pool.length)].id);
+      break;
+    }
+
+    // --- Eventos
+    case "rumble:vence":
+    case "empresa-rival:recompensa":
+      state.titleShot = p.kind === "rumble" ? p.beltId : rewardShot(state);
+      break;
+    case "torneio:coroado":
+      effect.mode = "advantage";
+      if (state.brand === "nxt") state.titleShot = beltFor("nxt", "secundario")?.id ?? null;
+      break;
+    case "lenda:tocha":
+      effect.mode = "advantage";
+      break;
+    case "comentarista:voz":
+      effect.focus = ["car"];
+      break;
+    case "patrocinio:agenda":
+      effect.matchesFactor = 0.85;
+      break;
+    case "cirurgia:opera":
+      effect.matchesFactor = 0.5;
+      state.injuryShield = 4;
+      break;
+    case "cirurgia:lesao":
+    case "emboscada:lesao":
+      effect.injury = rollInjury(rng);
+      break;
+
+    // --- Relações
+    case "aposta:vence":
+      forget(state, who!);
+      break;
+    case "aposta:perde":
+      moveToShow(state, rng, p.targetBrand!);
+      break;
+    case "emboscada:revide":
+    case "tregua:armadilha":
+    case "paz:recusa":
+      addEnemy(state, who!);
+      break;
+    case "tregua:amigos":
+    case "paz:amigos":
+      addFriend(state, who!);
+      break;
+    case "tregua:fria":
+    case "paz:fria":
+      forget(state, who!);
+      break;
+    case "ajuda-amigo:gratidao":
+    case "ajuda-amigo:salva":
+      addFriend(state, who!);
+      break;
+    case "ajuda-amigo:magoa":
+      weakenFriendship(state, who!);
+      break;
+
+    // --- Recuperação
+    case "reinvencao:renasce":
+    case "reinvencao:volta":
+    case "reinvencao:folego":
+      effect.focus = ["tec", "res"];
+      effect.mode = "advantage";
+      break;
+    case "reinvencao:lento":
+    case "reinvencao:estranho":
+      effect.focus = ["tec", "res"];
+      break;
+
+    // --- Sua facção
+    case "criar-faccao:funda":
+    case "criar-faccao:piada": {
+      const founders = outcome.id === "funda" ? friendsInShow(state).slice(0, 2) : [];
+      state.faction = { name: p.factionName!, founded: state.year, members: founders };
+      for (const id of founders) addFriend(state, id);
+      break;
+    }
+    case "recruta:leal":
+      addFriend(state, who!, 2);
+      if (state.faction && state.friends.includes(who!)) state.faction.members.push(who!);
+      break;
+    case "recruta:espiao":
+      addEnemy(state, who!, 2);
+      break;
+    case "recruta:magoa":
+      addEnemy(state, who!);
+      break;
+    case "motim:limpa":
+      addEnemy(state, who!);
+      for (const id of state.faction?.members ?? []) addFriend(state, id);
+      break;
+    case "motim:racha": {
+      addEnemy(state, who!);
+      const other = state.faction?.members[0];
+      if (other) addEnemy(state, other);
+      break;
+    }
+    case "motim:reconcilia":
+      addFriend(state, who!);
+      break;
+    case "motim:golpe":
+      addEnemy(state, who!, 3);
+      effect.mode = "disadvantage";
+      break;
+
+    // --- Iniciativas
+    case "trair:choque":
+      addEnemy(state, who!, 3);
+      state.alignment = "heel";
+      effect.mode = "advantage";
+      if (p.beltId) state.titleShot = p.beltId;
+      break;
+    case "trair:isolado": {
+      addEnemy(state, who!, 3);
+      // Outro amigo se afasta de você.
+      const other = randomFriend(state, rng);
+      if (other) forget(state, other);
+      effect.mode = "disadvantage";
+      break;
+    }
+    case "provocar:pega":
+      addEnemy(state, who!, 2);
+      if (p.beltId) state.titleShot = p.beltId;
+      break;
+    case "provocar:humilhado":
+      addEnemy(state, who!);
+      break;
+    case "transferencia:aprovada":
+      if (state.brand === "nxt") state.themeOffer = true;
+      moveToShow(state, rng, p.targetBrand!);
+      break;
   }
   if (effect.injury) effect.matchesFactor *= 1 - effect.injury.matchesLost;
   return effect;
 }
 
+function weakenFriendship(state: CareerState, id: string) {
+  const bond = state.bonds[id] ?? 1;
+  if (bond <= 1) forget(state, id);
+  else state.bonds[id] = bond - 1;
+}
+
 // ---------------------------------------------------------------------------
 // Cinturões do jogador.
 
-function winBelt(state: CareerState, belt: BeltId, rng: Rng) {
+/** Anota um momento de cinturão. Os dias só andam para a frente: a ordem é a do acontecimento. */
+function logTitle(state: CareerState, event: Omit<TitleEvent, "day">, day: number) {
+  const last = state.yearEvents.at(-1)?.day ?? -1;
+  state.yearEvents.push({ ...event, day: Math.min(364, Math.max(day, last + 4)) });
+}
+
+function winBelt(state: CareerState, belt: BeltId, rng: Rng, day: number, how: TitleEvent["how"]) {
+  const previous = state.champions[belt].filter((id) => id !== "player");
+  logTitle(state, { beltId: belt, type: "won", how, opponent: previous.length > 0 ? holderName(state, previous) : null }, day);
   const { tier } = beltById(belt);
   const tag = tier === "duplas";
   // Primeiro título mundial: a produção quer uma entrada à altura.
   if (tier === "mundial" && !state.reigns.some((r) => beltById(r.beltId).tier === "mundial")) state.themeOffer = true;
   state.champions[belt] = tag && state.tagPartnerId ? ["player", state.tagPartnerId] : ["player"];
-  state.reigns.push({ beltId: belt, startYear: state.year, days: randInt(rng, 20, 100), active: true });
+  state.reigns.push({ beltId: belt, startYear: state.year, days: randInt(rng, 5, SEGMENT_DAYS), active: true });
 }
 
-function endReign(state: CareerState, belt: BeltId, rng: Rng, extraDays: number) {
+function endReign(
+  state: CareerState,
+  belt: BeltId,
+  rng: Rng,
+  extraDays: number,
+  day: number,
+  type: "lost" | "left",
+) {
   const reign = state.reigns.find((r) => r.beltId === belt && r.active);
   if (reign) {
     reign.days += extraDays;
     reign.active = false;
   }
   passBelt(state, rng, belt);
+  logTitle(state, { beltId: belt, type, opponent: holderName(state, state.champions[belt]) }, day);
 }
 
 /** OVR médio de quem segura o cinturão agora. */
@@ -329,8 +497,17 @@ function bestChallenger(state: CareerState, belt: BeltId): number {
 }
 
 /** Etapas da temporada, cada uma com defesas e disputas: dá para ganhar, perder e reconquistar no mesmo ano. */
-const SEGMENTS = 3;
-const SEGMENT_DAYS = 120;
+const SEGMENTS = 6;
+const SEGMENT_DAYS = 60;
+
+/**
+ * Chance de defender o cinturão numa etapa. Campeão mais forte que o desafiante segura
+ * mais, mas todo reinado desgasta: depois de ~5 meses, a queda fica cada vez mais provável.
+ */
+function keepChance(score: number, challenger: number, days: number): number {
+  const base = clamp(0.55 + (score - challenger) * 0.015, 0.35, 0.8);
+  return base * (1 - clamp((days - 200) / 1500, 0, 0.3));
+}
 
 /** Até que posição do ranking da marca dá para disputar cada nível. */
 const CONTENTION: Record<BeltTier, number> = { mundial: 3, nxt: 3, secundario: 8, duplas: 10 };
@@ -344,8 +521,11 @@ function seasonTitles(state: CareerState, rng: Rng, overall: number, quality: nu
   const score = contenderScore(state, overall);
   const rank = brandRank(state, overall);
   const partner = state.tagPartnerId ? findWrestler(state, state.tagPartnerId) : undefined;
-  const order: BeltTier[] =
-    state.focus === "duplas" ? ["duplas", "mundial", "nxt", "secundario"] : ["mundial", "nxt", "secundario", "duplas"];
+  // O foco passa na frente; os outros níveis ficam em segundo plano.
+  const focus = focusTier(state);
+  const order: BeltTier[] = ["mundial", "nxt", "secundario", "duplas"];
+  if (focus) order.sort((a, b) => Number(b === focus) - Number(a === focus));
+  const tagBonus = relationPerks(state).tagBonus;
 
   for (const tier of order) {
     const belt = beltFor(brand, tier);
@@ -354,13 +534,21 @@ function seasonTitles(state: CareerState, rng: Rng, overall: number, quality: nu
     let myRank = rank;
     if (tier === "duplas") {
       if (!partner || partner.retired || partner.brand !== brand) continue;
-      myScore = (score + partner.overall) / 2;
+      myScore = (score + partner.overall) / 2 + tagBonus;
       myRank = activeIn(state, brand).filter((w) => w.overall > myScore).length + 1;
     }
-    const window = CONTENTION[tier] + (tier === "mundial" && state.focus === "mundial" ? 2 : 0);
+    const focused = focus === tier;
+    // Veterano: a experiência e o nome ainda valem cinturão secundário e de duplas.
+    const veteran = state.age >= 35 && (tier === "secundario" || tier === "duplas");
+    const window = CONTENTION[tier] + (focused ? 3 : 0) + (veteran ? 3 : 0);
     if (myRank > window) continue;
-    const baseChance = tier === "mundial" ? 0.22 : 0.3;
-    const yearly = clamp(baseChance + (myScore - holderOvr(state, belt.id)) * 0.04 + quality * 0.08, 0.05, 0.8);
+    const baseChance =
+      (tier === "mundial" ? 0.22 : 0.3) * (focus === null ? 1 : focused ? 1.3 : 0.6) + (veteran ? 0.05 : 0);
+    const yearly = clamp(
+      baseChance + (myScore - holderOvr(state, belt.id)) * 0.04 * (veteran ? 0.6 : 1) + quality * 0.08,
+      0.05,
+      0.8,
+    );
     // A temporada tem várias chances (uma por etapa): a do ano se divide entre elas.
     if (rng() < 1 - (1 - yearly) ** (1 / SEGMENTS)) return belt.id;
   }
@@ -377,6 +565,8 @@ function formatOvrChange(delta: number): string {
 function nextProposal(state: CareerState, rng: Rng) {
   state.proposal = generateProposal(state, rng);
   if (state.proposal.kind === "entrada") state.themeOffer = false;
+  // A luta garantida vira esta proposta (ou se perde, se o cinturão já não está ao alcance).
+  state.titleShot = null;
   state.recentKinds = [...state.recentKinds, state.proposal.kind].slice(-12);
 }
 
@@ -386,9 +576,38 @@ function nextProposal(state: CareerState, rng: Rng) {
  * Não altera o estado recebido: devolve um novo.
  */
 export function resolveYear(previous: CareerState, accepted: boolean, themeId?: string): CareerState {
+  return playYear(previous, accepted, themeId, null);
+}
+
+/**
+ * Iniciativa: você age por conta própria (trair, provocar, fazer as pazes, pedir
+ * transferência). A proposta do ano fica para trás e a temporada é simulada.
+ */
+export function takeAction(previous: CareerState, action: CareerAction): CareerState {
+  if (!canTakeInitiative(previous)) return previous;
+  const proposal = buildInitiative(previous, action);
+  return proposal ? playYear(previous, true, undefined, proposal) : previous;
+}
+
+/** Foco da temporada: escolha livre, vale para as próximas disputas. */
+export function setFocus(previous: CareerState, focus: Focus): CareerState {
+  if (previous.retired || previous.focus === focus) return previous;
+  return { ...previous, focus };
+}
+
+function playYear(
+  previous: CareerState,
+  accepted: boolean,
+  themeId: string | undefined,
+  action: CareerState["proposal"],
+): CareerState {
   if (previous.retired || !previous.proposal) return previous;
   const state: CareerState = structuredClone(previous);
   const rng = rngForYear(state.seed, state.year);
+  if (action) {
+    state.proposal = action;
+    state.lastInitiative = state.year;
+  }
   const proposal = state.proposal!;
 
   // Sem opção de recusar (lesão): só há o caminho de aceitar.
@@ -403,6 +622,8 @@ export function resolveYear(previous: CareerState, accepted: boolean, themeId?: 
   const newTheme =
     accepted && proposal.themeIds ? (proposal.themeIds.find((id) => id === themeId) ?? proposal.themeIds[0]) : null;
   if (newTheme) state.themeId = newTheme;
+  // Finalizador novo: aceitou, é ele que fecha as lutas (mesmo que ainda não encaixe).
+  if (accepted && proposal.finisher) state.finisher = proposal.finisher;
   const effect = applySideEffects(state, outcome, rng);
   const ovrBefore = overallOf(previous.attributes);
   const popBefore = previous.popularity;
@@ -410,6 +631,8 @@ export function resolveYear(previous: CareerState, accepted: boolean, themeId?: 
   // Evolução: o ciclo de 2 anos (perfil + idade) e o efeito da escolha.
   const growth = yearlyGrowth(rng, state.profile, state.age, state.cycle, effect.mode);
   state.cycle = growth.cycle;
+  // Experiência segura a queda: muito abaixo do próprio ápice, a idade tira no máximo 1 por ano.
+  if (growth.delta < -1 && overallOf(previous.attributes) <= state.peakOverall - 15) growth.delta = -1;
   const injuryOvr = effect.injury && proposal.kind !== "lesao" ? effect.injury.ovr : 0;
   const archetype = ARCHETYPES.find((a) => a.id === state.identity.archetypeId)!;
   state.attributes = distributeOvr(
@@ -429,8 +652,14 @@ export function resolveYear(previous: CareerState, accepted: boolean, themeId?: 
   // Lutas e vitórias.
   let matches = randInt(rng, 38, 52);
   matches = Math.max(1, Math.round(matches * effect.matchesFactor));
+  const perks = relationPerks(state);
   const winRate = clamp(
-    0.45 + (ovrBefore - 62) * 0.01 + ringEdge(previous.attributes) * 0.005 + effect.quality * 0.06 + (rng() - 0.5) * 0.06,
+    0.45 +
+      (ovrBefore - 62) * 0.01 +
+      ringEdge(previous.attributes) * 0.005 +
+      effect.quality * 0.06 +
+      perks.winBonus +
+      (rng() - 0.5) * 0.06,
     0.2,
     0.85,
   );
@@ -442,16 +671,19 @@ export function resolveYear(previous: CareerState, accepted: boolean, themeId?: 
   const score = contenderScore(state, ovrAfter);
   // Suspenso ou machucado quase o ano todo: fica fora da disputa.
   const contending = effect.matchesFactor >= 0.4;
+  // Dias do calendário: sorteio à parte, para não mexer nos resultados da temporada.
+  const days = rngForYear(state.seed, state.year + 13000);
   for (let segment = 0; segment < SEGMENTS; segment++) {
+    const start = segment * SEGMENT_DAYS;
     for (const reign of state.reigns.filter((r) => r.active)) {
       const belt = beltById(reign.beltId);
       const partner = state.tagPartnerId ? findWrestler(state, state.tagPartnerId) : undefined;
       const lostPartner = belt.tier === "duplas" && (!partner || partner.retired);
-      const yearlyKeep = clamp(0.6 + (score - bestChallenger(state, belt.id)) * 0.04, 0.2, 0.92);
-      const keep = !lostPartner && (!contending || rng() < yearlyKeep ** (1 / SEGMENTS));
+      // Fora quase o ano todo (lesão, suspensão): o cinturão fica vago e vai para outro.
+      const keep = !lostPartner && contending && rng() < keepChance(score, bestChallenger(state, belt.id), reign.days);
       if (keep) reign.days += SEGMENT_DAYS;
       else {
-        endReign(state, reign.beltId, rng, randInt(rng, 10, SEGMENT_DAYS - 10));
+        endReign(state, reign.beltId, rng, randInt(rng, 10, SEGMENT_DAYS - 10), start + randInt(days, 5, SEGMENT_DAYS - 5), "lost");
         beltsLost.push(reign.beltId);
       }
     }
@@ -459,8 +691,10 @@ export function resolveYear(previous: CareerState, accepted: boolean, themeId?: 
     if (segment === 0) updateChampions(state, rng);
     if (!contending) continue;
     const won = seasonTitles(state, rng, ovrAfter, effect.quality);
-    if (won) winBelt(state, won, rng);
+    if (won) winBelt(state, won, rng, start + randInt(days, 8, SEGMENT_DAYS - 2), "temporada");
   }
+  const titleEvents = state.yearEvents;
+  state.yearEvents = [];
   // Tudo que você conquistou no ano, cash-in incluído.
   const beltsWon = state.reigns.filter((r) => r.startYear === state.year).map((r) => r.beltId);
 
@@ -471,17 +705,34 @@ export function resolveYear(previous: CareerState, accepted: boolean, themeId?: 
   const buzz =
     scalePopularity(effect.quality * 2, charisma) + scalePopularity(Math.min(2, beltsWon.length) * 6, charisma);
   state.popularity = clamp(
-    state.popularity + (outcome.pop ?? 0) + buzz + drift + randInt(rng, -2, 2),
+    state.popularity + (outcome.pop ?? 0) + buzz + perks.popBonus + drift + randInt(rng, -2, 2),
     0,
     100,
   );
-  if (state.injuryShield > 0 && proposal.kind !== "fisio") state.injuryShield -= 1;
+  if (state.injuryShield > 0 && proposal.kind !== "fisio" && proposal.kind !== "cirurgia") state.injuryShield -= 1;
+  // As relações andam: no mesmo show se aproximam, longe esfriam.
+  const social = rngForYear(state.seed, state.year + 15000);
+  for (const id of evolveRelations(state, social)) {
+    state.news.push(`Você e ${wrestlerName(state, id)} se afastaram.`);
+  }
+  // Facção: quem tem pouco vínculo pode trair.
+  if (state.faction) {
+    for (const id of [...state.faction.members]) {
+      const bond = bondOf(state, id);
+      if (social() < (bond >= 3 ? 0.03 : bond === 2 ? 0.07 : 0.12)) {
+        addEnemy(state, id, 2);
+        state.news.push(`${wrestlerName(state, id)} traiu ${state.faction.name} e te atacou pelas costas!`);
+      }
+    }
+  }
 
   // A linha do tempo diz qual lesão foi, quando houve uma.
   const decision =
     proposal.kind === "lesao"
       ? `Lesão: ${proposal.headline}`
-      : `${accepted ? "Aceitou" : "Recusou"}: ${outcome.label}` + (newTheme ? ` · ♪ ${themeById(newTheme).title}` : "") + (effect.injury ? ` · ${effect.injury.name}` : "");
+      : `${proposal.initiative ? "Iniciativa" : accepted ? "Aceitou" : "Recusou"}: ${outcome.label}` +
+        (accepted && proposal.finisher ? ` · ${proposal.finisher}` : "") +
+        (newTheme ? ` · ♪ ${themeById(newTheme).title}` : "") + (effect.injury ? ` · ${effect.injury.name}` : "");
   state.timeline.push({
     year: state.year,
     age: state.age,
@@ -492,6 +743,7 @@ export function resolveYear(previous: CareerState, accepted: boolean, themeId?: 
     losses: matches - wins,
     decision,
     beltsWon,
+    titleEvents,
   });
   state.lastSummary = `${state.year}: ${decision} · ${formatOvrChange(ovrAfter - ovrBefore)}`;
   // A maleta vale por duas temporadas depois de conquistada.
@@ -514,11 +766,15 @@ export function resolveYear(previous: CareerState, accepted: boolean, themeId?: 
     losses: matches - wins,
     beltsWon,
     beltsLost,
+    titleEvents,
+    news: [...state.news],
     briefcaseWon,
     match,
     injury: effect.injury?.name ?? null,
     retired: retiring,
   } satisfies YearResult;
+
+  state.news = [];
 
   if (retiring) {
     state.retired = true;
@@ -567,7 +823,7 @@ export function cashIn(previous: CareerState, belt: BeltId): CareerState {
   const popBefore = state.popularity;
   state.briefcase = null;
   const won = outcome.id === "rouba";
-  if (won) winBelt(state, belt, rng);
+  if (won) winBelt(state, belt, rng, randInt(rng, 5, 40), "cashin");
   state.popularity = clamp(state.popularity + (outcome.pop ?? 0), 0, 100);
   // A luta marcada era por este cinturão: agora ele é seu, então a diretoria propõe outra coisa.
   if (won && state.proposal?.kind === "luta-titulo" && state.proposal.beltId === belt) {
@@ -589,6 +845,8 @@ export function cashIn(previous: CareerState, belt: BeltId): CareerState {
     losses: won ? 0 : 1,
     beltsWon: won ? [belt] : [],
     beltsLost: [],
+    titleEvents: won ? state.yearEvents.slice(-1) : [],
+    news: [],
     briefcaseWon: false,
     match: null,
     injury: null,
@@ -623,15 +881,19 @@ export function reignStats(state: CareerState) {
 }
 
 
+export const HOF_WORLD_TITLES = 3;
+export const HOF_REIGNS = 20;
+
 /** Hall da Fama: precisa de títulos mundiais, de um ápice enorme, ou de muitos reinados. */
 export function careerLegacy(state: CareerState) {
   const stats = reignStats(state);
   const world = stats.counts.mundial;
   const reasons: string[] = [];
-  if (world >= 2) reasons.push(`${world}× campeão mundial`);
-  else if (world === 1 && state.peakOverall >= 91) reasons.push(`campeão mundial com ápice de ${state.peakOverall}`);
+  // Reinados são mais curtos e trocam de mãos mais vezes: as marcas pedem mais títulos.
+  if (world >= HOF_WORLD_TITLES) reasons.push(`${world}× campeão mundial`);
+  else if (world >= 1 && state.peakOverall >= 91) reasons.push(`campeão mundial com ápice de ${state.peakOverall}`);
   if (state.peakOverall >= 95) reasons.push(`ápice de ${state.peakOverall} de OVR`);
-  if (stats.total >= 8) reasons.push(`${stats.total} reinados`);
+  if (stats.total >= HOF_REIGNS) reasons.push(`${stats.total} reinados`);
   const titles = BELTS.filter((b) => stats.byBelt[b.id] > 0)
     .map((b) => ({ belt: b, count: stats.byBelt[b.id] }))
     .sort((a, b) => b.count - a.count);

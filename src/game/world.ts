@@ -69,7 +69,21 @@ export function holdsTier(state: CareerState, tier: BeltTier): boolean {
 
 /** Força do jogador na disputa por cinturões: OVR, com um empurrão da popularidade. */
 export function contenderScore(state: CareerState, overall: number): number {
-  return overall + (state.popularity - 50) * 0.08 + (state.focus === "mundial" ? 2 : 0);
+  return overall + (state.popularity - 50) * 0.08;
+}
+
+/** O nível de cinturão do foco da temporada, no show atual (no NXT, "mundial" é o NXT Championship). */
+export function focusTier(state: CareerState): BeltTier | null {
+  switch (state.focus) {
+    case "mundial":
+      return state.brand === "nxt" ? "nxt" : "mundial";
+    case "midcard":
+      return "secundario";
+    case "duplas":
+      return "duplas";
+    default:
+      return null;
+  }
 }
 
 /** Posição do jogador no ranking da marca (1 = o melhor). */

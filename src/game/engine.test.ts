@@ -3,16 +3,17 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { ARCHETYPES, BELTS, REAL_CHAMPIONS, RETIREMENT_AGE, beltById, overallOf, startingAttributes, type AttributeKey, type Attributes, type BeltId } from "./data";
-import { careerLegacy, careerTotals, cashIn, cashInTargets, createCareer, resolveYear } from "./engine";
+import { careerLegacy, careerTotals, cashIn, cashInTargets, createCareer, resolveYear, setFocus, takeAction } from "./engine";
 import { rosterAttributes } from "./archetype-examples";
 import { fightChance, simulateFight } from "./fight";
 import { scalePopularity } from "./perks";
 import { FIGHTER_LOOKS, looksFor } from "./looks";
-import { buildMatch } from "./match";
+import { FINISHER_POOL, buildMatch, defaultFinisher } from "./match";
+import { generateProposal } from "./proposals";
 import { createRng } from "./rng";
 import { playerReaction, rivalReaction } from "./entrance";
 import { CAREER_THEMES, STARTER_THEMES } from "./themes";
-import { initialRoster } from "./world";
+import { activeIn, initialRoster } from "./world";
 import type { CareerState, FighterIdentity } from "./types";
 
 const identity = (archetypeId: FighterIdentity["archetypeId"]): FighterIdentity => ({
@@ -162,7 +163,8 @@ describe("carreira", () => {
     expect(avgRate).toBeGreaterThan(0.45);
     expect(avgRate).toBeLessThan(0.7);
     expect(avgTitles).toBeGreaterThan(1.5);
-    expect(avgTitles).toBeLessThan(12);
+    // Reinados curtos: o mesmo cinturão vai e volta no ano, então são muitos reinados.
+    expect(avgTitles).toBeLessThan(16);
     // O Mundial é raro, mas alcançável.
     expect(worldShare).toBeGreaterThan(0.1);
     expect(worldShare).toBeLessThan(0.8);
@@ -216,7 +218,9 @@ describe("carreira", () => {
     for (const career of randomCareers.slice(0, 200)) {
       const kinds = career.recentKinds;
       for (let i = 1; i < kinds.length; i++) {
-        // Nenhum tipo de proposta volta dentro de 4 anos.
+        // Nenhum tipo de proposta volta dentro de 4 anos. Exceções de propósito: a luta pelo
+        // título garantida (Royal Rumble, lealdade…) e a reinvenção do veterano em queda.
+        if (kinds[i] === "luta-titulo" || kinds[i] === "reinvencao") continue;
         expect(kinds.slice(Math.max(0, i - 4), i)).not.toContain(kinds[i]);
       }
     }
@@ -428,5 +432,294 @@ describe("música de entrada", () => {
     expect(playerReaction("face", 20).reaction).toBe("quiet");
     expect(playerReaction("heel", 30).reaction).toBe("boo");
     expect(playerReaction("heel", 85).reaction).toBe("cheer");
+  });
+});
+
+describe("finalizador, foco, relações e iniciativas", () => {
+  /** Carreira com uma proposta específica na mesa. */
+  function withProposal(seed: number, kind: string): CareerState | null {
+    let state = createCareer(identity("powerhouse"), seed);
+    while (!state.retired) {
+      if (state.proposal!.kind === kind) return state;
+      state = resolveYear(state, true);
+    }
+    return null;
+  }
+
+  it("aceitar o finalizador novo troca o golpe da narração; recusar mantém", () => {
+    const state = [...Array(200).keys()].map((i) => withProposal(i + 1, "moveset")).find(Boolean)!;
+    const offered = state.proposal!.finisher!;
+    expect(FINISHER_POOL.powerhouse).toContain(offered);
+    expect(offered).not.toBe(state.finisher);
+    expect(resolveYear(state, false).finisher).toBe(state.finisher);
+    const after = resolveYear(state, true);
+    expect(after.finisher).toBe(offered);
+    // A luta pelo título fecha com o finalizador atual.
+    const belt = BELTS.find((b) => b.brand === after.brand && b.tier !== "duplas")!;
+    let checked = 0;
+    for (let i = 0; i < 40 && checked === 0; i++) {
+      const match = buildMatch(after, createRng(i), belt.id, true, 0.5);
+      if (match.finish === "pin" && match.finisher) {
+        expect(match.finisher).toBe(offered);
+        checked += 1;
+      }
+    }
+    expect(checked).toBe(1);
+    expect(createCareer(identity("tecnico"), 1).finisher).toBe(defaultFinisher("tecnico"));
+  });
+
+  it("foco é livre: não avança o ano nem troca a proposta", () => {
+    const state = createCareer(identity("tecnico"), 3);
+    const focused = setFocus(state, "midcard");
+    expect(focused.focus).toBe("midcard");
+    expect(focused.year).toBe(state.year);
+    expect(focused.proposal).toEqual(state.proposal);
+  });
+
+  it("foco no meio de card rende mais cinturões secundários que foco no mundial", () => {
+    const count = (focus: "midcard" | "mundial") => {
+      let secondary = 0;
+      for (let seed = 1; seed <= 300; seed++) {
+        let state = setFocus(createCareer(identity("tecnico"), seed), focus);
+        while (!state.retired) state = resolveYear(state, true);
+        secondary += state.reigns.filter((r) => beltById(r.beltId).tier === "secundario").length;
+      }
+      return secondary;
+    };
+    expect(count("midcard")).toBeGreaterThan(count("mundial") * 1.2);
+  }, 60_000);
+
+  it("trair um amigo pula a proposta, vira inimizade e respeita o intervalo entre iniciativas", () => {
+    let tested = 0;
+    for (let seed = 1; seed <= 400 && tested < 20; seed++) {
+      let state = createCareer(identity("brawler"), seed);
+      while (!state.retired && state.friends.length === 0) state = resolveYear(state, true);
+      if (state.retired || state.proposal!.kind === "lesao" || state.age >= RETIREMENT_AGE) continue;
+      const friend = state.friends[0];
+      const after = takeAction(state, { type: "trair", wrestlerId: friend });
+      expect(after.year).toBe(state.year + 1);
+      expect(after.enemies).toContain(friend);
+      expect(after.friends).not.toContain(friend);
+      expect(after.timeline.at(-1)!.decision).toMatch(/^Iniciativa:/);
+      expect(after.lastInitiative).toBe(state.year);
+      // Dois anos seguidos não pode.
+      expect(takeAction(after, { type: "paz", wrestlerId: friend })).toBe(after);
+      tested += 1;
+    }
+    expect(tested).toBe(20);
+  }, 60_000);
+
+  it("provocar um campeão que pega fogo vira luta pelo cinturão dele", () => {
+    let shots = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      let state = createCareer(identity("tecnico"), seed);
+      for (let i = 0; i < 6; i++) state = resolveYear(state, true);
+      if (state.proposal!.kind === "lesao") continue;
+      const belt = BELTS.find((b) => b.brand === state.brand && b.tier !== "duplas" && !state.champions[b.id].includes("player"));
+      if (!belt) continue;
+      const champ = state.champions[belt.id][0];
+      if (state.friends.includes(champ) || state.enemies.includes(champ)) continue;
+      const after = takeAction(state, { type: "provocar", wrestlerId: champ });
+      if (after.lastResult!.outcome.id !== "pega" || after.brand !== state.brand || after.retired) continue;
+      if (after.champions[belt.id].includes(champ) && !after.reigns.some((r) => r.beltId === belt.id && r.active)) {
+        expect(after.proposal!.kind).toBe("luta-titulo");
+        expect(after.proposal!.beltId).toBe(belt.id);
+        shots += 1;
+      }
+    }
+    expect(shots).toBeGreaterThan(5);
+  }, 60_000);
+
+  it("pedir transferência pode mudar de show", () => {
+    let moved = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      let state = createCareer(identity("tecnico"), seed);
+      while (!state.retired && state.brand === "nxt") state = resolveYear(state, true);
+      if (state.retired || state.proposal!.kind === "lesao") continue;
+      const after = takeAction(state, { type: "transferencia" });
+      if (after.lastResult!.outcome.id === "aprovada") {
+        expect(after.brand).not.toBe(state.brand);
+        expect(after.brandSince).toBe(state.year);
+        moved += 1;
+      }
+    }
+    expect(moved).toBeGreaterThan(20);
+  }, 60_000);
+
+  it("relações têm força de 1 a 3, e só de quem está nas listas", () => {
+    for (const c of randomCareers.slice(0, 300)) {
+      const ids = [...c.friends, ...c.enemies].sort();
+      expect(Object.keys(c.bonds).sort()).toEqual(ids);
+      for (const level of Object.values(c.bonds)) {
+        expect(level).toBeGreaterThanOrEqual(1);
+        expect(level).toBeLessThanOrEqual(3);
+      }
+    }
+  });
+
+  it("propostas variam: a maioria dos tipos aparece, e nenhum domina", () => {
+    const counts = new Map<string, number>();
+    for (const c of randomCareers.slice(0, 500)) for (const e of c.timeline) {
+      const label = e.decision;
+      counts.set(label, (counts.get(label) ?? 0) + 1);
+    }
+    const kinds = new Map<string, number>();
+    for (let seed = 1; seed <= 300; seed++) {
+      let state = createCareer(identity("high-flyer"), seed);
+      while (!state.retired) {
+        kinds.set(state.proposal!.kind, (kinds.get(state.proposal!.kind) ?? 0) + 1);
+        state = resolveYear(state, seed % 3 !== 0);
+      }
+    }
+    const total = [...kinds.values()].reduce((a, b) => a + b, 0);
+    console.log(`${kinds.size} tipos de proposta em 300 carreiras · mais comum: ${Math.max(...kinds.values()) / total}`);
+    expect(kinds.size).toBeGreaterThanOrEqual(40);
+    expect(Math.max(...kinds.values()) / total).toBeLessThan(0.12);
+    // Usado só para não acusar variável sem uso.
+    expect(counts.size).toBeGreaterThan(0);
+    expect(activeIn(createCareer(identity("tecnico"), 1), "raw").length).toBeGreaterThan(0);
+    expect(generateProposal(createCareer(identity("tecnico"), 1), createRng(1)).accept.length).toBeGreaterThan(0);
+  }, 60_000);
+});
+
+describe("cinturões em ordem cronológica", () => {
+  it("cada ano lista conquistas e perdas na ordem certa, batendo com os reinados", () => {
+    let multi = 0;
+    for (const c of randomCareers.slice(0, 500)) {
+      // Quem segura cada cinturão, ao longo da carreira inteira.
+      const holding = new Set<BeltId>();
+      for (const entry of c.timeline) {
+        const days = entry.titleEvents.map((e) => e.day);
+        expect(days).toEqual([...days].sort((a, b) => a - b));
+        expect(entry.titleEvents.filter((e) => e.type === "won").length).toBe(entry.beltsWon.length);
+        for (const e of entry.titleEvents) {
+          if (e.type === "won") {
+            expect(holding.has(e.beltId)).toBe(false);
+            holding.add(e.beltId);
+          } else {
+            expect(holding.has(e.beltId)).toBe(true);
+            holding.delete(e.beltId);
+          }
+        }
+        if (entry.titleEvents.length >= 3) multi += 1;
+      }
+      expect([...holding].sort()).toEqual(c.reigns.filter((r) => r.active).map((r) => r.beltId).sort());
+    }
+    expect(multi).toBeGreaterThan(0);
+  });
+});
+
+describe("reinados e duplas", () => {
+  it("reinados curtos são a regra: gigantes de 900+ dias quase não existem", () => {
+    const days = randomCareers.flatMap((c) => c.reigns.map((r) => r.days)).sort((a, b) => a - b);
+    const median = days[Math.floor(days.length / 2)];
+    const huge = days.filter((d) => d >= 900).length / days.length;
+    console.log(`reinado mediano ${median} dias · 900+ dias: ${(huge * 100).toFixed(2)}%`);
+    expect(median).toBeGreaterThan(60);
+    expect(median).toBeLessThan(200);
+    expect(huge).toBeLessThan(0.01);
+    // E dá para ganhar e perder o mesmo cinturão várias vezes no mesmo ano.
+    const swings = randomCareers.some((c) =>
+      c.timeline.some((e) => BELTS.some((b) => e.titleEvents.filter((t) => t.beltId === b.id && t.type === "won").length >= 2)),
+    );
+    expect(swings).toBe(true);
+  });
+
+  it("com foco em duplas, sobram propostas de dupla com gente de OVR parecido", () => {
+    const gaps = { focused: [] as number[], free: [] as number[] };
+    let focusedOffers = 0;
+    let focusedYears = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      for (const focus of ["duplas", "none"] as const) {
+        let state = setFocus(createCareer(identity("tecnico"), seed), focus);
+        for (let year = 0; year < 15 && !state.retired; year++) {
+          const p = state.proposal!;
+          if (focus === "duplas" && !state.tagPartnerId) focusedYears += 1;
+          if (p.kind === "dupla") {
+            const gap = Math.abs(activeIn(state, state.brand).find((w) => w.id === p.wrestlerId)!.overall - overallOf(state.attributes));
+            gaps[focus === "duplas" ? "focused" : "free"].push(gap);
+            if (focus === "duplas") focusedOffers += 1;
+          }
+          // Recusa a dupla para continuar recebendo propostas.
+          state = resolveYear(state, p.kind !== "dupla");
+          if (focus === "duplas" && state.focus !== "duplas") state = setFocus(state, "duplas");
+        }
+      }
+    }
+    const avg = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    console.log(
+      `duplas: ${((focusedOffers / focusedYears) * 100).toFixed(0)}% dos anos com foco · diferença de OVR ${avg(gaps.focused).toFixed(1)} (com foco) vs ${avg(gaps.free).toFixed(1)} (sem)`,
+    );
+    expect(focusedOffers / focusedYears).toBeGreaterThan(0.25);
+    expect(avg(gaps.focused)).toBeLessThan(avg(gaps.free) * 0.6);
+  }, 60_000);
+});
+
+describe("veteranos e facção", () => {
+  it("o fim de carreira não é ladeira abaixo: OVR cai devagar e ainda sai cinturão", () => {
+    const at = (age: number) => avgOvrAt(randomCareers, age);
+    const late = randomCareers.filter((c) => c.timeline.some((e) => e.age >= 40 && e.beltsWon.length > 0)).length;
+    console.log(
+      `OVR médio: 34 → ${at(34).toFixed(1)} · 45 → ${at(45).toFixed(1)} · 60 → ${at(60).toFixed(1)} · título depois dos 40: ${((late / CAREERS) * 100).toFixed(0)}% das carreiras`,
+    );
+    expect(at(34) - at(60)).toBeLessThan(16);
+    expect(late / CAREERS).toBeGreaterThan(0.25);
+    // Quase ninguém termina despencado: 95% acabam a menos de 30 do próprio ápice.
+    const drops = randomCareers.map((c) => c.peakOverall - c.timeline.at(-1)!.overall).sort((a, b) => a - b);
+    const p95 = drops[Math.floor(drops.length * 0.95)];
+    console.log(`queda do ápice ao fim: mediana ${drops[drops.length >> 1]} · p95 ${p95}`);
+    expect(p95).toBeLessThan(30);
+  });
+
+  it("em queda, aparecem propostas que devolvem OVR", () => {
+    let declining = 0;
+    let ovrOffers = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      let state = createCareer(identity("brawler"), seed);
+      while (!state.retired) {
+        const p = state.proposal!;
+        if (state.age >= 36 && overallOf(state.attributes) <= state.peakOverall - 3) {
+          declining += 1;
+          if ([...p.accept, ...p.refuse].some((o) => (o.ovr ?? 0) >= 2)) ovrOffers += 1;
+        }
+        state = resolveYear(state, true);
+      }
+    }
+    console.log(`em queda: ${((ovrOffers / declining) * 100).toFixed(0)}% das propostas podem dar +2 OVR ou mais`);
+    expect(ovrOffers / declining).toBeGreaterThan(0.25);
+  }, 60_000);
+
+  it("facção: dá para fundar, recrutar, e membros podem trair", () => {
+    let founded = 0;
+    let recruited = 0;
+    let betrayed = 0;
+    for (let seed = 1; seed <= 400; seed++) {
+      let state = createCareer(identity("brawler"), seed);
+      while (!state.retired) {
+        const kind = state.proposal!.kind;
+        state = resolveYear(state, true);
+        if (kind === "criar-faccao") founded += 1;
+        if (kind === "recruta" && state.lastResult!.outcome.id === "leal") recruited += 1;
+        if (state.lastResult!.news.some((n) => n.includes("traiu"))) betrayed += 1;
+        if (state.faction) {
+          for (const id of state.faction.members) expect(state.friends).toContain(id);
+        }
+      }
+    }
+    console.log(`facção: fundada em ${founded} de 400 carreiras · ${recruited} recrutas · ${betrayed} traições`);
+    expect(founded).toBeGreaterThan(100);
+    expect(recruited).toBeGreaterThan(100);
+    expect(betrayed).toBeGreaterThan(10);
+  }, 60_000);
+
+  it("com foco em duplas e sem parceiro, a proposta de dupla chega logo", () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      let state = setFocus(createCareer(identity("tecnico"), seed), "duplas");
+      state = resolveYear(state, false);
+      if (state.tagPartnerId || state.focus !== "duplas") continue;
+      // No ano seguinte à escolha do foco (ou no outro), vem alguém querendo fazer dupla.
+      const next = state.proposal!.kind === "dupla" ? state : resolveYear(state, false);
+      expect([state.proposal!.kind, next.proposal!.kind]).toContain("dupla");
+    }
   });
 });
