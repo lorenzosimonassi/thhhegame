@@ -29,6 +29,17 @@ export function scalePopularity(pop: number, charisma: number): number {
   return pop > 0 ? Math.max(1, Math.round(pop * popularityGain(charisma))) : pop;
 }
 
+/** Quantos pontos de popularidade valem 1 de OVR na disputa por cinturões. A tela mostra este número. */
+export const POP_PER_OVR = 3;
+
+/** A partir daqui a torcida te dá tempo de TV: o sorteio da sua evolução melhora. */
+export const TV_TIME_HIGH = 65;
+/** Abaixo disto, no main roster, você some da TV: o sorteio piora. */
+export const TV_TIME_LOW = 55;
+
+/** O que a torcida soma (ou tira) da sua força nas disputas e nas lutas especiais. 50 é o ponto neutro. */
+export const crowdBonus = (popularity: number) => (popularity - 50) / POP_PER_OVR;
+
 /** Quanto os atributos de ringue estão acima (ou abaixo) do OVR: pesa nas vitórias do ano. */
 export function ringEdge(a: Attributes): number {
   return (a.for + a.vel + a.tec + a.res) / 4 - overallOf(a);

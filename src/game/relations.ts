@@ -135,7 +135,7 @@ export function relationPerks(state: CareerState): RelationPerks {
   const members = factionInShow(state).length;
   return {
     winBonus: Math.min(0.04, friendLevels * 0.004) + members * 0.01,
-    popBonus: Math.min(2, rivals) + members,
+    popBonus: Math.min(2, Math.round((rivals + members) / 2)),
     tagBonus: state.tagPartnerId ? bondOf(state, state.tagPartnerId) : 0,
   };
 }

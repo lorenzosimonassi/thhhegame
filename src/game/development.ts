@@ -34,8 +34,8 @@ const DECLINE: Table = {
   52: [-4, 0],
   54: [-4, 0],
   56: [-4, 0],
-  58: [-3, 0],
-  60: [-3, 0],
+  58: [-4, 0],
+  60: [-4, 0],
 };
 
 export const DEVELOPMENT: Record<DevelopmentProfile, Table> = {

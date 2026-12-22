@@ -3,6 +3,7 @@
 
 import { overallOf, type Attributes } from "./data";
 import {
+  crowdBonus,
   fatalSubmissionChance,
   finisherPower,
   maxHp,
@@ -53,7 +54,7 @@ export function simulateFight(
   const hp = { ...max };
   const charge = { player: 0, opp: 0 };
   // A torcida ajuda um pouco, como na disputa por cinturões.
-  const diff = overallOf(stats.player) + (popularity - 50) * 0.05 - overallOf(stats.opp);
+  const diff = overallOf(stats.player) + crowdBonus(popularity) - overallOf(stats.opp);
   const initiative = 1 / (1 + Math.exp(-diff / INITIATIVE_SCALE));
   const boost = (attacker: Side) =>
     !push ? 1 : attacker === push.side ? 1 + push.amount : 1 / (1 + push.amount);

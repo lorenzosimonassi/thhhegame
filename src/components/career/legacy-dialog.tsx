@@ -9,6 +9,7 @@ import { RemoteImg } from "@/components/game/remote-img";
 import { ARCHETYPES, BELTS, COUNTRIES, DEBUT_YEAR } from "@/game/data";
 import { PROFILE_LABELS } from "@/game/development";
 import { HOF_REIGNS, HOF_WORLD_TITLES, careerLegacy, careerTotals } from "@/game/engine";
+import { careerMoments } from "@/game/moments";
 import { BOND_LABELS, bondOf } from "@/game/relations";
 import { themeById } from "@/game/themes";
 import type { CareerState } from "@/game/types";
@@ -50,6 +51,7 @@ export function LegacyDialog({ career, onClose }: { career: CareerState; onClose
   const archetype = ARCHETYPES.find((a) => a.id === identity.archetypeId)!;
   const photo = wrestlerPhoto(career, "player");
   const records = beltRecords(career);
+  const moments = careerMoments(career);
   const seasons = career.timeline.length;
   const winRate = totals.matches > 0 ? Math.round((totals.wins / totals.matches) * 100) : 0;
 
@@ -144,7 +146,7 @@ export function LegacyDialog({ career, onClose }: { career: CareerState; onClose
             <span className={cn("block text-sm font-bold", !legacy.hallOfFame && "text-ash")}>
               {legacy.hallOfFame
                 ? legacy.reasons.join(" · ")
-                : `Faltou: ${HOF_WORLD_TITLES} títulos mundiais, 1 mundial com ápice de 91+, ápice de 95+ ou ${HOF_REIGNS} reinados.`}
+                : `Faltou: ${HOF_WORLD_TITLES} títulos mundiais, 1 mundial com ápice de 91+, ápice de 95+ ou ${HOF_REIGNS} reinados no main roster (os do NXT não contam).`}
             </span>
           </span>
         </div>
@@ -166,6 +168,23 @@ export function LegacyDialog({ career, onClose }: { career: CareerState; onClose
             </div>
           ))}
         </dl>
+
+        <Section title="Momentos da carreira">
+          <ol className="flex flex-col gap-1.5">
+            {moments.map((m) => (
+              <li key={m.year} data-show={m.brand} className="flex items-start gap-3 border-l-3 border-primary bg-ink px-2.5 py-2">
+                <span className="shrink-0 text-center">
+                  <span className="block bg-primary px-1.5 font-mono text-lg leading-tight text-primary-foreground">{m.year}</span>
+                  <span className="block pt-0.5 text-[11px] font-bold text-ash">{m.age} anos</span>
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-display text-lg leading-tight text-cream uppercase">{m.title}</span>
+                  <span className="block text-sm leading-snug text-[#c9c5be]">{m.text}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </Section>
 
         <div className="grid gap-3 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
           <div className="flex min-w-0 flex-col gap-3">

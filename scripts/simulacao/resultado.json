@@ -1,0 +1,4125 @@
+{
+ "config": {
+  "seeds": 200,
+  "arquetipos": [
+   "powerhouse",
+   "high-flyer",
+   "tecnico",
+   "brawler"
+  ],
+  "bots": [
+   "aleatorio",
+   "sempre-aceita",
+   "sempre-recusa",
+   "otimizador",
+   "cauteloso",
+   "caotico",
+   "cacador",
+   "x-so-ovr",
+   "x-informado",
+   "x-provocador",
+   "x-duplista",
+   "x-aposenta",
+   "x-eterno-nxt"
+  ],
+  "carreiras": 10400,
+  "carreirasPrincipais": 5600
+ },
+ "geral": {
+  "carreiras": 5600,
+  "titulos": 9.23,
+  "titulosErroPadrao": 0.69,
+  "mundiaisErroPadrao": 0.29,
+  "titulosForaDoNxt": 8.87,
+  "titulosQ": {
+   "min": 0,
+   "p10": 0,
+   "p50": 3,
+   "p90": 29,
+   "max": 61
+  },
+  "mundiais": 3.15,
+  "porNivel": {
+   "nxt": 0.09,
+   "secundario": 5.14,
+   "duplas": 0.85,
+   "mundial": 3.15
+  },
+  "reinadosNoNxt": 0.36,
+  "hofSemMundial": 1.3,
+  "ganhouMundial": 41.5,
+  "semTitulo": 35.9,
+  "hof": 33.7,
+  "apice": 83,
+  "apiceQ": {
+   "min": 65,
+   "p10": 74,
+   "p50": 83,
+   "p90": 92,
+   "max": 99
+  },
+  "ovr60": 65.4,
+  "popMedia": 60.9,
+  "vitorias": 58.8,
+  "maiorReinado": {
+   "min": 0,
+   "p10": 0,
+   "p50": 234,
+   "p90": 662,
+   "max": 1053
+  },
+  "reinadosAte60dias": 16.1,
+  "aceitou": 60.2,
+  "secaTitulo": 23.6,
+  "secaShow": 26.1,
+  "secaEvento": 9.1,
+  "secaEventoMax": 34,
+  "anosAposUltimoTitulo": 11.7,
+  "semTituloDepoisDos45": 60.6,
+  "pop95": 4.5,
+  "anosNoNxt": 4.6
+ },
+ "porBot": {
+  "aleatorio": {
+   "carreiras": 800,
+   "titulos": 10.05,
+   "titulosErroPadrao": 0.9,
+   "mundiaisErroPadrao": 0.38,
+   "titulosForaDoNxt": 9.48,
+   "titulosQ": {
+    "min": 0,
+    "p10": 0,
+    "p50": 4,
+    "p90": 30,
+    "max": 59
+   },
+   "mundiais": 3.02,
+   "porNivel": {
+    "nxt": 0.18,
+    "secundario": 5.86,
+    "duplas": 1,
+    "mundial": 3.02
+   },
+   "reinadosNoNxt": 0.57,
+   "hofSemMundial": 2.4,
+   "ganhouMundial": 41.6,
+   "semTitulo": 28.2,
+   "hof": 35.5,
+   "apice": 84.1,
+   "apiceQ": {
+    "min": 66,
+    "p10": 74,
+    "p50": 85,
+    "p90": 93,
+    "max": 99
+   },
+   "ovr60": 66.5,
+   "popMedia": 58.5,
+   "vitorias": 60,
+   "maiorReinado": {
+    "min": 0,
+    "p10": 0,
+    "p50": 307,
+    "p90": 667,
+    "max": 1016
+   },
+   "reinadosAte60dias": 17,
+   "aceitou": 51.8,
+   "secaTitulo": 22,
+   "secaShow": 26.1,
+   "secaEvento": 9.9,
+   "secaEventoMax": 31,
+   "anosAposUltimoTitulo": 12.3,
+   "semTituloDepoisDos45": 58.5,
+   "pop95": 1.5,
+   "anosNoNxt": 4.9
+  },
+  "sempre-aceita": {
+   "carreiras": 800,
+   "titulos": 14.41,
+   "titulosErroPadrao": 1.08,
+   "mundiaisErroPadrao": 0.5,
+   "titulosForaDoNxt": 14.21,
+   "titulosQ": {
+    "min": 0,
+    "p10": 0,
+    "p50": 9,
+    "p90": 38,
+    "max": 61
+   },
+   "mundiais": 5.32,
+   "porNivel": {
+    "nxt": 0.03,
+    "secundario": 7.23,
+    "duplas": 1.84,
+    "mundial": 5.32
+   },
+   "reinadosNoNxt": 0.2,
+   "hofSemMundial": 0.9,
+   "ganhouMundial": 57.1,
+   "semTitulo": 24.9,
+   "hof": 48.5,
+   "apice": 85.7,
+   "apiceQ": {
+    "min": 66,
+    "p10": 74,
+    "p50": 86,
+    "p90": 97,
+    "max": 99
+   },
+   "ovr60": 70.7,
+   "popMedia": 62.7,
+   "vitorias": 61.3,
+   "maiorReinado": {
+    "min": 0,
+    "p10": 0,
+    "p50": 455,
+    "p90": 728,
+    "max": 970
+   },
+   "reinadosAte60dias": 14.4,
+   "aceitou": 100,
+   "secaTitulo": 19.2,
+   "secaShow": 20.3,
+   "secaEvento": 6.6,
+   "secaEventoMax": 20,
+   "anosAposUltimoTitulo": 6.7,
+   "semTituloDepoisDos45": 41,
+   "pop95": 7.3,
+   "anosNoNxt": 3.8
+  },
+  "sempre-recusa": {
+   "carreiras": 800,
+   "titulos": 4.03,
+   "titulosErroPadrao": 0.54,
+   "mundiaisErroPadrao": 0.19,
+   "titulosForaDoNxt": 3.42,
+   "titulosQ": {
+    "min": 0,
+    "p10": 0,
+    "p50": 1,
+    "p90": 15,
+    "max": 46
+   },
+   "mundiais": 0.87,
+   "porNivel": {
+    "nxt": 0.13,
+    "secundario": 3.03,
+    "duplas": 0,
+    "mundial": 0.87
+   },
+   "reinadosNoNxt": 0.61,
+   "hofSemMundial": 1.5,
+   "ganhouMundial": 16.4,
+   "semTitulo": 46.6,
+   "hof": 13.1,
+   "apice": 81.5,
+   "apiceQ": {
+    "min": 67,
+    "p10": 74,
+    "p50": 81,
+    "p90": 89,
+    "max": 97
+   },
+   "ovr60": 61.2,
+   "popMedia": 54.6,
+   "vitorias": 57.1,
+   "maiorReinado": {
+    "min": 0,
+    "p10": 0,
+    "p50": 75,
+    "p90": 464,
+    "max": 784
+   },
+   "reinadosAte60dias": 19.9,
+   "aceitou": 4.9,
+   "secaTitulo": 29.5,
+   "secaShow": 32,
+   "secaEvento": 19.5,
+   "secaEventoMax": 33,
+   "anosAposUltimoTitulo": 21.6,
+   "semTituloDepoisDos45": 85.5,
+   "pop95": 0.1,
+   "anosNoNxt": 6
+  },
+  "otimizador": {
+   "carreiras": 800,
+   "titulos": 10.34,
+   "titulosErroPadrao": 0.89,
+   "mundiaisErroPadrao": 0.39,
+   "titulosForaDoNxt": 10.13,
+   "titulosQ": {
+    "min": 0,
+    "p10": 0,
+    "p50": 5,
+    "p90": 31,
+    "max": 52
+   },
+   "mundiais": 3.69,
+   "porNivel": {
+    "nxt": 0.03,
+    "secundario": 6,
+    "duplas": 0.62,
+    "mundial": 3.69
+   },
+   "reinadosNoNxt": 0.21,
+   "hofSemMundial": 0,
+   "ganhouMundial": 49.6,
+   "semTitulo": 35.1,
+   "hof": 36.5,
+   "apice": 82.5,
+   "apiceQ": {
+    "min": 65,
+    "p10": 73,
+    "p50": 82,
+    "p90": 92,
+    "max": 99
+   },
+   "ovr60": 64.7,
+   "popMedia": 65.5,
+   "vitorias": 58,
+   "maiorReinado": {
+    "min": 0,
+    "p10": 0,
+    "p50": 406,
+    "p90": 681,
+    "max": 1053
+   },
+   "reinadosAte60dias": 15.7,
+   "aceitou": 76.3,
+   "secaTitulo": 22.3,
+   "secaShow": 21.3,
+   "secaEvento": 7.1,
+   "secaEventoMax": 19,
+   "anosAposUltimoTitulo": 10.1,
+   "semTituloDepoisDos45": 56.3,
+   "pop95": 7.2,
+   "anosNoNxt": 4
+  },
+  "cauteloso": {
+   "carreiras": 800,
+   "titulos": 10.22,
+   "titulosErroPadrao": 0.92,
+   "mundiaisErroPadrao": 0.37,
+   "titulosForaDoNxt": 10.1,
+   "titulosQ": {
+    "min": 0,
+    "p10": 0,
+    "p50": 4,
+    "p90": 31,
+    "max": 50
+   },
+   "mundiais": 2.76,
+   "porNivel": {
+    "nxt": 0.01,
+    "secundario": 5.27,
+    "duplas": 2.19,
+    "mundial": 2.76
+   },
+   "reinadosNoNxt": 0.13,
+   "hofSemMundial": 4,
+   "ganhouMundial": 38.4,
+   "semTitulo": 41.4,
+   "hof": 38,
+   "apice": 83.3,
+   "apiceQ": {
+    "min": 67,
+    "p10": 75,
+    "p50": 83,
+    "p90": 92,
+    "max": 99
+   },
+   "ovr60": 68.9,
+   "popMedia": 60,
+   "vitorias": 61.9,
+   "maiorReinado": {
+    "min": 0,
+    "p10": 0,
+    "p50": 220,
+    "p90": 634,
+    "max": 921
+   },
+   "reinadosAte60dias": 16.7,
+   "aceitou": 36.2,
+   "secaTitulo": 23.3,
+   "secaShow": 33.9,
+   "secaEvento": 12.3,
+   "secaEventoMax": 34,
+   "anosAposUltimoTitulo": 7.9,
+   "semTituloDepoisDos45": 56.3,
+   "pop95": 2.2,
+   "anosNoNxt": 3.8
+  },
+  "caotico": {
+   "carreiras": 800,
+   "titulos": 6.77,
+   "titulosErroPadrao": 0.71,
+   "mundiaisErroPadrao": 0.29,
+   "titulosForaDoNxt": 6.18,
+   "titulosQ": {
+    "min": 0,
+    "p10": 0,
+    "p50": 2,
+    "p90": 24,
+    "max": 46
+   },
+   "mundiais": 2.01,
+   "porNivel": {
+    "nxt": 0.17,
+    "secundario": 4.56,
+    "duplas": 0.04,
+    "mundial": 2.01
+   },
+   "reinadosNoNxt": 0.59,
+   "hofSemMundial": 0.4,
+   "ganhouMundial": 32.4,
+   "semTitulo": 38.1,
+   "hof": 24.4,
+   "apice": 81.3,
+   "apiceQ": {
+    "min": 65,
+    "p10": 73,
+    "p50": 81,
+    "p90": 89,
+    "max": 99
+   },
+   "ovr60": 61.3,
+   "popMedia": 59.8,
+   "vitorias": 55.5,
+   "maiorReinado": {
+    "min": 0,
+    "p10": 0,
+    "p50": 178,
+    "p90": 551,
+    "max": 907
+   },
+   "reinadosAte60dias": 17.1,
+   "aceitou": 76.1,
+   "secaTitulo": 25.4,
+   "secaShow": 28.1,
+   "secaEvento": 1,
+   "secaEventoMax": 1,
+   "anosAposUltimoTitulo": 14.3,
+   "semTituloDepoisDos45": 66.3,
+   "pop95": 6.7,
+   "anosNoNxt": 5.8
+  },
+  "cacador": {
+   "carreiras": 800,
+   "titulos": 8.8,
+   "titulosErroPadrao": 0.8,
+   "mundiaisErroPadrao": 0.43,
+   "titulosForaDoNxt": 8.6,
+   "titulosQ": {
+    "min": 0,
+    "p10": 0,
+    "p50": 3,
+    "p90": 27,
+    "max": 51
+   },
+   "mundiais": 4.35,
+   "porNivel": {
+    "nxt": 0.09,
+    "secundario": 4.08,
+    "duplas": 0.28,
+    "mundial": 4.35
+   },
+   "reinadosNoNxt": 0.2,
+   "hofSemMundial": 0,
+   "ganhouMundial": 55.1,
+   "semTitulo": 36.9,
+   "hof": 39.8,
+   "apice": 82.6,
+   "apiceQ": {
+    "min": 65,
+    "p10": 73,
+    "p50": 82,
+    "p90": 92,
+    "max": 99
+   },
+   "ovr60": 64.4,
+   "popMedia": 65.1,
+   "vitorias": 58,
+   "maiorReinado": {
+    "min": 0,
+    "p10": 0,
+    "p50": 382,
+    "p90": 697,
+    "max": 979
+   },
+   "reinadosAte60dias": 14.8,
+   "aceitou": 76.2,
+   "secaTitulo": 23.2,
+   "secaShow": 21,
+   "secaEvento": 7.2,
+   "secaEventoMax": 20,
+   "anosAposUltimoTitulo": 11.1,
+   "semTituloDepoisDos45": 60.1,
+   "pop95": 6.6,
+   "anosNoNxt": 4
+  },
+  "x-so-ovr": {
+   "carreiras": 800,
+   "titulos": 15.63,
+   "titulosErroPadrao": 1.08,
+   "mundiaisErroPadrao": 0.5,
+   "titulosForaDoNxt": 15.14,
+   "titulosQ": {
+    "min": 0,
+    "p10": 0,
+    "p50": 11,
+    "p90": 39,
+    "max": 57
+   },
+   "mundiais": 5.76,
+   "porNivel": {
+    "nxt": 0.12,
+    "secundario": 9.05,
+    "duplas": 0.71,
+    "mundial": 5.76
+   },
+   "reinadosNoNxt": 0.5,
+   "hofSemMundial": 0.8,
+   "ganhouMundial": 57.1,
+   "semTitulo": 21.6,
+   "hof": 52.3,
+   "apice": 88.3,
+   "apiceQ": {
+    "min": 68,
+    "p10": 78,
+    "p50": 89,
+    "p90": 99,
+    "max": 99
+   },
+   "ovr60": 76.8,
+   "popMedia": 58,
+   "vitorias": 65.3,
+   "maiorReinado": {
+    "min": 0,
+    "p10": 0,
+    "p50": 356,
+    "p90": 725,
+    "max": 921
+   },
+   "reinadosAte60dias": 14.8,
+   "aceitou": 68.9,
+   "secaTitulo": 17.9,
+   "secaShow": 20,
+   "secaEvento": 7.5,
+   "secaEventoMax": 24,
+   "anosAposUltimoTitulo": 7.3,
+   "semTituloDepoisDos45": 41.6,
+   "pop95": 2,
+   "anosNoNxt": 5
+  },
+  "x-informado": {
+   "carreiras": 800,
+   "titulos": 15.09,
+   "titulosErroPadrao": 1.04,
+   "mundiaisErroPadrao": 0.49,
+   "titulosForaDoNxt": 14.88,
+   "titulosQ": {
+    "min": 0,
+    "p10": 0,
+    "p50": 11,
+    "p90": 38,
+    "max": 51
+   },
+   "mundiais": 5.73,
+   "porNivel": {
+    "nxt": 0.04,
+    "secundario": 8.6,
+    "duplas": 0.73,
+    "mundial": 5.73
+   },
+   "reinadosNoNxt": 0.21,
+   "hofSemMundial": 1,
+   "ganhouMundial": 59.1,
+   "semTitulo": 28.2,
+   "hof": 52.6,
+   "apice": 85.2,
+   "apiceQ": {
+    "min": 65,
+    "p10": 74,
+    "p50": 86,
+    "p90": 97,
+    "max": 99
+   },
+   "ovr60": 71.4,
+   "popMedia": 64.9,
+   "vitorias": 62.2,
+   "maiorReinado": {
+    "min": 0,
+    "p10": 0,
+    "p50": 453,
+    "p90": 744,
+    "max": 979
+   },
+   "reinadosAte60dias": 14.6,
+   "aceitou": 75.1,
+   "secaTitulo": 19,
+   "secaShow": 20.7,
+   "secaEvento": 6.8,
+   "secaEventoMax": 22,
+   "anosAposUltimoTitulo": 5.8,
+   "semTituloDepoisDos45": 38.8,
+   "pop95": 7.5,
+   "anosNoNxt": 3.8
+  },
+  "x-provocador": {
+   "carreiras": 800,
+   "titulos": 5.58,
+   "titulosErroPadrao": 0.62,
+   "mundiaisErroPadrao": 0.35,
+   "titulosForaDoNxt": 5.43,
+   "titulosQ": {
+    "min": 0,
+    "p10": 0,
+    "p50": 1,
+    "p90": 19,
+    "max": 45
+   },
+   "mundiais": 2.8,
+   "porNivel": {
+    "nxt": 0.08,
+    "secundario": 2.46,
+    "duplas": 0.24,
+    "mundial": 2.8
+   },
+   "reinadosNoNxt": 0.15,
+   "hofSemMundial": 0,
+   "ganhouMundial": 47.5,
+   "semTitulo": 42.4,
+   "hof": 29.6,
+   "apice": 80,
+   "apiceQ": {
+    "min": 66,
+    "p10": 72,
+    "p50": 80,
+    "p90": 88,
+    "max": 99
+   },
+   "ovr60": 61.2,
+   "popMedia": 63.1,
+   "vitorias": 54.7,
+   "maiorReinado": {
+    "min": 0,
+    "p10": 0,
+    "p50": 217,
+    "p90": 635,
+    "max": 885
+   },
+   "reinadosAte60dias": 14.7,
+   "aceitou": 80.4,
+   "secaTitulo": 25.8,
+   "secaShow": 22.3,
+   "secaEvento": 6.5,
+   "secaEventoMax": 19,
+   "anosAposUltimoTitulo": 13.5,
+   "semTituloDepoisDos45": 69.8,
+   "pop95": 6.1,
+   "anosNoNxt": 4.3
+  },
+  "x-duplista": {
+   "carreiras": 800,
+   "titulos": 14.87,
+   "titulosErroPadrao": 1.08,
+   "mundiaisErroPadrao": 0.3,
+   "titulosForaDoNxt": 14.39,
+   "titulosQ": {
+    "min": 0,
+    "p10": 0,
+    "p50": 9,
+    "p90": 39,
+    "max": 60
+   },
+   "mundiais": 2.53,
+   "porNivel": {
+    "nxt": 0.01,
+    "secundario": 4.24,
+    "duplas": 8.08,
+    "mundial": 2.53
+   },
+   "reinadosNoNxt": 0.47,
+   "hofSemMundial": 5.9,
+   "ganhouMundial": 44.4,
+   "semTitulo": 20.3,
+   "hof": 46.1,
+   "apice": 82.1,
+   "apiceQ": {
+    "min": 65,
+    "p10": 72,
+    "p50": 82,
+    "p90": 91,
+    "max": 99
+   },
+   "ovr60": 64.7,
+   "popMedia": 66.9,
+   "vitorias": 58.6,
+   "maiorReinado": {
+    "min": 0,
+    "p10": 0,
+    "p50": 404,
+    "p90": 692,
+    "max": 960
+   },
+   "reinadosAte60dias": 15.5,
+   "aceitou": 80,
+   "secaTitulo": 18.5,
+   "secaShow": 21.3,
+   "secaEvento": 5.3,
+   "secaEventoMax": 17,
+   "anosAposUltimoTitulo": 9.2,
+   "semTituloDepoisDos45": 41.3,
+   "pop95": 9.4,
+   "anosNoNxt": 4.2
+  },
+  "x-aposenta": {
+   "carreiras": 800,
+   "titulos": 9.26,
+   "titulosErroPadrao": 0.87,
+   "mundiaisErroPadrao": 0.38,
+   "titulosForaDoNxt": 9.05,
+   "titulosQ": {
+    "min": 0,
+    "p10": 0,
+    "p50": 4,
+    "p90": 30,
+    "max": 52
+   },
+   "mundiais": 3.44,
+   "porNivel": {
+    "nxt": 0.03,
+    "secundario": 5.34,
+    "duplas": 0.45,
+    "mundial": 3.44
+   },
+   "reinadosNoNxt": 0.21,
+   "hofSemMundial": 0,
+   "ganhouMundial": 46.6,
+   "semTitulo": 38.6,
+   "hof": 34,
+   "apice": 82.5,
+   "apiceQ": {
+    "min": 65,
+    "p10": 73,
+    "p50": 82,
+    "p90": 92,
+    "max": 99
+   },
+   "ovr60": 71.6,
+   "popMedia": 63.7,
+   "vitorias": 61.1,
+   "maiorReinado": {
+    "min": 0,
+    "p10": 0,
+    "p50": 355,
+    "p90": 671,
+    "max": 1053
+   },
+   "reinadosAte60dias": 15.5,
+   "aceitou": 77.4,
+   "secaTitulo": 12.6,
+   "secaShow": 14.9,
+   "secaEvento": 4.9,
+   "secaEventoMax": 15,
+   "anosAposUltimoTitulo": 4,
+   "semTituloDepoisDos45": 70.9,
+   "pop95": 11.4,
+   "anosNoNxt": 4
+  },
+  "x-eterno-nxt": {
+   "carreiras": 800,
+   "titulos": 12.16,
+   "titulosErroPadrao": 0.97,
+   "mundiaisErroPadrao": 0.43,
+   "titulosForaDoNxt": 11.14,
+   "titulosQ": {
+    "min": 0,
+    "p10": 0,
+    "p50": 6,
+    "p90": 36,
+    "max": 54
+   },
+   "mundiais": 3.95,
+   "porNivel": {
+    "nxt": 0.23,
+    "secundario": 6.98,
+    "duplas": 1,
+    "mundial": 3.95
+   },
+   "reinadosNoNxt": 1.02,
+   "hofSemMundial": 2.6,
+   "ganhouMundial": 46.9,
+   "semTitulo": 22.3,
+   "hof": 41,
+   "apice": 83.8,
+   "apiceQ": {
+    "min": 65,
+    "p10": 74,
+    "p50": 83,
+    "p90": 93,
+    "max": 99
+   },
+   "ovr60": 66,
+   "popMedia": 65.1,
+   "vitorias": 59.1,
+   "maiorReinado": {
+    "min": 0,
+    "p10": 0,
+    "p50": 456,
+    "p90": 727,
+    "max": 932
+   },
+   "reinadosAte60dias": 15.4,
+   "aceitou": 74.5,
+   "secaTitulo": 20,
+   "secaShow": 20,
+   "secaEvento": 6.8,
+   "secaEventoMax": 23,
+   "anosAposUltimoTitulo": 12,
+   "semTituloDepoisDos45": 50.7,
+   "pop95": 7.8,
+   "anosNoNxt": 6
+  }
+ },
+ "porArquetipo": {
+  "powerhouse": {
+   "carreiras": 1400,
+   "titulos": 9.16,
+   "titulosErroPadrao": 0.69,
+   "mundiaisErroPadrao": 0.29,
+   "titulosForaDoNxt": 8.81,
+   "titulosQ": {
+    "min": 0,
+    "p10": 0,
+    "p50": 3,
+    "p90": 29,
+    "max": 61
+   },
+   "mundiais": 3.12,
+   "porNivel": {
+    "nxt": 0.09,
+    "secundario": 5.1,
+    "duplas": 0.84,
+    "mundial": 3.12
+   },
+   "reinadosNoNxt": 0.35,
+   "hofSemMundial": 1.3,
+   "ganhouMundial": 41.2,
+   "semTitulo": 36.3,
+   "hof": 33.4,
+   "apice": 83,
+   "apiceQ": {
+    "min": 65,
+    "p10": 74,
+    "p50": 83,
+    "p90": 92,
+    "max": 99
+   },
+   "ovr60": 65.4,
+   "popMedia": 60.9,
+   "vitorias": 58.8,
+   "maiorReinado": {
+    "min": 0,
+    "p10": 0,
+    "p50": 223,
+    "p90": 660,
+    "max": 1016
+   },
+   "reinadosAte60dias": 16.2,
+   "aceitou": 60.2,
+   "secaTitulo": 23.6,
+   "secaShow": 26.1,
+   "secaEvento": 9.1,
+   "secaEventoMax": 34,
+   "anosAposUltimoTitulo": 11.7,
+   "semTituloDepoisDos45": 60.8,
+   "pop95": 4.3,
+   "anosNoNxt": 4.6,
+   "lutas": {
+    "porCarreira": 0.86,
+    "vitoria": 37.5
+   }
+  },
+  "high-flyer": {
+   "carreiras": 1400,
+   "titulos": 9.3,
+   "titulosErroPadrao": 0.69,
+   "mundiaisErroPadrao": 0.29,
+   "titulosForaDoNxt": 8.94,
+   "titulosQ": {
+    "min": 0,
+    "p10": 0,
+    "p50": 3,
+    "p90": 29,
+    "max": 61
+   },
+   "mundiais": 3.16,
+   "porNivel": {
+    "nxt": 0.09,
+    "secundario": 5.18,
+    "duplas": 0.87,
+    "mundial": 3.16
+   },
+   "reinadosNoNxt": 0.36,
+   "hofSemMundial": 1.1,
+   "ganhouMundial": 42.1,
+   "semTitulo": 35.9,
+   "hof": 33.8,
+   "apice": 83,
+   "apiceQ": {
+    "min": 65,
+    "p10": 74,
+    "p50": 83,
+    "p90": 92,
+    "max": 99
+   },
+   "ovr60": 65.4,
+   "popMedia": 60.9,
+   "vitorias": 58.9,
+   "maiorReinado": {
+    "min": 0,
+    "p10": 0,
+    "p50": 247,
+    "p90": 663,
+    "max": 979
+   },
+   "reinadosAte60dias": 16,
+   "aceitou": 60.2,
+   "secaTitulo": 23.6,
+   "secaShow": 26.1,
+   "secaEvento": 9.1,
+   "secaEventoMax": 34,
+   "anosAposUltimoTitulo": 11.7,
+   "semTituloDepoisDos45": 60.5,
+   "pop95": 4.6,
+   "anosNoNxt": 4.6,
+   "lutas": {
+    "porCarreira": 0.87,
+    "vitoria": 41
+   }
+  },
+  "tecnico": {
+   "carreiras": 1400,
+   "titulos": 9.24,
+   "titulosErroPadrao": 0.69,
+   "mundiaisErroPadrao": 0.29,
+   "titulosForaDoNxt": 8.89,
+   "titulosQ": {
+    "min": 0,
+    "p10": 0,
+    "p50": 3,
+    "p90": 30,
+    "max": 61
+   },
+   "mundiais": 3.15,
+   "porNivel": {
+    "nxt": 0.09,
+    "secundario": 5.15,
+    "duplas": 0.86,
+    "mundial": 3.15
+   },
+   "reinadosNoNxt": 0.35,
+   "hofSemMundial": 1.3,
+   "ganhouMundial": 41.4,
+   "semTitulo": 35.7,
+   "hof": 33.7,
+   "apice": 83,
+   "apiceQ": {
+    "min": 65,
+    "p10": 74,
+    "p50": 83,
+    "p90": 92,
+    "max": 99
+   },
+   "ovr60": 65.4,
+   "popMedia": 60.9,
+   "vitorias": 58.8,
+   "maiorReinado": {
+    "min": 0,
+    "p10": 0,
+    "p50": 232,
+    "p90": 660,
+    "max": 979
+   },
+   "reinadosAte60dias": 16.1,
+   "aceitou": 60.2,
+   "secaTitulo": 23.6,
+   "secaShow": 26.1,
+   "secaEvento": 9.1,
+   "secaEventoMax": 34,
+   "anosAposUltimoTitulo": 11.6,
+   "semTituloDepoisDos45": 60.3,
+   "pop95": 4.5,
+   "anosNoNxt": 4.6,
+   "lutas": {
+    "porCarreira": 0.87,
+    "vitoria": 38.6
+   }
+  },
+  "brawler": {
+   "carreiras": 1400,
+   "titulos": 9.22,
+   "titulosErroPadrao": 0.69,
+   "mundiaisErroPadrao": 0.29,
+   "titulosForaDoNxt": 8.86,
+   "titulosQ": {
+    "min": 0,
+    "p10": 0,
+    "p50": 3,
+    "p90": 29,
+    "max": 61
+   },
+   "mundiais": 3.15,
+   "porNivel": {
+    "nxt": 0.09,
+    "secundario": 5.15,
+    "duplas": 0.83,
+    "mundial": 3.15
+   },
+   "reinadosNoNxt": 0.36,
+   "hofSemMundial": 1.5,
+   "ganhouMundial": 41.4,
+   "semTitulo": 35.7,
+   "hof": 33.9,
+   "apice": 83,
+   "apiceQ": {
+    "min": 65,
+    "p10": 74,
+    "p50": 83,
+    "p90": 92,
+    "max": 99
+   },
+   "ovr60": 65.3,
+   "popMedia": 60.9,
+   "vitorias": 58.8,
+   "maiorReinado": {
+    "min": 0,
+    "p10": 0,
+    "p50": 236,
+    "p90": 665,
+    "max": 1053
+   },
+   "reinadosAte60dias": 15.9,
+   "aceitou": 60.2,
+   "secaTitulo": 23.6,
+   "secaShow": 26,
+   "secaEvento": 9.1,
+   "secaEventoMax": 34,
+   "anosAposUltimoTitulo": 11.8,
+   "semTituloDepoisDos45": 60.6,
+   "pop95": 4.6,
+   "anosNoNxt": 4.6,
+   "lutas": {
+    "porCarreira": 0.88,
+    "vitoria": 42.2
+   }
+  }
+ },
+ "porCombinacao": {
+  "aleatorio/powerhouse": {
+   "n": 200,
+   "titulos": 10.07,
+   "mundiais": 3.11,
+   "hof": 35.5,
+   "apice": 84
+  },
+  "aleatorio/high-flyer": {
+   "n": 200,
+   "titulos": 10.09,
+   "mundiais": 3.04,
+   "hof": 36,
+   "apice": 84.1
+  },
+  "aleatorio/tecnico": {
+   "n": 200,
+   "titulos": 9.95,
+   "mundiais": 2.95,
+   "hof": 34.5,
+   "apice": 84
+  },
+  "aleatorio/brawler": {
+   "n": 200,
+   "titulos": 10.1,
+   "mundiais": 2.96,
+   "hof": 36,
+   "apice": 84.1
+  },
+  "sempre-aceita/powerhouse": {
+   "n": 200,
+   "titulos": 14.04,
+   "mundiais": 5.16,
+   "hof": 47,
+   "apice": 85.6
+  },
+  "sempre-aceita/high-flyer": {
+   "n": 200,
+   "titulos": 14.51,
+   "mundiais": 5.41,
+   "hof": 49,
+   "apice": 85.7
+  },
+  "sempre-aceita/tecnico": {
+   "n": 200,
+   "titulos": 14.59,
+   "mundiais": 5.36,
+   "hof": 49,
+   "apice": 85.8
+  },
+  "sempre-aceita/brawler": {
+   "n": 200,
+   "titulos": 14.5,
+   "mundiais": 5.35,
+   "hof": 49,
+   "apice": 85.7
+  },
+  "sempre-recusa/powerhouse": {
+   "n": 200,
+   "titulos": 4.02,
+   "mundiais": 0.87,
+   "hof": 13,
+   "apice": 81.5
+  },
+  "sempre-recusa/high-flyer": {
+   "n": 200,
+   "titulos": 4.09,
+   "mundiais": 0.89,
+   "hof": 13.5,
+   "apice": 81.5
+  },
+  "sempre-recusa/tecnico": {
+   "n": 200,
+   "titulos": 4,
+   "mundiais": 0.88,
+   "hof": 13,
+   "apice": 81.6
+  },
+  "sempre-recusa/brawler": {
+   "n": 200,
+   "titulos": 4,
+   "mundiais": 0.84,
+   "hof": 13,
+   "apice": 81.5
+  },
+  "otimizador/powerhouse": {
+   "n": 200,
+   "titulos": 10.35,
+   "mundiais": 3.67,
+   "hof": 37,
+   "apice": 82.5
+  },
+  "otimizador/high-flyer": {
+   "n": 200,
+   "titulos": 10.63,
+   "mundiais": 3.73,
+   "hof": 36.5,
+   "apice": 82.5
+  },
+  "otimizador/tecnico": {
+   "n": 200,
+   "titulos": 10.2,
+   "mundiais": 3.69,
+   "hof": 37,
+   "apice": 82.5
+  },
+  "otimizador/brawler": {
+   "n": 200,
+   "titulos": 10.18,
+   "mundiais": 3.69,
+   "hof": 35.5,
+   "apice": 82.6
+  },
+  "cauteloso/powerhouse": {
+   "n": 200,
+   "titulos": 10.15,
+   "mundiais": 2.71,
+   "hof": 37.5,
+   "apice": 83.4
+  },
+  "cauteloso/high-flyer": {
+   "n": 200,
+   "titulos": 10.16,
+   "mundiais": 2.72,
+   "hof": 37.5,
+   "apice": 83.3
+  },
+  "cauteloso/tecnico": {
+   "n": 200,
+   "titulos": 10.31,
+   "mundiais": 2.79,
+   "hof": 38.5,
+   "apice": 83.3
+  },
+  "cauteloso/brawler": {
+   "n": 200,
+   "titulos": 10.26,
+   "mundiais": 2.82,
+   "hof": 38.5,
+   "apice": 83.3
+  },
+  "caotico/powerhouse": {
+   "n": 200,
+   "titulos": 6.76,
+   "mundiais": 2.03,
+   "hof": 24.5,
+   "apice": 81.3
+  },
+  "caotico/high-flyer": {
+   "n": 200,
+   "titulos": 6.82,
+   "mundiais": 2.02,
+   "hof": 24.5,
+   "apice": 81.4
+  },
+  "caotico/tecnico": {
+   "n": 200,
+   "titulos": 6.78,
+   "mundiais": 1.99,
+   "hof": 24,
+   "apice": 81.3
+  },
+  "caotico/brawler": {
+   "n": 200,
+   "titulos": 6.74,
+   "mundiais": 1.99,
+   "hof": 24.5,
+   "apice": 81.4
+  },
+  "cacador/powerhouse": {
+   "n": 200,
+   "titulos": 8.71,
+   "mundiais": 4.32,
+   "hof": 39,
+   "apice": 82.6
+  },
+  "cacador/high-flyer": {
+   "n": 200,
+   "titulos": 8.82,
+   "mundiais": 4.33,
+   "hof": 39.5,
+   "apice": 82.5
+  },
+  "cacador/tecnico": {
+   "n": 200,
+   "titulos": 8.87,
+   "mundiais": 4.37,
+   "hof": 40,
+   "apice": 82.5
+  },
+  "cacador/brawler": {
+   "n": 200,
+   "titulos": 8.81,
+   "mundiais": 4.39,
+   "hof": 40.5,
+   "apice": 82.6
+  },
+  "x-so-ovr/powerhouse": {
+   "n": 200,
+   "titulos": 15.62,
+   "mundiais": 5.71,
+   "hof": 52,
+   "apice": 88.2
+  },
+  "x-so-ovr/high-flyer": {
+   "n": 200,
+   "titulos": 15.8,
+   "mundiais": 5.88,
+   "hof": 53,
+   "apice": 88.3
+  },
+  "x-so-ovr/tecnico": {
+   "n": 200,
+   "titulos": 15.65,
+   "mundiais": 5.78,
+   "hof": 53,
+   "apice": 88.3
+  },
+  "x-so-ovr/brawler": {
+   "n": 200,
+   "titulos": 15.46,
+   "mundiais": 5.65,
+   "hof": 51,
+   "apice": 88.2
+  },
+  "x-informado/powerhouse": {
+   "n": 200,
+   "titulos": 14.87,
+   "mundiais": 5.64,
+   "hof": 51.5,
+   "apice": 85.2
+  },
+  "x-informado/high-flyer": {
+   "n": 200,
+   "titulos": 15.16,
+   "mundiais": 5.74,
+   "hof": 53,
+   "apice": 85.2
+  },
+  "x-informado/tecnico": {
+   "n": 200,
+   "titulos": 15.2,
+   "mundiais": 5.82,
+   "hof": 54,
+   "apice": 85.2
+  },
+  "x-informado/brawler": {
+   "n": 200,
+   "titulos": 15.13,
+   "mundiais": 5.71,
+   "hof": 52,
+   "apice": 85.2
+  },
+  "x-provocador/powerhouse": {
+   "n": 200,
+   "titulos": 5.45,
+   "mundiais": 2.63,
+   "hof": 28.5,
+   "apice": 80
+  },
+  "x-provocador/high-flyer": {
+   "n": 200,
+   "titulos": 5.78,
+   "mundiais": 2.95,
+   "hof": 31.5,
+   "apice": 80
+  },
+  "x-provocador/tecnico": {
+   "n": 200,
+   "titulos": 5.41,
+   "mundiais": 2.69,
+   "hof": 29,
+   "apice": 80
+  },
+  "x-provocador/brawler": {
+   "n": 200,
+   "titulos": 5.7,
+   "mundiais": 2.94,
+   "hof": 29.5,
+   "apice": 80
+  },
+  "x-duplista/powerhouse": {
+   "n": 200,
+   "titulos": 14.3,
+   "mundiais": 2.41,
+   "hof": 44.5,
+   "apice": 82.1
+  },
+  "x-duplista/high-flyer": {
+   "n": 200,
+   "titulos": 15.17,
+   "mundiais": 2.67,
+   "hof": 46.5,
+   "apice": 82.2
+  },
+  "x-duplista/tecnico": {
+   "n": 200,
+   "titulos": 14.95,
+   "mundiais": 2.52,
+   "hof": 46.5,
+   "apice": 82.1
+  },
+  "x-duplista/brawler": {
+   "n": 200,
+   "titulos": 15.04,
+   "mundiais": 2.52,
+   "hof": 47,
+   "apice": 82.1
+  },
+  "x-aposenta/powerhouse": {
+   "n": 200,
+   "titulos": 9.14,
+   "mundiais": 3.38,
+   "hof": 33.5,
+   "apice": 82.5
+  },
+  "x-aposenta/high-flyer": {
+   "n": 200,
+   "titulos": 9.63,
+   "mundiais": 3.53,
+   "hof": 34.5,
+   "apice": 82.5
+  },
+  "x-aposenta/tecnico": {
+   "n": 200,
+   "titulos": 9.09,
+   "mundiais": 3.42,
+   "hof": 34.5,
+   "apice": 82.5
+  },
+  "x-aposenta/brawler": {
+   "n": 200,
+   "titulos": 9.19,
+   "mundiais": 3.42,
+   "hof": 33.5,
+   "apice": 82.5
+  },
+  "x-eterno-nxt/powerhouse": {
+   "n": 200,
+   "titulos": 11.88,
+   "mundiais": 3.85,
+   "hof": 40,
+   "apice": 83.7
+  },
+  "x-eterno-nxt/high-flyer": {
+   "n": 200,
+   "titulos": 12.28,
+   "mundiais": 3.96,
+   "hof": 41,
+   "apice": 83.8
+  },
+  "x-eterno-nxt/tecnico": {
+   "n": 200,
+   "titulos": 12.08,
+   "mundiais": 3.98,
+   "hof": 42,
+   "apice": 83.7
+  },
+  "x-eterno-nxt/brawler": {
+   "n": 200,
+   "titulos": 12.43,
+   "mundiais": 4.01,
+   "hof": 41,
+   "apice": 83.8
+  }
+ },
+ "porPerfil": {
+  "normal": {
+   "n": 4452,
+   "titulos": 9.04,
+   "hof": 32.3,
+   "apice": 83
+  },
+  "precoce": {
+   "n": 420,
+   "titulos": 7.14,
+   "hof": 23.6,
+   "apice": 80.5
+  },
+  "tardio": {
+   "n": 728,
+   "titulos": 11.64,
+   "hof": 47.9,
+   "apice": 84.7
+  }
+ },
+ "criacao": {
+  "espalhado": {
+   "powerhouse": {
+    "titulos": 10.35,
+    "mundiais": 3.67,
+    "hof": 37,
+    "lutas": {
+     "porCarreira": 1.73,
+     "vitoria": 33.8
+    }
+   },
+   "high-flyer": {
+    "titulos": 10.63,
+    "mundiais": 3.73,
+    "hof": 36.5,
+    "lutas": {
+     "porCarreira": 1.75,
+     "vitoria": 36.2
+    }
+   },
+   "tecnico": {
+    "titulos": 10.2,
+    "mundiais": 3.69,
+    "hof": 37,
+    "lutas": {
+     "porCarreira": 1.76,
+     "vitoria": 33.5
+    }
+   },
+   "brawler": {
+    "titulos": 10.18,
+    "mundiais": 3.69,
+    "hof": 35.5,
+    "lutas": {
+     "porCarreira": 1.75,
+     "vitoria": 38.1
+    }
+   }
+  },
+  "tudo-carisma": {
+   "powerhouse": {
+    "titulos": 11.96,
+    "mundiais": 4.25,
+    "hof": 42.5,
+    "lutas": {
+     "porCarreira": 2.02,
+     "vitoria": 30.3
+    }
+   },
+   "high-flyer": {
+    "titulos": 12.25,
+    "mundiais": 4.3,
+    "hof": 43.5,
+    "lutas": {
+     "porCarreira": 2.06,
+     "vitoria": 34.3
+    }
+   },
+   "tecnico": {
+    "titulos": 11.99,
+    "mundiais": 4.23,
+    "hof": 43,
+    "lutas": {
+     "porCarreira": 2.02,
+     "vitoria": 30.6
+    }
+   },
+   "brawler": {
+    "titulos": 12.08,
+    "mundiais": 4.3,
+    "hof": 42.5,
+    "lutas": {
+     "porCarreira": 2.03,
+     "vitoria": 34.2
+    }
+   }
+  },
+  "sem-carisma": {
+   "powerhouse": {
+    "titulos": 9.89,
+    "mundiais": 3.44,
+    "hof": 36,
+    "lutas": {
+     "porCarreira": 1.55,
+     "vitoria": 36.5
+    }
+   },
+   "high-flyer": {
+    "titulos": 10.2,
+    "mundiais": 3.52,
+    "hof": 38.5,
+    "lutas": {
+     "porCarreira": 1.56,
+     "vitoria": 39.4
+    }
+   },
+   "tecnico": {
+    "titulos": 10.46,
+    "mundiais": 3.57,
+    "hof": 40,
+    "lutas": {
+     "porCarreira": 1.59,
+     "vitoria": 38.1
+    }
+   },
+   "brawler": {
+    "titulos": 10.52,
+    "mundiais": 3.6,
+    "hof": 38,
+    "lutas": {
+     "porCarreira": 1.6,
+     "vitoria": 39.3
+    }
+   }
+  }
+ },
+ "variancia": {
+  "titulos": {
+   "estrategia": 5.8,
+   "seed": 61.2,
+   "resto": 33
+  },
+  "mundiais": {
+   "estrategia": 6.1,
+   "seed": 55.5,
+   "resto": 38.4
+  },
+  "apice": {
+   "estrategia": 4,
+   "seed": 72.4,
+   "resto": 23.6
+  },
+  "hof": {
+   "estrategia": 5.1,
+   "seed": 51.5,
+   "resto": 43.4
+  },
+  "titulosForaDoNxtSemRecusa": {
+   "estrategia": 3.6,
+   "seed": 64.8,
+   "resto": 31.6
+  },
+  "mundiaisSemRecusa": {
+   "estrategia": 3.5,
+   "seed": 60.7,
+   "resto": 35.8
+  },
+  "titulosSemRecusa": {
+   "estrategia": 3.2,
+   "seed": 65.9,
+   "resto": 30.9
+  },
+  "apiceSemRecusa": {
+   "estrategia": 3.6,
+   "seed": 74.3,
+   "resto": 22.1
+  },
+  "hofSemRecusa": {
+   "estrategia": 2.2,
+   "seed": 57.1,
+   "resto": 40.7
+  }
+ },
+ "vitoriasPorSeed": {
+  "titulos": {
+   "aleatorio": 16.7,
+   "sempre-recusa": 5.6,
+   "otimizador": 12.3,
+   "cacador": 8.2,
+   "sempre-aceita": 34.2,
+   "cauteloso": 14.7,
+   "caotico": 8.4
+  },
+  "mundiais": {
+   "aleatorio": 13.3,
+   "sempre-aceita": 31.1,
+   "sempre-recusa": 4.8,
+   "otimizador": 10.5,
+   "cauteloso": 10.9,
+   "caotico": 8.9,
+   "cacador": 20.5
+  },
+  "titulosForaDoNxt": {
+   "otimizador": 12.5,
+   "cacador": 9,
+   "sempre-aceita": 35.5,
+   "aleatorio": 14.6,
+   "sempre-recusa": 3.6,
+   "cauteloso": 16.3,
+   "caotico": 8.4
+  }
+ },
+ "pareadas": {
+  "cacador - otimizador": {
+   "titulos": {
+    "dif": -1.54,
+    "erro": 0.42
+   },
+   "titulosForaDoNxt": {
+    "dif": -1.53,
+    "erro": 0.42
+   },
+   "mundiais": {
+    "dif": 0.66,
+    "erro": 0.22
+   },
+   "apice": {
+    "dif": 0.04,
+    "erro": 0.09
+   }
+  },
+  "x-so-ovr - otimizador": {
+   "titulos": {
+    "dif": 5.3,
+    "erro": 0.75
+   },
+   "titulosForaDoNxt": {
+    "dif": 5.01,
+    "erro": 0.74
+   },
+   "mundiais": {
+    "dif": 2.06,
+    "erro": 0.38
+   },
+   "apice": {
+    "dif": 5.73,
+    "erro": 0.38
+   }
+  },
+  "x-provocador - cacador": {
+   "titulos": {
+    "dif": -3.22,
+    "erro": 0.66
+   },
+   "titulosForaDoNxt": {
+    "dif": -3.16,
+    "erro": 0.66
+   },
+   "mundiais": {
+    "dif": -1.55,
+    "erro": 0.38
+   },
+   "apice": {
+    "dif": -2.55,
+    "erro": 0.38
+   }
+  },
+  "otimizador - aleatorio": {
+   "titulos": {
+    "dif": 0.28,
+    "erro": 0.79
+   },
+   "titulosForaDoNxt": {
+    "dif": 0.65,
+    "erro": 0.77
+   },
+   "mundiais": {
+    "dif": 0.68,
+    "erro": 0.36
+   },
+   "apice": {
+    "dif": -1.56,
+    "erro": 0.38
+   }
+  },
+  "cauteloso - sempre-aceita": {
+   "titulos": {
+    "dif": -4.19,
+    "erro": 0.9
+   },
+   "titulosForaDoNxt": {
+    "dif": -4.12,
+    "erro": 0.9
+   },
+   "mundiais": {
+    "dif": -2.56,
+    "erro": 0.45
+   },
+   "apice": {
+    "dif": -2.35,
+    "erro": 0.43
+   }
+  },
+  "x-eterno-nxt - otimizador": {
+   "titulos": {
+    "dif": 1.83,
+    "erro": 0.65
+   },
+   "titulosForaDoNxt": {
+    "dif": 1.01,
+    "erro": 0.64
+   },
+   "mundiais": {
+    "dif": 0.26,
+    "erro": 0.31
+   },
+   "apice": {
+    "dif": 1.23,
+    "erro": 0.29
+   }
+  },
+  "x-duplista - otimizador": {
+   "titulos": {
+    "dif": 4.53,
+    "erro": 0.75
+   },
+   "titulosForaDoNxt": {
+    "dif": 4.27,
+    "erro": 0.73
+   },
+   "mundiais": {
+    "dif": -1.16,
+    "erro": 0.28
+   },
+   "apice": {
+    "dif": -0.38,
+    "erro": 0.33
+   }
+  },
+  "x-so-ovr - x-informado": {
+   "titulos": {
+    "dif": 0.54,
+    "erro": 0.69
+   },
+   "titulosForaDoNxt": {
+    "dif": 0.26,
+    "erro": 0.69
+   },
+   "mundiais": {
+    "dif": 0.03,
+    "erro": 0.37
+   },
+   "apice": {
+    "dif": 3.05,
+    "erro": 0.34
+   }
+  },
+  "x-aposenta - otimizador": {
+   "titulos": {
+    "dif": -1.08,
+    "erro": 0.19
+   },
+   "titulosForaDoNxt": {
+    "dif": -1.08,
+    "erro": 0.19
+   },
+   "mundiais": {
+    "dif": -0.26,
+    "erro": 0.08
+   },
+   "apice": {
+    "dif": -0.02,
+    "erro": 0.01
+   }
+  }
+ },
+ "adversarios": {
+  "carreiras": 1892,
+  "distintos": 15.8,
+  "fatiaDosCincoMaisComuns": 61.8
+ },
+ "rumble": {
+  "vitorias": 250,
+  "anoSeguinteFoiLutaPorTitulo": 88,
+  "ganhouOMundialAntes": 24
+ },
+ "correlacaoApiceTitulos": 0.77,
+ "hofPorApice": {
+  "c 80-84": {
+   "fatia": 28.6,
+   "hof": 14.3,
+   "titulos": 4.16
+  },
+  "a <75": {
+   "fatia": 12.1,
+   "hof": 0,
+   "titulos": 0.14
+  },
+  "b 75-79": {
+   "fatia": 17.7,
+   "hof": 1.6,
+   "titulos": 0.87
+  },
+  "d 85-89": {
+   "fatia": 23.6,
+   "hof": 51.6,
+   "titulos": 12.24
+  },
+  "e 90-94": {
+   "fatia": 11.7,
+   "hof": 93.3,
+   "titulos": 22.99
+  },
+  "f 95+": {
+   "fatia": 6.3,
+   "hof": 100,
+   "titulos": 36.85
+  }
+ },
+ "motivosHof": {
+  "mundiais3": 87.1,
+  "apice95": 18.6,
+  "muitosReinados": 88.9,
+  "soApice": 0
+ },
+ "curva": {
+  "23-27": {
+   "ovr": 71.5,
+   "pop": 33.9,
+   "titulosPorAno": 0.064,
+   "mundiaisPorAno": 0.001,
+   "anosComEvento": 35.6,
+   "lutaTitulo": 3.2,
+   "rank": 25.7
+  },
+  "28-33": {
+   "ovr": 80.3,
+   "pop": 53.1,
+   "titulosPorAno": 0.226,
+   "mundiaisPorAno": 0.068,
+   "anosComEvento": 38.7,
+   "lutaTitulo": 3.9,
+   "rank": 16.6
+  },
+  "34-39": {
+   "ovr": 78.8,
+   "pop": 62.9,
+   "titulosPorAno": 0.353,
+   "mundiaisPorAno": 0.13,
+   "anosComEvento": 46.5,
+   "lutaTitulo": 4.4,
+   "rank": 14.7
+  },
+  "40-45": {
+   "ovr": 74.2,
+   "pop": 67.6,
+   "titulosPorAno": 0.332,
+   "mundiaisPorAno": 0.123,
+   "anosComEvento": 43.5,
+   "lutaTitulo": 3.3,
+   "rank": 17.7
+  },
+  "46-52": {
+   "ovr": 70.5,
+   "pop": 69,
+   "titulosPorAno": 0.253,
+   "mundiaisPorAno": 0.09,
+   "anosComEvento": 39.9,
+   "lutaTitulo": 4,
+   "rank": 20.3
+  },
+  "53-60": {
+   "ovr": 67.1,
+   "pop": 69.9,
+   "titulosPorAno": 0.21,
+   "mundiaisPorAno": 0.073,
+   "anosComEvento": 43.8,
+   "lutaTitulo": 3,
+   "rank": 23.1
+  }
+ },
+ "curvaPorBot": {
+  "aleatorio": {
+   "23-27": {
+    "ovr": 71.8,
+    "pop": 33.4,
+    "titulosPorAno": 0.094,
+    "mundiaisPorAno": 0,
+    "anosComEvento": 27,
+    "lutaTitulo": 4.2,
+    "rank": 24.8
+   },
+   "28-33": {
+    "ovr": 81,
+    "pop": 51.6,
+    "titulosPorAno": 0.236,
+    "mundiaisPorAno": 0.059,
+    "anosComEvento": 35.4,
+    "lutaTitulo": 4.1,
+    "rank": 15.6
+   },
+   "34-39": {
+    "ovr": 79.7,
+    "pop": 60.2,
+    "titulosPorAno": 0.374,
+    "mundiaisPorAno": 0.113,
+    "anosComEvento": 42.9,
+    "lutaTitulo": 4.7,
+    "rank": 13.7
+   },
+   "40-45": {
+    "ovr": 75.3,
+    "pop": 64.2,
+    "titulosPorAno": 0.353,
+    "mundiaisPorAno": 0.13,
+    "anosComEvento": 39,
+    "lutaTitulo": 3.7,
+    "rank": 17.2
+   },
+   "46-52": {
+    "ovr": 71.9,
+    "pop": 65.9,
+    "titulosPorAno": 0.275,
+    "mundiaisPorAno": 0.084,
+    "anosComEvento": 34.9,
+    "lutaTitulo": 2.7,
+    "rank": 19.9
+   },
+   "53-60": {
+    "ovr": 68.3,
+    "pop": 67.3,
+    "titulosPorAno": 0.235,
+    "mundiaisPorAno": 0.077,
+    "anosComEvento": 38.7,
+    "lutaTitulo": 2.7,
+    "rank": 22.8
+   }
+  },
+  "sempre-aceita": {
+   "23-27": {
+    "ovr": 72.2,
+    "pop": 35,
+    "titulosPorAno": 0.051,
+    "mundiaisPorAno": 0.003,
+    "anosComEvento": 36.3,
+    "lutaTitulo": 3,
+    "rank": 26.3
+   },
+   "28-33": {
+    "ovr": 81.5,
+    "pop": 54.3,
+    "titulosPorAno": 0.314,
+    "mundiaisPorAno": 0.097,
+    "anosComEvento": 42.6,
+    "lutaTitulo": 3.5,
+    "rank": 16.2
+   },
+   "34-39": {
+    "ovr": 81,
+    "pop": 64.5,
+    "titulosPorAno": 0.486,
+    "mundiaisPorAno": 0.188,
+    "anosComEvento": 55.2,
+    "lutaTitulo": 5.3,
+    "rank": 12.6
+   },
+   "40-45": {
+    "ovr": 77.4,
+    "pop": 69.5,
+    "titulosPorAno": 0.493,
+    "mundiaisPorAno": 0.197,
+    "anosComEvento": 51.8,
+    "lutaTitulo": 3.3,
+    "rank": 14.9
+   },
+   "46-52": {
+    "ovr": 74.6,
+    "pop": 71.4,
+    "titulosPorAno": 0.434,
+    "mundiaisPorAno": 0.169,
+    "anosComEvento": 49.9,
+    "lutaTitulo": 4.8,
+    "rank": 16.4
+   },
+   "53-60": {
+    "ovr": 72.2,
+    "pop": 72.1,
+    "titulosPorAno": 0.42,
+    "mundiaisPorAno": 0.153,
+    "anosComEvento": 55.9,
+    "lutaTitulo": 4.2,
+    "rank": 18
+   }
+  },
+  "sempre-recusa": {
+   "23-27": {
+    "ovr": 70.9,
+    "pop": 31.6,
+    "titulosPorAno": 0.089,
+    "mundiaisPorAno": 0,
+    "anosComEvento": 15.8,
+    "lutaTitulo": 4.9,
+    "rank": 24
+   },
+   "28-33": {
+    "ovr": 79.8,
+    "pop": 49.7,
+    "titulosPorAno": 0.154,
+    "mundiaisPorAno": 0.027,
+    "anosComEvento": 26.9,
+    "lutaTitulo": 3.9,
+    "rank": 16.4
+   },
+   "34-39": {
+    "ovr": 77.3,
+    "pop": 56.3,
+    "titulosPorAno": 0.179,
+    "mundiaisPorAno": 0.044,
+    "anosComEvento": 21.9,
+    "lutaTitulo": 3.4,
+    "rank": 18.4
+   },
+   "40-45": {
+    "ovr": 71.6,
+    "pop": 59.4,
+    "titulosPorAno": 0.126,
+    "mundiaisPorAno": 0.028,
+    "anosComEvento": 15.5,
+    "lutaTitulo": 1.8,
+    "rank": 23.3
+   },
+   "46-52": {
+    "ovr": 66.9,
+    "pop": 60.9,
+    "titulosPorAno": 0.065,
+    "mundiaisPorAno": 0.019,
+    "anosComEvento": 9.8,
+    "lutaTitulo": 2.2,
+    "rank": 26.9
+   },
+   "53-60": {
+    "ovr": 63,
+    "pop": 62.4,
+    "titulosPorAno": 0.047,
+    "mundiaisPorAno": 0.018,
+    "anosComEvento": 19.3,
+    "lutaTitulo": 1,
+    "rank": 29.2
+   }
+  },
+  "otimizador": {
+   "23-27": {
+    "ovr": 71.4,
+    "pop": 36.2,
+    "titulosPorAno": 0.049,
+    "mundiaisPorAno": 0.002,
+    "anosComEvento": 35.4,
+    "lutaTitulo": 2.6,
+    "rank": 26.3
+   },
+   "28-33": {
+    "ovr": 79.9,
+    "pop": 57.2,
+    "titulosPorAno": 0.261,
+    "mundiaisPorAno": 0.087,
+    "anosComEvento": 37.6,
+    "lutaTitulo": 4.1,
+    "rank": 16.7
+   },
+   "34-39": {
+    "ovr": 78.3,
+    "pop": 68.7,
+    "titulosPorAno": 0.421,
+    "mundiaisPorAno": 0.161,
+    "anosComEvento": 50.3,
+    "lutaTitulo": 5.7,
+    "rank": 13.5
+   },
+   "40-45": {
+    "ovr": 73.7,
+    "pop": 73.6,
+    "titulosPorAno": 0.393,
+    "mundiaisPorAno": 0.147,
+    "anosComEvento": 47.6,
+    "lutaTitulo": 4.3,
+    "rank": 16.3
+   },
+   "46-52": {
+    "ovr": 70,
+    "pop": 73.9,
+    "titulosPorAno": 0.286,
+    "mundiaisPorAno": 0.103,
+    "anosComEvento": 43.3,
+    "lutaTitulo": 6.2,
+    "rank": 19.2
+   },
+   "53-60": {
+    "ovr": 66.4,
+    "pop": 74.3,
+    "titulosPorAno": 0.205,
+    "mundiaisPorAno": 0.074,
+    "anosComEvento": 45.6,
+    "lutaTitulo": 4.3,
+    "rank": 22.4
+   }
+  },
+  "cauteloso": {
+   "23-27": {
+    "ovr": 71.7,
+    "pop": 35.4,
+    "titulosPorAno": 0.029,
+    "mundiaisPorAno": 0,
+    "anosComEvento": 29.2,
+    "lutaTitulo": 2.1,
+    "rank": 26.9
+   },
+   "28-33": {
+    "ovr": 80.8,
+    "pop": 52.7,
+    "titulosPorAno": 0.216,
+    "mundiaisPorAno": 0.052,
+    "anosComEvento": 25.3,
+    "lutaTitulo": 4,
+    "rank": 17.5
+   },
+   "34-39": {
+    "ovr": 79.8,
+    "pop": 60.8,
+    "titulosPorAno": 0.364,
+    "mundiaisPorAno": 0.122,
+    "anosComEvento": 39.5,
+    "lutaTitulo": 4.3,
+    "rank": 14
+   },
+   "40-45": {
+    "ovr": 76.1,
+    "pop": 65.3,
+    "titulosPorAno": 0.358,
+    "mundiaisPorAno": 0.091,
+    "anosComEvento": 36.4,
+    "lutaTitulo": 3.5,
+    "rank": 16.6
+   },
+   "46-52": {
+    "ovr": 72.9,
+    "pop": 67.4,
+    "titulosPorAno": 0.307,
+    "mundiaisPorAno": 0.082,
+    "anosComEvento": 33.9,
+    "lutaTitulo": 4.2,
+    "rank": 19.2
+   },
+   "53-60": {
+    "ovr": 70.3,
+    "pop": 70,
+    "titulosPorAno": 0.287,
+    "mundiaisPorAno": 0.075,
+    "anosComEvento": 37.6,
+    "lutaTitulo": 3.3,
+    "rank": 21.5
+   }
+  },
+  "caotico": {
+   "23-27": {
+    "ovr": 70.7,
+    "pop": 29.7,
+    "titulosPorAno": 0.084,
+    "mundiaisPorAno": 0,
+    "anosComEvento": 69.3,
+    "lutaTitulo": 2.8,
+    "rank": 25.1
+   },
+   "28-33": {
+    "ovr": 79.4,
+    "pop": 49.3,
+    "titulosPorAno": 0.16,
+    "mundiaisPorAno": 0.034,
+    "anosComEvento": 66,
+    "lutaTitulo": 3.4,
+    "rank": 17.3
+   },
+   "34-39": {
+    "ovr": 76.9,
+    "pop": 61.1,
+    "titulosPorAno": 0.248,
+    "mundiaisPorAno": 0.084,
+    "anosComEvento": 67,
+    "lutaTitulo": 2.1,
+    "rank": 16.8
+   },
+   "40-45": {
+    "ovr": 71.8,
+    "pop": 68.2,
+    "titulosPorAno": 0.264,
+    "mundiaisPorAno": 0.092,
+    "anosComEvento": 68.4,
+    "lutaTitulo": 2.1,
+    "rank": 19
+   },
+   "46-52": {
+    "ovr": 67.3,
+    "pop": 70.5,
+    "titulosPorAno": 0.188,
+    "mundiaisPorAno": 0.063,
+    "anosComEvento": 66.3,
+    "lutaTitulo": 1.7,
+    "rank": 21.3
+   },
+   "53-60": {
+    "ovr": 63.2,
+    "pop": 69.9,
+    "titulosPorAno": 0.126,
+    "mundiaisPorAno": 0.039,
+    "anosComEvento": 67.2,
+    "lutaTitulo": 1.4,
+    "rank": 24.8
+   }
+  },
+  "cacador": {
+   "23-27": {
+    "ovr": 71.5,
+    "pop": 36.2,
+    "titulosPorAno": 0.049,
+    "mundiaisPorAno": 0.005,
+    "anosComEvento": 35.9,
+    "lutaTitulo": 2.6,
+    "rank": 26.3
+   },
+   "28-33": {
+    "ovr": 80,
+    "pop": 57.1,
+    "titulosPorAno": 0.242,
+    "mundiaisPorAno": 0.119,
+    "anosComEvento": 36.8,
+    "lutaTitulo": 3.9,
+    "rank": 16.7
+   },
+   "34-39": {
+    "ovr": 78.3,
+    "pop": 68.5,
+    "titulosPorAno": 0.396,
+    "mundiaisPorAno": 0.201,
+    "anosComEvento": 49,
+    "lutaTitulo": 5.5,
+    "rank": 13.7
+   },
+   "40-45": {
+    "ovr": 73.5,
+    "pop": 73,
+    "titulosPorAno": 0.335,
+    "mundiaisPorAno": 0.176,
+    "anosComEvento": 45.8,
+    "lutaTitulo": 4.7,
+    "rank": 16.6
+   },
+   "46-52": {
+    "ovr": 69.8,
+    "pop": 73.2,
+    "titulosPorAno": 0.219,
+    "mundiaisPorAno": 0.107,
+    "anosComEvento": 40.9,
+    "lutaTitulo": 5.9,
+    "rank": 19.5
+   },
+   "53-60": {
+    "ovr": 66.1,
+    "pop": 73.6,
+    "titulosPorAno": 0.148,
+    "mundiaisPorAno": 0.075,
+    "anosComEvento": 42.3,
+    "lutaTitulo": 3.9,
+    "rank": 22.9
+   }
+  },
+  "x-so-ovr": {
+   "23-27": {
+    "ovr": 72.5,
+    "pop": 33,
+    "titulosPorAno": 0.106,
+    "mundiaisPorAno": 0.001,
+    "anosComEvento": 30.6,
+    "lutaTitulo": 4.5,
+    "rank": 23.3
+   },
+   "28-33": {
+    "ovr": 83.4,
+    "pop": 51.4,
+    "titulosPorAno": 0.327,
+    "mundiaisPorAno": 0.092,
+    "anosComEvento": 42.5,
+    "lutaTitulo": 4.4,
+    "rank": 13.9
+   },
+   "34-39": {
+    "ovr": 83.8,
+    "pop": 59.3,
+    "titulosPorAno": 0.497,
+    "mundiaisPorAno": 0.19,
+    "anosComEvento": 51.1,
+    "lutaTitulo": 4.9,
+    "rank": 11.3
+   },
+   "40-45": {
+    "ovr": 81.6,
+    "pop": 63.1,
+    "titulosPorAno": 0.509,
+    "mundiaisPorAno": 0.2,
+    "anosComEvento": 50,
+    "lutaTitulo": 3.8,
+    "rank": 12.6
+   },
+   "46-52": {
+    "ovr": 79.9,
+    "pop": 65.4,
+    "titulosPorAno": 0.465,
+    "mundiaisPorAno": 0.186,
+    "anosComEvento": 48.8,
+    "lutaTitulo": 4.9,
+    "rank": 13.9
+   },
+   "53-60": {
+    "ovr": 78.2,
+    "pop": 67.3,
+    "titulosPorAno": 0.482,
+    "mundiaisPorAno": 0.194,
+    "anosComEvento": 54.5,
+    "lutaTitulo": 3.9,
+    "rank": 15.5
+   }
+  },
+  "x-informado": {
+   "23-27": {
+    "ovr": 72.1,
+    "pop": 35.4,
+    "titulosPorAno": 0.05,
+    "mundiaisPorAno": 0.001,
+    "anosComEvento": 35.3,
+    "lutaTitulo": 2.8,
+    "rank": 26.3
+   },
+   "28-33": {
+    "ovr": 81.6,
+    "pop": 55.4,
+    "titulosPorAno": 0.313,
+    "mundiaisPorAno": 0.099,
+    "anosComEvento": 41.4,
+    "lutaTitulo": 4.5,
+    "rank": 15.6
+   },
+   "34-39": {
+    "ovr": 81.1,
+    "pop": 67.3,
+    "titulosPorAno": 0.529,
+    "mundiaisPorAno": 0.2,
+    "anosComEvento": 55.7,
+    "lutaTitulo": 5.7,
+    "rank": 11.5
+   },
+   "40-45": {
+    "ovr": 78.2,
+    "pop": 72.3,
+    "titulosPorAno": 0.542,
+    "mundiaisPorAno": 0.224,
+    "anosComEvento": 54.5,
+    "lutaTitulo": 3.5,
+    "rank": 13.1
+   },
+   "46-52": {
+    "ovr": 75.7,
+    "pop": 73.8,
+    "titulosPorAno": 0.468,
+    "mundiaisPorAno": 0.178,
+    "anosComEvento": 52.1,
+    "lutaTitulo": 4.7,
+    "rank": 14.4
+   },
+   "53-60": {
+    "ovr": 73,
+    "pop": 75.4,
+    "titulosPorAno": 0.408,
+    "mundiaisPorAno": 0.168,
+    "anosComEvento": 53.8,
+    "lutaTitulo": 3.7,
+    "rank": 16.3
+   }
+  },
+  "x-provocador": {
+   "23-27": {
+    "ovr": 70.1,
+    "pop": 32.3,
+    "titulosPorAno": 0.026,
+    "mundiaisPorAno": 0.001,
+    "anosComEvento": 67.3,
+    "lutaTitulo": 8.3,
+    "rank": 27.8
+   },
+   "28-33": {
+    "ovr": 77.7,
+    "pop": 52.5,
+    "titulosPorAno": 0.127,
+    "mundiaisPorAno": 0.058,
+    "anosComEvento": 50,
+    "lutaTitulo": 8.2,
+    "rank": 20.7
+   },
+   "34-39": {
+    "ovr": 75.6,
+    "pop": 65.7,
+    "titulosPorAno": 0.257,
+    "mundiaisPorAno": 0.141,
+    "anosComEvento": 52.4,
+    "lutaTitulo": 9.4,
+    "rank": 16.7
+   },
+   "40-45": {
+    "ovr": 70.8,
+    "pop": 71.6,
+    "titulosPorAno": 0.222,
+    "mundiaisPorAno": 0.109,
+    "anosComEvento": 53.6,
+    "lutaTitulo": 10,
+    "rank": 19.4
+   },
+   "46-52": {
+    "ovr": 66.7,
+    "pop": 72.7,
+    "titulosPorAno": 0.15,
+    "mundiaisPorAno": 0.078,
+    "anosComEvento": 48.3,
+    "lutaTitulo": 9.2,
+    "rank": 22.7
+   },
+   "53-60": {
+    "ovr": 62.9,
+    "pop": 73.6,
+    "titulosPorAno": 0.095,
+    "mundiaisPorAno": 0.05,
+    "anosComEvento": 51.7,
+    "lutaTitulo": 7.7,
+    "rank": 25.9
+   }
+  },
+  "x-duplista": {
+   "23-27": {
+    "ovr": 71,
+    "pop": 35.9,
+    "titulosPorAno": 0.103,
+    "mundiaisPorAno": 0.001,
+    "anosComEvento": 63.2,
+    "lutaTitulo": 2.1,
+    "rank": 26
+   },
+   "28-33": {
+    "ovr": 79.4,
+    "pop": 57.5,
+    "titulosPorAno": 0.361,
+    "mundiaisPorAno": 0.052,
+    "anosComEvento": 56.5,
+    "lutaTitulo": 3.9,
+    "rank": 17.4
+   },
+   "34-39": {
+    "ovr": 77.9,
+    "pop": 70,
+    "titulosPorAno": 0.566,
+    "mundiaisPorAno": 0.105,
+    "anosComEvento": 62.3,
+    "lutaTitulo": 4.7,
+    "rank": 13.6
+   },
+   "40-45": {
+    "ovr": 73.4,
+    "pop": 75.3,
+    "titulosPorAno": 0.548,
+    "mundiaisPorAno": 0.092,
+    "anosComEvento": 60.5,
+    "lutaTitulo": 5.4,
+    "rank": 15.5
+   },
+   "46-52": {
+    "ovr": 69.6,
+    "pop": 76.6,
+    "titulosPorAno": 0.435,
+    "mundiaisPorAno": 0.08,
+    "anosComEvento": 56.4,
+    "lutaTitulo": 5.8,
+    "rank": 18.6
+   },
+   "53-60": {
+    "ovr": 66.4,
+    "pop": 76.5,
+    "titulosPorAno": 0.307,
+    "mundiaisPorAno": 0.058,
+    "anosComEvento": 54.8,
+    "lutaTitulo": 4.5,
+    "rank": 22.1
+   }
+  },
+  "x-aposenta": {
+   "23-27": {
+    "ovr": 71.4,
+    "pop": 36.2,
+    "titulosPorAno": 0.049,
+    "mundiaisPorAno": 0.002,
+    "anosComEvento": 35.4,
+    "lutaTitulo": 2.6,
+    "rank": 26.3
+   },
+   "28-33": {
+    "ovr": 79.9,
+    "pop": 57.2,
+    "titulosPorAno": 0.261,
+    "mundiaisPorAno": 0.087,
+    "anosComEvento": 37.6,
+    "lutaTitulo": 4.1,
+    "rank": 16.7
+   },
+   "34-39": {
+    "ovr": 78.3,
+    "pop": 68.7,
+    "titulosPorAno": 0.421,
+    "mundiaisPorAno": 0.161,
+    "anosComEvento": 50.3,
+    "lutaTitulo": 5.7,
+    "rank": 13.5
+   },
+   "40-45": {
+    "ovr": 77.8,
+    "pop": 79.8,
+    "titulosPorAno": 0.575,
+    "mundiaisPorAno": 0.22,
+    "anosComEvento": 84.4,
+    "lutaTitulo": 4.8,
+    "rank": 10.4
+   },
+   "46-52": {
+    "ovr": 80.4,
+    "pop": 85.5,
+    "titulosPorAno": 0.723,
+    "mundiaisPorAno": 0.289,
+    "anosComEvento": 83,
+    "lutaTitulo": 9.2,
+    "rank": 4.8
+   },
+   "53-60": {
+    "ovr": 79.7,
+    "pop": 87.3,
+    "titulosPorAno": 0.742,
+    "mundiaisPorAno": 0.305,
+    "anosComEvento": 83.5,
+    "lutaTitulo": 6.4,
+    "rank": 4.6
+   }
+  },
+  "x-eterno-nxt": {
+   "23-27": {
+    "ovr": 71.5,
+    "pop": 33.6,
+    "titulosPorAno": 0.155,
+    "mundiaisPorAno": 0.001,
+    "anosComEvento": 31.7,
+    "lutaTitulo": 5.4,
+    "rank": 22.6
+   },
+   "28-33": {
+    "ovr": 81,
+    "pop": 55.8,
+    "titulosPorAno": 0.326,
+    "mundiaisPorAno": 0.075,
+    "anosComEvento": 48.6,
+    "lutaTitulo": 5.5,
+    "rank": 13.5
+   },
+   "34-39": {
+    "ovr": 79.6,
+    "pop": 68.5,
+    "titulosPorAno": 0.489,
+    "mundiaisPorAno": 0.194,
+    "anosComEvento": 57.2,
+    "lutaTitulo": 5.4,
+    "rank": 12.5
+   },
+   "40-45": {
+    "ovr": 75.1,
+    "pop": 73.7,
+    "titulosPorAno": 0.427,
+    "mundiaisPorAno": 0.16,
+    "anosComEvento": 51,
+    "lutaTitulo": 4.7,
+    "rank": 15.5
+   },
+   "46-52": {
+    "ovr": 71.3,
+    "pop": 74.7,
+    "titulosPorAno": 0.318,
+    "mundiaisPorAno": 0.119,
+    "anosComEvento": 45.1,
+    "lutaTitulo": 5,
+    "rank": 18.7
+   },
+   "53-60": {
+    "ovr": 67.7,
+    "pop": 74.2,
+    "titulosPorAno": 0.214,
+    "mundiaisPorAno": 0.068,
+    "anosComEvento": 46,
+    "lutaTitulo": 3.9,
+    "rank": 21.9
+   }
+  }
+ },
+ "titulosPorAnoPorShow": {
+  "nxt": {
+   "anos": 25832,
+   "titulosPorAno": 0.08,
+   "ovr": 70.9,
+   "rank": 23.7
+  },
+  "smackdown": {
+   "anos": 91618,
+   "titulosPorAno": 0.3,
+   "ovr": 73.9,
+   "rank": 16.4
+  },
+  "raw": {
+   "anos": 95350,
+   "titulosPorAno": 0.23,
+   "ovr": 73.5,
+   "rank": 21.9
+  }
+ },
+ "porAnosNoNxt": {
+  "a 1-5": {
+   "n": 4268,
+   "titulos": 9.99,
+   "hof": 37.2,
+   "apice": 83.4
+  },
+  "b 6-10": {
+   "n": 1332,
+   "titulos": 6.82,
+   "hof": 22.3,
+   "apice": 81.8
+  }
+ },
+ "ultimoTitulo": {
+  "idadeMedia": 48.3,
+  "depoisDos45": 39.4,
+  "mundialDepoisDos45": 25
+ },
+ "propostas": [
+  {
+   "kind": "provocar",
+   "share": 6.6,
+   "porCarreira": 2.51,
+   "presenteEm": 14.3,
+   "max": 19,
+   "evOvr": 0,
+   "evPop": 0,
+   "dominada": 0
+  },
+  {
+   "kind": "entrada",
+   "share": 4.6,
+   "porCarreira": 1.75,
+   "presenteEm": 91.1,
+   "max": 4,
+   "evOvr": 0.6,
+   "evPop": 1.49,
+   "dominada": 100
+  },
+  {
+   "kind": "troca-marca",
+   "share": 3.7,
+   "porCarreira": 1.4,
+   "presenteEm": 85.4,
+   "max": 4,
+   "evOvr": 0.65,
+   "evPop": 0.56,
+   "dominada": 99.9
+  },
+  {
+   "kind": "luta-titulo",
+   "share": 3.6,
+   "porCarreira": 1.37,
+   "presenteEm": 70.1,
+   "max": 6,
+   "evOvr": 0,
+   "evPop": 0,
+   "dominada": 0
+  },
+  {
+   "kind": "reinvencao",
+   "share": 3.4,
+   "porCarreira": 1.28,
+   "presenteEm": 75.9,
+   "max": 5,
+   "evOvr": 1.8,
+   "evPop": -1.23,
+   "dominada": 35.4
+  },
+  {
+   "kind": "convocacao",
+   "share": 3.3,
+   "porCarreira": 1.24,
+   "presenteEm": 100,
+   "max": 2,
+   "evOvr": -0.5,
+   "evPop": 9.72,
+   "dominada": 0
+  },
+  {
+   "kind": "treino",
+   "share": 3.1,
+   "porCarreira": 1.17,
+   "presenteEm": 76,
+   "max": 4,
+   "evOvr": 0.72,
+   "evPop": 0,
+   "dominada": 100
+  },
+  {
+   "kind": "rivalidade",
+   "share": 2.6,
+   "porCarreira": 0.99,
+   "presenteEm": 69.6,
+   "max": 4,
+   "evOvr": 0.1,
+   "evPop": 5.81,
+   "dominada": 100
+  },
+  {
+   "kind": "ultima-luta",
+   "share": 2.6,
+   "porCarreira": 1,
+   "presenteEm": 100,
+   "max": 1,
+   "evOvr": 0,
+   "evPop": -2.24,
+   "dominada": 100
+  },
+  {
+   "kind": "moveset",
+   "share": 2.5,
+   "porCarreira": 0.95,
+   "presenteEm": 64.6,
+   "max": 4,
+   "evOvr": 0.2,
+   "evPop": 1.57,
+   "dominada": 100
+  },
+  {
+   "kind": "virada",
+   "share": 2.5,
+   "porCarreira": 0.96,
+   "presenteEm": 67.9,
+   "max": 5,
+   "evOvr": 2.11,
+   "evPop": -0.51,
+   "dominada": 19.2
+  },
+  {
+   "kind": "lifestyle",
+   "share": 2.5,
+   "porCarreira": 0.96,
+   "presenteEm": 65.4,
+   "max": 4,
+   "evOvr": 1.35,
+   "evPop": -3.12,
+   "dominada": 0
+  },
+  {
+   "kind": "tecnica",
+   "share": 2.4,
+   "porCarreira": 0.91,
+   "presenteEm": 64.9,
+   "max": 4,
+   "evOvr": 0.3,
+   "evPop": 0,
+   "dominada": 100
+  },
+  {
+   "kind": "fisio",
+   "share": 2.2,
+   "porCarreira": 0.83,
+   "presenteEm": 61.5,
+   "max": 4,
+   "evOvr": 1,
+   "evPop": -4.19,
+   "dominada": 0
+  },
+  {
+   "kind": "lesao",
+   "share": 2.2,
+   "porCarreira": 0.84,
+   "presenteEm": 63,
+   "max": 3,
+   "evOvr": 0,
+   "evPop": 0,
+   "dominada": 0
+  },
+  {
+   "kind": "dupla",
+   "share": 2.2,
+   "porCarreira": 0.84,
+   "presenteEm": 62.2,
+   "max": 4,
+   "evOvr": 0,
+   "evPop": -0.05,
+   "dominada": 100
+  },
+  {
+   "kind": "promo",
+   "share": 2.2,
+   "porCarreira": 0.83,
+   "presenteEm": 60.1,
+   "max": 4,
+   "evOvr": 1.6,
+   "evPop": 1.51,
+   "dominada": 100
+  },
+  {
+   "kind": "torneio",
+   "share": 2.1,
+   "porCarreira": 0.8,
+   "presenteEm": 60.7,
+   "max": 4,
+   "evOvr": -0.57,
+   "evPop": 1.59,
+   "dominada": 0
+  },
+  {
+   "kind": "musculacao",
+   "share": 2.1,
+   "porCarreira": 0.79,
+   "presenteEm": 59.2,
+   "max": 4,
+   "evOvr": 1.55,
+   "evPop": -3.18,
+   "dominada": 0
+  },
+  {
+   "kind": "redes",
+   "share": 2,
+   "porCarreira": 0.75,
+   "presenteEm": 57.1,
+   "max": 4,
+   "evOvr": 0,
+   "evPop": 0.84,
+   "dominada": 100
+  },
+  {
+   "kind": "familia",
+   "share": 1.9,
+   "porCarreira": 0.73,
+   "presenteEm": 56,
+   "max": 4,
+   "evOvr": 0.84,
+   "evPop": -1.84,
+   "dominada": 0
+  },
+  {
+   "kind": "gimmick",
+   "share": 1.9,
+   "porCarreira": 0.73,
+   "presenteEm": 57.3,
+   "max": 3,
+   "evOvr": 0,
+   "evPop": 0.23,
+   "dominada": 100
+  },
+  {
+   "kind": "figurino",
+   "share": 1.9,
+   "porCarreira": 0.72,
+   "presenteEm": 55.2,
+   "max": 3,
+   "evOvr": 0,
+   "evPop": 1.81,
+   "dominada": 100
+  },
+  {
+   "kind": "carga",
+   "share": 1.9,
+   "porCarreira": 0.73,
+   "presenteEm": 55.4,
+   "max": 4,
+   "evOvr": -0.6,
+   "evPop": 5.46,
+   "dominada": 0
+  },
+  {
+   "kind": "manager",
+   "share": 1.9,
+   "porCarreira": 0.74,
+   "presenteEm": 56.3,
+   "max": 4,
+   "evOvr": 0.65,
+   "evPop": 0.03,
+   "dominada": 63
+  },
+  {
+   "kind": "criar-faccao",
+   "share": 1.8,
+   "porCarreira": 0.7,
+   "presenteEm": 61.3,
+   "max": 4,
+   "evOvr": 0,
+   "evPop": 2.22,
+   "dominada": 100
+  },
+  {
+   "kind": "podcast",
+   "share": 1.7,
+   "porCarreira": 0.63,
+   "presenteEm": 50.4,
+   "max": 4,
+   "evOvr": 0,
+   "evPop": -2.01,
+   "dominada": 100
+  },
+  {
+   "kind": "turne",
+   "share": 1.7,
+   "porCarreira": 0.64,
+   "presenteEm": 50.8,
+   "max": 3,
+   "evOvr": -0.75,
+   "evPop": 4.59,
+   "dominada": 0
+  },
+  {
+   "kind": "faccao",
+   "share": 1.7,
+   "porCarreira": 0.64,
+   "presenteEm": 49.4,
+   "max": 4,
+   "evOvr": 0.6,
+   "evPop": 1.35,
+   "dominada": 100
+  },
+  {
+   "kind": "suco",
+   "share": 1.5,
+   "porCarreira": 0.56,
+   "presenteEm": 45.4,
+   "max": 4,
+   "evOvr": 1.4,
+   "evPop": -5.13,
+   "dominada": 0
+  },
+  {
+   "kind": "academia",
+   "share": 1.5,
+   "porCarreira": 0.59,
+   "presenteEm": 49.4,
+   "max": 3,
+   "evOvr": -0.75,
+   "evPop": 1.66,
+   "dominada": 0
+  },
+  {
+   "kind": "pupilo",
+   "share": 1.5,
+   "porCarreira": 0.56,
+   "presenteEm": 46.5,
+   "max": 3,
+   "evOvr": 0.5,
+   "evPop": -1.6,
+   "dominada": 0
+  },
+  {
+   "kind": "hollywood",
+   "share": 1.5,
+   "porCarreira": 0.56,
+   "presenteEm": 44.3,
+   "max": 3,
+   "evOvr": -3.2,
+   "evPop": 7.62,
+   "dominada": 0
+  },
+  {
+   "kind": "documentario",
+   "share": 1.4,
+   "porCarreira": 0.52,
+   "presenteEm": 44.2,
+   "max": 3,
+   "evOvr": -0.75,
+   "evPop": 3.55,
+   "dominada": 0
+  },
+  {
+   "kind": "patrocinio",
+   "share": 1.4,
+   "porCarreira": 0.55,
+   "presenteEm": 45,
+   "max": 3,
+   "evOvr": -0.95,
+   "evPop": 5.06,
+   "dominada": 0
+  },
+  {
+   "kind": "contrato",
+   "share": 1.4,
+   "porCarreira": 0.52,
+   "presenteEm": 44.1,
+   "max": 3,
+   "evOvr": 0,
+   "evPop": 1.87,
+   "dominada": 100
+  },
+  {
+   "kind": "artes-marciais",
+   "share": 1.3,
+   "porCarreira": 0.48,
+   "presenteEm": 39.6,
+   "max": 3,
+   "evOvr": 0.95,
+   "evPop": -3.3,
+   "dominada": 0
+  },
+  {
+   "kind": "rumble",
+   "share": 1.2,
+   "porCarreira": 0.46,
+   "presenteEm": 38.5,
+   "max": 3,
+   "evOvr": -0.7,
+   "evPop": 2.41,
+   "dominada": 0
+  },
+  {
+   "kind": "mitb",
+   "share": 1.2,
+   "porCarreira": 0.45,
+   "presenteEm": 39.1,
+   "max": 3,
+   "evOvr": -1.15,
+   "evPop": 3.17,
+   "dominada": 0
+  },
+  {
+   "kind": "comentarista",
+   "share": 1.2,
+   "porCarreira": 0.47,
+   "presenteEm": 39,
+   "max": 4,
+   "evOvr": -0.7,
+   "evPop": 2.53,
+   "dominada": 0
+  },
+  {
+   "kind": "celebridade",
+   "share": 1.2,
+   "porCarreira": 0.44,
+   "presenteEm": 38.9,
+   "max": 4,
+   "evOvr": 0,
+   "evPop": 1.89,
+   "dominada": 100
+  },
+  {
+   "kind": "cirurgia",
+   "share": 1.1,
+   "porCarreira": 0.42,
+   "presenteEm": 37.4,
+   "max": 3,
+   "evOvr": 1,
+   "evPop": -6,
+   "dominada": 0
+  },
+  {
+   "kind": "empresa-rival",
+   "share": 1,
+   "porCarreira": 0.39,
+   "presenteEm": 33.8,
+   "max": 2,
+   "evOvr": 0,
+   "evPop": -0.93,
+   "dominada": 100
+  },
+  {
+   "kind": "clamor",
+   "share": 1,
+   "porCarreira": 0.4,
+   "presenteEm": 32.3,
+   "max": 3,
+   "evOvr": -1.2,
+   "evPop": 2.49,
+   "dominada": 0
+  },
+  {
+   "kind": "videogame",
+   "share": 0.9,
+   "porCarreira": 0.34,
+   "presenteEm": 30.2,
+   "max": 3,
+   "evOvr": 0,
+   "evPop": 2.89,
+   "dominada": 100
+  },
+  {
+   "kind": "emboscada",
+   "share": 0.7,
+   "porCarreira": 0.28,
+   "presenteEm": 24.6,
+   "max": 3,
+   "evOvr": -0.65,
+   "evPop": 4.28,
+   "dominada": 0
+  },
+  {
+   "kind": "recruta",
+   "share": 0.7,
+   "porCarreira": 0.26,
+   "presenteEm": 19.6,
+   "max": 3,
+   "evOvr": 0,
+   "evPop": 0.75,
+   "dominada": 100
+  },
+  {
+   "kind": "tregua",
+   "share": 0.7,
+   "porCarreira": 0.25,
+   "presenteEm": 23.4,
+   "max": 3,
+   "evOvr": 0.36,
+   "evPop": -2.92,
+   "dominada": 0
+  },
+  {
+   "kind": "lenda",
+   "share": 0.7,
+   "porCarreira": 0.28,
+   "presenteEm": 24.8,
+   "max": 3,
+   "evOvr": 0.6,
+   "evPop": 2.66,
+   "dominada": 100
+  },
+  {
+   "kind": "japao",
+   "share": 0.6,
+   "porCarreira": 0.23,
+   "presenteEm": 21.7,
+   "max": 2,
+   "evOvr": 1.3,
+   "evPop": -6.03,
+   "dominada": 0
+  },
+  {
+   "kind": "aposta",
+   "share": 0.6,
+   "porCarreira": 0.23,
+   "presenteEm": 20.6,
+   "max": 2,
+   "evOvr": -0.6,
+   "evPop": 2.86,
+   "dominada": 40.4
+  },
+  {
+   "kind": "ajuda-amigo",
+   "share": 0.6,
+   "porCarreira": 0.21,
+   "presenteEm": 19,
+   "max": 3,
+   "evOvr": -0.66,
+   "evPop": -0.74,
+   "dominada": 55
+  },
+  {
+   "kind": "trair",
+   "share": 0.2,
+   "porCarreira": 0.08,
+   "presenteEm": 6.5,
+   "max": 3,
+   "evOvr": 0,
+   "evPop": 0,
+   "dominada": 0
+  },
+  {
+   "kind": "vaias",
+   "share": 0.1,
+   "porCarreira": 0.03,
+   "presenteEm": 3.1,
+   "max": 2,
+   "evOvr": -1.2,
+   "evPop": -0.46,
+   "dominada": 100
+  },
+  {
+   "kind": "motim",
+   "share": 0,
+   "porCarreira": 0,
+   "presenteEm": 0.2,
+   "max": 1,
+   "evOvr": 0,
+   "evPop": 2.77,
+   "dominada": 100
+  }
+ ],
+ "propostasOtimizador": [
+  {
+   "kind": "entrada",
+   "share": 5.4,
+   "porCarreira": 2.04,
+   "presenteEm": 100,
+   "max": 4,
+   "evOvr": 0.6,
+   "evPop": 1.5,
+   "dominada": 100
+  },
+  {
+   "kind": "luta-titulo",
+   "share": 4.6,
+   "porCarreira": 1.75,
+   "presenteEm": 79.4,
+   "max": 5,
+   "evOvr": 0,
+   "evPop": 0,
+   "dominada": 0
+  },
+  {
+   "kind": "troca-marca",
+   "share": 3.9,
+   "porCarreira": 1.49,
+   "presenteEm": 89.4,
+   "max": 4,
+   "evOvr": 0.65,
+   "evPop": 0.57,
+   "dominada": 100
+  },
+  {
+   "kind": "reinvencao",
+   "share": 3.5,
+   "porCarreira": 1.32,
+   "presenteEm": 79.6,
+   "max": 5,
+   "evOvr": 1.78,
+   "evPop": -1.21,
+   "dominada": 37.1
+  },
+  {
+   "kind": "treino",
+   "share": 3.2,
+   "porCarreira": 1.22,
+   "presenteEm": 79.3,
+   "max": 4,
+   "evOvr": 0.72,
+   "evPop": 0,
+   "dominada": 100
+  },
+  {
+   "kind": "rivalidade",
+   "share": 2.8,
+   "porCarreira": 1.05,
+   "presenteEm": 73.6,
+   "max": 4,
+   "evOvr": 0.1,
+   "evPop": 5.82,
+   "dominada": 100
+  },
+  {
+   "kind": "lifestyle",
+   "share": 2.7,
+   "porCarreira": 1.02,
+   "presenteEm": 71.1,
+   "max": 4,
+   "evOvr": 1.36,
+   "evPop": -3.14,
+   "dominada": 0
+  },
+  {
+   "kind": "moveset",
+   "share": 2.6,
+   "porCarreira": 0.97,
+   "presenteEm": 66.1,
+   "max": 3,
+   "evOvr": 0.2,
+   "evPop": 1.57,
+   "dominada": 100
+  },
+  {
+   "kind": "convocacao",
+   "share": 2.6,
+   "porCarreira": 1,
+   "presenteEm": 100,
+   "max": 1,
+   "evOvr": -0.5,
+   "evPop": 9.76,
+   "dominada": 0
+  },
+  {
+   "kind": "tecnica",
+   "share": 2.6,
+   "porCarreira": 1,
+   "presenteEm": 67.9,
+   "max": 3,
+   "evOvr": 0.3,
+   "evPop": 0,
+   "dominada": 100
+  },
+  {
+   "kind": "ultima-luta",
+   "share": 2.6,
+   "porCarreira": 1,
+   "presenteEm": 100,
+   "max": 1,
+   "evOvr": 0,
+   "evPop": -2.32,
+   "dominada": 100
+  },
+  {
+   "kind": "virada",
+   "share": 2.6,
+   "porCarreira": 0.99,
+   "presenteEm": 71.9,
+   "max": 4,
+   "evOvr": 2.08,
+   "evPop": -0.35,
+   "dominada": 23.3
+  },
+  {
+   "kind": "musculacao",
+   "share": 2.3,
+   "porCarreira": 0.86,
+   "presenteEm": 61.4,
+   "max": 3,
+   "evOvr": 1.55,
+   "evPop": -3.17,
+   "dominada": 0
+  },
+  {
+   "kind": "fisio",
+   "share": 2.3,
+   "porCarreira": 0.89,
+   "presenteEm": 63.9,
+   "max": 3,
+   "evOvr": 1,
+   "evPop": -4.19,
+   "dominada": 0
+  },
+  {
+   "kind": "lesao",
+   "share": 2.3,
+   "porCarreira": 0.88,
+   "presenteEm": 64.8,
+   "max": 3,
+   "evOvr": 0,
+   "evPop": 0,
+   "dominada": 0
+  },
+  {
+   "kind": "dupla",
+   "share": 2.3,
+   "porCarreira": 0.89,
+   "presenteEm": 62.9,
+   "max": 3,
+   "evOvr": 0,
+   "evPop": -0.04,
+   "dominada": 100
+  },
+  {
+   "kind": "promo",
+   "share": 2.3,
+   "porCarreira": 0.87,
+   "presenteEm": 62.3,
+   "max": 4,
+   "evOvr": 1.6,
+   "evPop": 1.51,
+   "dominada": 100
+  },
+  {
+   "kind": "torneio",
+   "share": 2.2,
+   "porCarreira": 0.83,
+   "presenteEm": 62.1,
+   "max": 3,
+   "evOvr": -0.56,
+   "evPop": 1.71,
+   "dominada": 0
+  },
+  {
+   "kind": "redes",
+   "share": 2.1,
+   "porCarreira": 0.8,
+   "presenteEm": 59.9,
+   "max": 3,
+   "evOvr": 0,
+   "evPop": 0.85,
+   "dominada": 100
+  },
+  {
+   "kind": "gimmick",
+   "share": 2.1,
+   "porCarreira": 0.82,
+   "presenteEm": 61.5,
+   "max": 3,
+   "evOvr": 0,
+   "evPop": 0.27,
+   "dominada": 100
+  },
+  {
+   "kind": "carga",
+   "share": 2.1,
+   "porCarreira": 0.79,
+   "presenteEm": 57.8,
+   "max": 4,
+   "evOvr": -0.6,
+   "evPop": 5.44,
+   "dominada": 0
+  },
+  {
+   "kind": "manager",
+   "share": 2.1,
+   "porCarreira": 0.8,
+   "presenteEm": 60,
+   "max": 3,
+   "evOvr": 0.65,
+   "evPop": 0.03,
+   "dominada": 61.3
+  },
+  {
+   "kind": "figurino",
+   "share": 2,
+   "porCarreira": 0.76,
+   "presenteEm": 58.3,
+   "max": 3,
+   "evOvr": 0,
+   "evPop": 1.8,
+   "dominada": 100
+  },
+  {
+   "kind": "familia",
+   "share": 2,
+   "porCarreira": 0.77,
+   "presenteEm": 61.6,
+   "max": 3,
+   "evOvr": 0.87,
+   "evPop": -1.95,
+   "dominada": 0
+  },
+  {
+   "kind": "clamor",
+   "share": 1.9,
+   "porCarreira": 0.7,
+   "presenteEm": 54.8,
+   "max": 3,
+   "evOvr": -1.2,
+   "evPop": 2.49,
+   "dominada": 0
+  },
+  {
+   "kind": "podcast",
+   "share": 1.8,
+   "porCarreira": 0.68,
+   "presenteEm": 52.9,
+   "max": 3,
+   "evOvr": 0,
+   "evPop": -1.99,
+   "dominada": 100
+  },
+  {
+   "kind": "turne",
+   "share": 1.8,
+   "porCarreira": 0.69,
+   "presenteEm": 54,
+   "max": 3,
+   "evOvr": -0.75,
+   "evPop": 4.65,
+   "dominada": 0
+  },
+  {
+   "kind": "hollywood",
+   "share": 1.8,
+   "porCarreira": 0.67,
+   "presenteEm": 50.2,
+   "max": 3,
+   "evOvr": -3.2,
+   "evPop": 7.66,
+   "dominada": 0
+  },
+  {
+   "kind": "criar-faccao",
+   "share": 1.7,
+   "porCarreira": 0.66,
+   "presenteEm": 66,
+   "max": 1,
+   "evOvr": 0,
+   "evPop": 2.21,
+   "dominada": 100
+  },
+  {
+   "kind": "academia",
+   "share": 1.7,
+   "porCarreira": 0.64,
+   "presenteEm": 55.8,
+   "max": 3,
+   "evOvr": -0.75,
+   "evPop": 1.65,
+   "dominada": 0
+  },
+  {
+   "kind": "pupilo",
+   "share": 1.6,
+   "porCarreira": 0.59,
+   "presenteEm": 49.4,
+   "max": 3,
+   "evOvr": 0.5,
+   "evPop": -1.6,
+   "dominada": 0
+  },
+  {
+   "kind": "patrocinio",
+   "share": 1.6,
+   "porCarreira": 0.6,
+   "presenteEm": 50.4,
+   "max": 3,
+   "evOvr": -0.95,
+   "evPop": 5.11,
+   "dominada": 0
+  },
+  {
+   "kind": "contrato",
+   "share": 1.5,
+   "porCarreira": 0.56,
+   "presenteEm": 46.1,
+   "max": 3,
+   "evOvr": 0,
+   "evPop": 1.83,
+   "dominada": 100
+  },
+  {
+   "kind": "suco",
+   "share": 1.5,
+   "porCarreira": 0.59,
+   "presenteEm": 48.9,
+   "max": 3,
+   "evOvr": 1.4,
+   "evPop": -5.17,
+   "dominada": 0
+  },
+  {
+   "kind": "faccao",
+   "share": 1.5,
+   "porCarreira": 0.56,
+   "presenteEm": 45,
+   "max": 3,
+   "evOvr": 0.6,
+   "evPop": 1.36,
+   "dominada": 100
+  },
+  {
+   "kind": "comentarista",
+   "share": 1.5,
+   "porCarreira": 0.59,
+   "presenteEm": 47.3,
+   "max": 4,
+   "evOvr": -0.7,
+   "evPop": 2.5,
+   "dominada": 0
+  },
+  {
+   "kind": "documentario",
+   "share": 1.4,
+   "porCarreira": 0.54,
+   "presenteEm": 44.4,
+   "max": 3,
+   "evOvr": -0.75,
+   "evPop": 3.54,
+   "dominada": 0
+  },
+  {
+   "kind": "empresa-rival",
+   "share": 1.3,
+   "porCarreira": 0.48,
+   "presenteEm": 40,
+   "max": 2,
+   "evOvr": 0,
+   "evPop": -0.93,
+   "dominada": 100
+  },
+  {
+   "kind": "recruta",
+   "share": 1.3,
+   "porCarreira": 0.51,
+   "presenteEm": 37.8,
+   "max": 3,
+   "evOvr": 0,
+   "evPop": 0.73,
+   "dominada": 100
+  },
+  {
+   "kind": "rumble",
+   "share": 1.3,
+   "porCarreira": 0.49,
+   "presenteEm": 40.5,
+   "max": 3,
+   "evOvr": -0.7,
+   "evPop": 2.73,
+   "dominada": 0
+  },
+  {
+   "kind": "artes-marciais",
+   "share": 1.3,
+   "porCarreira": 0.48,
+   "presenteEm": 38.5,
+   "max": 3,
+   "evOvr": 0.95,
+   "evPop": -3.27,
+   "dominada": 0
+  },
+  {
+   "kind": "celebridade",
+   "share": 1.2,
+   "porCarreira": 0.46,
+   "presenteEm": 40.9,
+   "max": 3,
+   "evOvr": 0,
+   "evPop": 1.91,
+   "dominada": 100
+  },
+  {
+   "kind": "mitb",
+   "share": 1.2,
+   "porCarreira": 0.46,
+   "presenteEm": 38.5,
+   "max": 2,
+   "evOvr": -1.13,
+   "evPop": 3.35,
+   "dominada": 0
+  },
+  {
+   "kind": "videogame",
+   "share": 1.1,
+   "porCarreira": 0.42,
+   "presenteEm": 37.1,
+   "max": 3,
+   "evOvr": 0,
+   "evPop": 2.86,
+   "dominada": 100
+  },
+  {
+   "kind": "cirurgia",
+   "share": 1.1,
+   "porCarreira": 0.41,
+   "presenteEm": 38.8,
+   "max": 2,
+   "evOvr": 1,
+   "evPop": -6.02,
+   "dominada": 0
+  },
+  {
+   "kind": "lenda",
+   "share": 0.8,
+   "porCarreira": 0.3,
+   "presenteEm": 26.6,
+   "max": 2,
+   "evOvr": 0.6,
+   "evPop": 2.66,
+   "dominada": 100
+  },
+  {
+   "kind": "japao",
+   "share": 0.7,
+   "porCarreira": 0.27,
+   "presenteEm": 24.1,
+   "max": 2,
+   "evOvr": 1.3,
+   "evPop": -6.04,
+   "dominada": 0
+  },
+  {
+   "kind": "tregua",
+   "share": 0.6,
+   "porCarreira": 0.22,
+   "presenteEm": 20.6,
+   "max": 2,
+   "evOvr": 0.36,
+   "evPop": -2.9,
+   "dominada": 0
+  },
+  {
+   "kind": "emboscada",
+   "share": 0.6,
+   "porCarreira": 0.24,
+   "presenteEm": 21.6,
+   "max": 2,
+   "evOvr": -0.65,
+   "evPop": 4.32,
+   "dominada": 0
+  },
+  {
+   "kind": "aposta",
+   "share": 0.5,
+   "porCarreira": 0.18,
+   "presenteEm": 17.4,
+   "max": 2,
+   "evOvr": -0.6,
+   "evPop": 3.28,
+   "dominada": 41.8
+  },
+  {
+   "kind": "ajuda-amigo",
+   "share": 0.4,
+   "porCarreira": 0.15,
+   "presenteEm": 14.2,
+   "max": 2,
+   "evOvr": -0.66,
+   "evPop": -0.66,
+   "dominada": 53.3
+  },
+  {
+   "kind": "vaias",
+   "share": 0.1,
+   "porCarreira": 0.03,
+   "presenteEm": 3,
+   "max": 1,
+   "evOvr": -1.2,
+   "evPop": -0.49,
+   "dominada": 100
+  },
+  {
+   "kind": "motim",
+   "share": 0,
+   "porCarreira": 0,
+   "presenteEm": 0.4,
+   "max": 1,
+   "evOvr": 0,
+   "evPop": 2.5,
+   "dominada": 100
+  }
+ ],
+ "propostas46mais": [
+  [
+   "ultima-luta",
+   6.7
+  ],
+  [
+   "provocar",
+   6.3
+  ],
+  [
+   "reinvencao",
+   5.3
+  ],
+  [
+   "troca-marca",
+   4.2
+  ],
+  [
+   "luta-titulo",
+   3.4
+  ],
+  [
+   "fisio",
+   2.7
+  ],
+  [
+   "treino",
+   2.6
+  ],
+  [
+   "lesao",
+   2.5
+  ],
+  [
+   "virada",
+   2.5
+  ],
+  [
+   "tecnica",
+   2.5
+  ]
+ ],
+ "tiposDistintos": 26.7,
+ "tiposDistintosPorBot": {
+  "aleatorio": 28,
+  "sempre-aceita": 28.2,
+  "sempre-recusa": 27.7,
+  "otimizador": 28.2,
+  "cauteloso": 28.2,
+  "caotico": 18.6,
+  "cacador": 28.2,
+  "x-so-ovr": 27.7,
+  "x-informado": 28.4,
+  "x-provocador": 24.9,
+  "x-duplista": 26.4,
+  "x-aposenta": 20.8,
+  "x-eterno-nxt": 27.7
+ },
+ "escolhas": {
+  "dominadas": 53.5,
+  "aceitarDominaAmbos": 45.4,
+  "semEscolha": 2.2
+ },
+ "incoerencias": {
+  "primeiroFilho2x": 1.9,
+  "paiDoente2x": 2.1,
+  "casamento2x": 3,
+  "primeiroFilhoDepoisDos50": 5.7,
+  "algumaDasTres2x": 6.8
+ },
+ "lesoes": {
+  "porCarreira": 1.24,
+  "custoMedio": -3,
+  "escondidas": 32.6,
+  "custoMedioEscondidas": -3.01,
+  "escondidasPorCarreira": 0.4
+ },
+ "tomTitulo": {
+  "bad": {
+   "n": 49489,
+   "anosComTitulo": 11.8
+  },
+  "good": {
+   "n": 110263,
+   "anosComTitulo": 21.8
+  },
+  "neutral": {
+   "n": 20614,
+   "anosComTitulo": 13.5
+  }
+ },
+ "lutas": {
+  "porCarreira": 0.87,
+  "vitoria": 39.8,
+  "perdidoNoMesmoAno": 0,
+  "nenhumaNaCarreira": 55.1
+ },
+ "reinados": {
+  "dias": {
+   "min": 7,
+   "p10": 50,
+   "p50": 142,
+   "p90": 443,
+   "max": 1053
+  },
+  "ate60": 16.1,
+  "ate120": 42.4,
+  "umAnoOuMais": 15.6,
+  "mundialUmAno": 21.4,
+  "mundialUmAnoApice95": 24.5,
+  "mesmoAno": 38.8,
+  "carreirasComReinadoDeUmAno": 41.7
+ },
+ "sistemas": {
+  "aleatorio": {
+   "faccao": 39.1,
+   "anosComMembros": 1.9,
+   "faccaoViva60": 10,
+   "teveParceiro": 25.5,
+   "anosComParceiro": 3.4,
+   "titulosDuplas": 1,
+   "traicoesFaccao": 0.08,
+   "maletas": 0.09,
+   "ganhouMaleta": 8.8,
+   "cashins": 0.08,
+   "cashinSucesso": 77.4,
+   "iniciativas": 0,
+   "viradas": 0.55,
+   "amigosFim": 0.8,
+   "inimigosFim": 0.7
+  },
+  "sempre-aceita": {
+   "faccao": 65.1,
+   "anosComMembros": 5.2,
+   "faccaoViva60": 25.4,
+   "teveParceiro": 43.5,
+   "anosComParceiro": 5,
+   "titulosDuplas": 1.84,
+   "traicoesFaccao": 0.18,
+   "maletas": 0.21,
+   "ganhouMaleta": 19.9,
+   "cashins": 0.2,
+   "cashinSucesso": 85.3,
+   "iniciativas": 0,
+   "viradas": 1.04,
+   "amigosFim": 0.8,
+   "inimigosFim": 0.8
+  },
+  "sempre-recusa": {
+   "faccao": 0,
+   "anosComMembros": 0,
+   "faccaoViva60": 0,
+   "teveParceiro": 0,
+   "anosComParceiro": 0,
+   "titulosDuplas": 0,
+   "traicoesFaccao": 0,
+   "maletas": 0,
+   "ganhouMaleta": 0,
+   "cashins": 0,
+   "cashinSucesso": 0,
+   "iniciativas": 0,
+   "viradas": 0,
+   "amigosFim": 0.9,
+   "inimigosFim": 0.8
+  },
+  "otimizador": {
+   "faccao": 66,
+   "anosComMembros": 5.4,
+   "faccaoViva60": 29.3,
+   "teveParceiro": 21.4,
+   "anosComParceiro": 1.8,
+   "titulosDuplas": 0.62,
+   "traicoesFaccao": 0.15,
+   "maletas": 0.17,
+   "ganhouMaleta": 16,
+   "cashins": 0.17,
+   "cashinSucesso": 89.8,
+   "iniciativas": 0,
+   "viradas": 0.99,
+   "amigosFim": 0.6,
+   "inimigosFim": 0.8
+  },
+  "cauteloso": {
+   "faccao": 0,
+   "anosComMembros": 0,
+   "faccaoViva60": 0,
+   "teveParceiro": 28.6,
+   "anosComParceiro": 5.6,
+   "titulosDuplas": 2.19,
+   "traicoesFaccao": 0,
+   "maletas": 0,
+   "ganhouMaleta": 0,
+   "cashins": 0,
+   "cashinSucesso": 0,
+   "iniciativas": 0,
+   "viradas": 1,
+   "amigosFim": 2,
+   "inimigosFim": 0.9
+  },
+  "caotico": {
+   "faccao": 19.6,
+   "anosComMembros": 0,
+   "faccaoViva60": 0,
+   "teveParceiro": 11.3,
+   "anosComParceiro": 0.1,
+   "titulosDuplas": 0.04,
+   "traicoesFaccao": 0,
+   "maletas": 0.04,
+   "ganhouMaleta": 3.8,
+   "cashins": 0.04,
+   "cashinSucesso": 100,
+   "iniciativas": 18.1,
+   "viradas": 0.18,
+   "amigosFim": 0,
+   "inimigosFim": 3.9
+  },
+  "cacador": {
+   "faccao": 66.6,
+   "anosComMembros": 5.7,
+   "faccaoViva60": 30.6,
+   "teveParceiro": 22.9,
+   "anosComParceiro": 2.3,
+   "titulosDuplas": 0.28,
+   "traicoesFaccao": 0.14,
+   "maletas": 0.17,
+   "ganhouMaleta": 15.6,
+   "cashins": 0.17,
+   "cashinSucesso": 89.9,
+   "iniciativas": 0,
+   "viradas": 1.03,
+   "amigosFim": 0.6,
+   "inimigosFim": 0.7
+  },
+  "x-so-ovr": {
+   "faccao": 65.6,
+   "anosComMembros": 4.8,
+   "faccaoViva60": 24.9,
+   "teveParceiro": 22.6,
+   "anosComParceiro": 2.1,
+   "titulosDuplas": 0.71,
+   "traicoesFaccao": 0.14,
+   "maletas": 0,
+   "ganhouMaleta": 0,
+   "cashins": 0,
+   "cashinSucesso": 0,
+   "iniciativas": 0,
+   "viradas": 1.07,
+   "amigosFim": 0.6,
+   "inimigosFim": 0.8
+  },
+  "x-informado": {
+   "faccao": 65,
+   "anosComMembros": 5.4,
+   "faccaoViva60": 27.6,
+   "teveParceiro": 18.8,
+   "anosComParceiro": 2,
+   "titulosDuplas": 0.73,
+   "traicoesFaccao": 0.17,
+   "maletas": 0.18,
+   "ganhouMaleta": 16.4,
+   "cashins": 0.18,
+   "cashinSucesso": 87.2,
+   "iniciativas": 0,
+   "viradas": 1.05,
+   "amigosFim": 0.6,
+   "inimigosFim": 0.8
+  },
+  "x-provocador": {
+   "faccao": 50,
+   "anosComMembros": 2.6,
+   "faccaoViva60": 15.3,
+   "teveParceiro": 15.3,
+   "anosComParceiro": 1.8,
+   "titulosDuplas": 0.24,
+   "traicoesFaccao": 0.11,
+   "maletas": 0.09,
+   "ganhouMaleta": 8.6,
+   "cashins": 0.09,
+   "cashinSucesso": 94.2,
+   "iniciativas": 6.8,
+   "viradas": 0.7,
+   "amigosFim": 0.4,
+   "inimigosFim": 3.1
+  },
+  "x-duplista": {
+   "faccao": 58.5,
+   "anosComMembros": 6.6,
+   "faccaoViva60": 31.6,
+   "teveParceiro": 100,
+   "anosComParceiro": 28.4,
+   "titulosDuplas": 8.08,
+   "traicoesFaccao": 0.24,
+   "maletas": 0.14,
+   "ganhouMaleta": 13.5,
+   "cashins": 0.14,
+   "cashinSucesso": 83.3,
+   "iniciativas": 0,
+   "viradas": 0.86,
+   "amigosFim": 1.7,
+   "inimigosFim": 1.4
+  },
+  "x-aposenta": {
+   "faccao": 47.3,
+   "anosComMembros": 2.1,
+   "faccaoViva60": 14.5,
+   "teveParceiro": 15.3,
+   "anosComParceiro": 1.1,
+   "titulosDuplas": 0.45,
+   "traicoesFaccao": 0.04,
+   "maletas": 0.17,
+   "ganhouMaleta": 15.4,
+   "cashins": 0.17,
+   "cashinSucesso": 89.4,
+   "iniciativas": 0.9,
+   "viradas": 0.61,
+   "amigosFim": 0.4,
+   "inimigosFim": 1
+  },
+  "x-eterno-nxt": {
+   "faccao": 62.4,
+   "anosComMembros": 4.2,
+   "faccaoViva60": 27.3,
+   "teveParceiro": 21.5,
+   "anosComParceiro": 2.5,
+   "titulosDuplas": 1,
+   "traicoesFaccao": 0.12,
+   "maletas": 0.2,
+   "ganhouMaleta": 18.9,
+   "cashins": 0.2,
+   "cashinSucesso": 94.9,
+   "iniciativas": 0,
+   "viradas": 1.06,
+   "amigosFim": 0.6,
+   "inimigosFim": 0.8
+  }
+ },
+ "iniciativas": {
+  "caotico:provocar": {
+   "n": 14049,
+   "sucesso": 49.5
+  },
+  "caotico:trair": {
+   "n": 468,
+   "sucesso": 60
+  },
+  "x-provocador:provocar": {
+   "n": 5466,
+   "sucesso": 40.7
+  }
+ },
+ "lutasPorBot": {
+  "aleatorio": {
+   "porCarreira": 0.67,
+   "vitoria": 50
+  },
+  "sempre-aceita": {
+   "porCarreira": 1.55,
+   "vitoria": 47.3
+  },
+  "sempre-recusa": {
+   "porCarreira": 0,
+   "vitoria": 0
+  },
+  "otimizador": {
+   "porCarreira": 1.75,
+   "vitoria": 35.4
+  },
+  "cauteloso": {
+   "porCarreira": 0,
+   "vitoria": 0
+  },
+  "caotico": {
+   "porCarreira": 0.42,
+   "vitoria": 38.1
+  },
+  "cacador": {
+   "porCarreira": 1.7,
+   "vitoria": 34
+  },
+  "x-so-ovr": {
+   "porCarreira": 0,
+   "vitoria": 0
+  },
+  "x-informado": {
+   "porCarreira": 1.59,
+   "vitoria": 46.3
+  },
+  "x-provocador": {
+   "porCarreira": 3.33,
+   "vitoria": 20.5
+  },
+  "x-duplista": {
+   "porCarreira": 1.71,
+   "vitoria": 39
+  },
+  "x-aposenta": {
+   "porCarreira": 1.2,
+   "vitoria": 42.1
+  },
+  "x-eterno-nxt": {
+   "porCarreira": 1.86,
+   "vitoria": 40.2
+  }
+ },
+ "noticiasPorCarreira": 1.4
+}

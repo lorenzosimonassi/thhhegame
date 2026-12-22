@@ -210,5 +210,7 @@ export const ROSTER_DATE = wweData.generatedAt;
 /** Ano da estreia (a carreira começa na temporada atual). */
 export const DEBUT_YEAR = 2026;
 export const RETIREMENT_AGE = 60;
+/** Idade a partir da qual dá para anunciar a aposentadoria. */
+export const FAREWELL_AGE = 40;
 export const MAX_FRIENDS = 4;
 export const MAX_ENEMIES = 4;

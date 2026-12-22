@@ -2,8 +2,16 @@
 
 import { useState } from "react";
 
-import { BRANDS, overallOf } from "@/game/data";
-import { canTakeInitiative, nextInitiativeYear, provokeTargets } from "@/game/proposals";
+import { BRANDS, FAREWELL_AGE, RETIREMENT_AGE, overallOf } from "@/game/data";
+import { POP_PER_OVR, TV_TIME_HIGH, TV_TIME_LOW, crowdBonus } from "@/game/perks";
+import {
+  canAnnounceFarewell,
+  canTakeInitiative,
+  farewellTargets,
+  isYearLocked,
+  nextInitiativeYear,
+  provokeTargets,
+} from "@/game/proposals";
 import type { CareerAction, CareerState, Focus } from "@/game/types";
 import { wrestlerName } from "@/game/world";
 import { cn } from "@/lib/utils";
@@ -26,6 +34,68 @@ function focusOptions(career: CareerState): { id: Focus; label: string }[] {
 
 const small =
   "border-2 px-2 py-1 text-[11px] font-extrabold tracking-[0.08em] uppercase outline-none transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-cream disabled:cursor-not-allowed disabled:opacity-40";
+
+/** Quanto a torcida pesa na disputa por cinturões e na evolução, com os números de agora. */
+function CrowdStrength({ career, ovr }: { career: CareerState; ovr: number }) {
+  const bonus = Math.round(crowdBonus(career.popularity));
+  const tv =
+    career.popularity >= TV_TIME_HIGH
+      ? "Com a torcida do seu lado, você ganha tempo de TV e evolui melhor."
+      : career.popularity < TV_TIME_LOW && career.brand !== "nxt"
+        ? `Abaixo de ${TV_TIME_LOW} POP você some da TV e evolui pior.`
+        : `A partir de ${TV_TIME_HIGH} POP você ganha tempo de TV e evolui melhor.`;
+  return (
+    <div className="flex flex-col gap-1 border-t-2 border-[#2e2e2e] pt-2">
+      <p className="flex items-baseline justify-between gap-2 text-[11px] font-extrabold tracking-[0.14em] text-muted-foreground uppercase">
+        <span>Força na disputa</span>
+        <span className="font-display text-xl leading-none font-normal tracking-normal text-cream">{ovr + bonus}</span>
+      </p>
+      <p className="text-[11px] leading-snug text-ash">
+        {ovr} de OVR {bonus < 0 ? "−" : "+"} {Math.abs(bonus)} da torcida. Cada {POP_PER_OVR} POP acima de 50 valem 1 OVR na briga por cinturões. {tv}
+      </p>
+    </div>
+  );
+}
+
+/** A partir dos 40: anunciar a última temporada e escolher o último adversário. */
+function FarewellPlan({ career, onAction }: { career: CareerState; onAction: (action: CareerAction) => void }) {
+  const targets = farewellTargets(career);
+  const [target, setTarget] = useState("");
+  const chosen = targets.find((w) => w.id === target) ?? targets[0];
+  const available = canAnnounceFarewell(career);
+  return (
+    <div className="flex flex-col gap-2 border-t-2 border-[#2e2e2e] pt-2">
+      <p className="text-[11px] font-extrabold tracking-[0.14em] text-cream uppercase">Aposentadoria</p>
+      <p className="text-[11px] leading-snug text-ash">
+        O anúncio ocupa este ano. No ano que vem vem a última luta, contra quem você escolher, e a carreira termina.
+      </p>
+      <div className="flex items-center gap-2">
+        <select
+          aria-label="Último adversário"
+          value={chosen?.id ?? ""}
+          onChange={(e) => setTarget(e.target.value)}
+          disabled={!available}
+          className="min-w-0 flex-1 border-2 border-[#3a3a3a] bg-[#1c1c1c] px-1.5 py-1 text-xs font-bold text-cream disabled:opacity-40"
+        >
+          {targets.map((w) => (
+            <option key={w.id} value={w.id}>
+              {w.name} · OVR {w.overall}
+              {career.enemies.includes(w.id) ? " · inimigo" : career.friends.includes(w.id) ? " · amigo" : ""}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          disabled={!available || !chosen}
+          onClick={() => chosen && onAction({ type: "despedida", wrestlerId: chosen.id })}
+          className={cn(small, "border-cream bg-cream text-ink hover:bg-white")}
+        >
+          Anunciar
+        </button>
+      </div>
+    </div>
+  );
+}
 
 /**
  * Plano da temporada: o foco (livre, não gasta o ano) e as iniciativas, que tomam o
@@ -82,6 +152,8 @@ export function SeasonPlan({
         </p>
       </div>
 
+      <CrowdStrength career={career} ovr={ovr} />
+
       <div className="border-t-2 border-[#2e2e2e] pt-2">
         <button
           type="button"
@@ -91,7 +163,7 @@ export function SeasonPlan({
         >
           <span>Tomar uma iniciativa {open ? "▴" : "▾"}</span>
           <span className={cn("font-mono text-xs normal-case", available ? "text-primary-bright" : "text-ash")}>
-            {available ? "disponível" : career.proposal?.kind === "lesao" ? "lesionado" : `em ${nextInitiativeYear(career)}`}
+            {available ? "disponível" : career.proposal?.kind === "lesao" ? "lesionado" : isYearLocked(career) ? "indisponível" : `em ${nextInitiativeYear(career)}`}
           </span>
         </button>
         {open && (
@@ -138,6 +210,10 @@ export function SeasonPlan({
           </div>
         )}
       </div>
+
+      {career.age >= FAREWELL_AGE && career.age < RETIREMENT_AGE && !career.farewell && (
+        <FarewellPlan career={career} onAction={onAction} />
+      )}
     </div>
   );
 }

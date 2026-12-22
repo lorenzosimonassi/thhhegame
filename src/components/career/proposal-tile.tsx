@@ -215,7 +215,7 @@ export function ProposalTile({
                 )}
                 {who && !titleFight && (
                   <p className="truncate font-display text-lg leading-tight text-cream uppercase">
-                    {["rivalidade", "luta-titulo", "aposta", "emboscada", "motim", "tregua"].includes(proposal.kind) ? `vs ${who}` : `com ${who}`}
+                    {["rivalidade", "luta-titulo", "aposta", "emboscada", "motim", "tregua", "ultima-luta"].includes(proposal.kind) ? `vs ${who}` : `com ${who}`}
                   </p>
                 )}
               </div>
@@ -252,7 +252,7 @@ export function ProposalTile({
         </div>
         <SeasonPlan career={career} onFocus={onFocus} onAction={onAction} />
         <p className="text-xs text-muted-foreground">
-          {career.age === 60
+          {proposal.kind === "ultima-luta"
             ? "Última decisão: depois dela vem a aposentadoria."
             : "Ao decidir, a temporada é simulada e você avança um ano."}
         </p>

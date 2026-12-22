@@ -9,7 +9,8 @@ import { fightChance, simulateFight } from "./fight";
 import { scalePopularity } from "./perks";
 import { FIGHTER_LOOKS, looksFor } from "./looks";
 import { FINISHER_POOL, buildMatch, defaultFinisher } from "./match";
-import { generateProposal } from "./proposals";
+import { careerMoments } from "./moments";
+import { canAnnounceFarewell, canTakeInitiative, farewellTargets, generateProposal } from "./proposals";
 import { createRng } from "./rng";
 import { playerReaction, rivalReaction } from "./entrance";
 import { CAREER_THEMES, STARTER_THEMES } from "./themes";
@@ -722,4 +723,130 @@ describe("veteranos e facção", () => {
       expect([state.proposal!.kind, next.proposal!.kind]).toContain("dupla");
     }
   });
+});
+
+describe("NXT, torcida, despedida e momentos", () => {
+  const until = (seed: number, stop: (s: CareerState) => boolean, accept = true): CareerState | null => {
+    let state = createCareer(identity("tecnico"), seed);
+    while (!state.retired) {
+      if (stop(state)) return state;
+      state = resolveYear(state, accept);
+    }
+    return null;
+  };
+
+  it("dá para adiar o main roster uma vez só, e iniciativa não escapa da segunda chamada", () => {
+    let finals = 0;
+    for (let seed = 1; seed <= 100; seed++) {
+      let state = createCareer(identity("tecnico"), seed);
+      while (state.brand === "nxt") {
+        const p = state.proposal!;
+        if (p.kind === "convocacao" && state.nxtRefusals > 0) {
+          finals += 1;
+          expect(p.refuse).toEqual([]);
+          expect(takeAction(state, { type: "transferencia" })).toBe(state);
+        }
+        state = resolveYear(state, false);
+        expect(state.age).toBeLessThan(36);
+      }
+      expect(state.nxtRefusals).toBe(1);
+    }
+    expect(finals).toBe(100);
+  }, 60_000);
+
+  it("reinados do NXT não contam para o Hall da Fama", () => {
+    const state = createCareer(identity("tecnico"), 1);
+    const reign = (beltId: BeltId) => ({ beltId, startYear: 2030, days: 100, active: false, shield: 0 });
+    const nxt = BELTS.find((b) => b.brand === "nxt")!.id;
+    const main = BELTS.find((b) => b.brand === "raw" && b.tier === "secundario")!.id;
+    expect(careerLegacy({ ...state, reigns: Array.from({ length: 40 }, () => reign(nxt)) }).hallOfFame).toBe(false);
+    expect(careerLegacy({ ...state, reigns: Array.from({ length: 12 }, () => reign(main)) }).hallOfFame).toBe(true);
+  }, 60_000);
+
+  it("o clamor da torcida, quando a diretoria cede, vira luta pelo cinturão", () => {
+    let checked = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const state = until(seed, (s) => s.proposal!.kind === "clamor");
+      if (!state) continue;
+      expect(state.popularity).toBeGreaterThanOrEqual(75);
+      const after = resolveYear(state, true);
+      // Se ganhou o cinturão no mesmo ano, não há mais o que desafiar.
+      if (after.lastResult!.outcome.id !== "cede" || after.champions[state.proposal!.beltId!].includes("player")) continue;
+      expect(after.proposal).toMatchObject({ kind: "luta-titulo", beltId: state.proposal!.beltId });
+      checked += 1;
+    }
+    expect(checked).toBeGreaterThan(10);
+  }, 60_000);
+
+  it("quem vence a luta especial termina o ano com o cinturão, salvo se ficar fora", () => {
+    let wins = 0;
+    for (let seed = 1; seed <= 300; seed++) {
+      let state = createCareer(identity("brawler"), seed);
+      while (!state.retired) {
+        state = resolveYear(state, true);
+        const m = state.lastResult!.match;
+        if (!m?.won || beltById(m.beltId).tier === "duplas") continue;
+        wins += 1;
+        expect(state.champions[m.beltId]).toContain("player");
+      }
+    }
+    expect(wins).toBeGreaterThan(20);
+  }, 60_000);
+
+  it("aposentadoria: só a partir dos 40, com última luta no ano seguinte", () => {
+    const young = createCareer(identity("tecnico"), 1);
+    const anyone = activeIn(young, young.brand)[0].id;
+    expect(takeAction(young, { type: "despedida", wrestlerId: anyone })).toBe(young);
+    let checked = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      const state = until(seed, (s) => canAnnounceFarewell(s));
+      if (!state) continue;
+      const rival = farewellTargets(state)[0].id;
+      const announced = takeAction(state, { type: "despedida", wrestlerId: rival });
+      expect(announced.proposal).toMatchObject({ kind: "ultima-luta", wrestlerId: rival });
+      expect(canTakeInitiative(announced)).toBe(false);
+      const fought = resolveYear(announced, true);
+      const torch = resolveYear(announced, false);
+      expect(fought.retired && torch.retired).toBe(true);
+      expect(["venceu", "perdeu"]).toContain(fought.farewell!.result);
+      expect(torch.farewell!.result).toBe("tocha");
+      expect(torch.age).toBe(state.age + 1);
+      expect(careerMoments(torch).at(-1)!.title).toBe("Passou a tocha");
+      checked += 1;
+    }
+    expect(checked).toBeGreaterThan(30);
+  }, 60_000);
+
+  it("quem chega aos 60 também tem uma última luta", () => {
+    for (const c of randomCareers.slice(0, 200)) {
+      expect(c.timeline.at(-1)!.kind).toBe("ultima-luta");
+      expect(c.farewell!.result).not.toBeNull();
+    }
+  }, 60_000);
+
+  it("toda carreira tem 5 momentos, em ordem e um por ano", () => {
+    for (const c of randomCareers.slice(0, 500)) {
+      const moments = careerMoments(c);
+      expect(moments).toHaveLength(5);
+      const years = moments.map((m) => m.year);
+      expect(years).toEqual([...new Set(years)].sort((a, b) => a - b));
+      if (c.reigns.some((r) => beltById(r.beltId).tier === "mundial"))
+        expect(moments.some((m) => ["Campeão mundial", "Cash-in!", "O grande reinado", "Saiu por cima", "Caiu lutando", "Passou a tocha"].includes(m.title))).toBe(true);
+    }
+  }, 60_000);
+
+  it("musculação, lifestyle e artes marciais sobem ou derrubam o OVR", () => {
+    for (const kind of ["musculacao", "lifestyle", "artes-marciais"]) {
+      const seen = new Set<string>();
+      for (let seed = 1; seed <= 200 && seen.size < 2; seed++) {
+        const state = until(seed, (s) => s.proposal!.kind === kind);
+        if (!state) continue;
+        const [good, bad] = state.proposal!.accept;
+        expect(good.ovr).toBeGreaterThan(0);
+        expect(bad.ovr).toBeLessThan(0);
+        seen.add(resolveYear(state, true).lastResult!.outcome.tone);
+      }
+      expect([...seen].sort()).toEqual(["bad", "good"]);
+    }
+  }, 60_000);
 });

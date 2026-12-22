@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { RemoteImg } from "@/components/game/remote-img";
 import { Tile } from "@/components/game/tile";
@@ -8,9 +8,12 @@ import { BELTS, BRANDS, DEBUT_AGE, RETIREMENT_AGE } from "@/game/data";
 import type { CareerState, TimelineEntry } from "@/game/types";
 import { cn } from "@/lib/utils";
 
+import { TitleEventList } from "./title-events";
+
+// No celular, lutas, vitórias e derrotas dão lugar à decisão do ano.
 // Em blocos estreitos o título vira só o ícone (container query no bloco).
 const COLS =
-  "grid grid-cols-[58px_40px_minmax(0,1fr)_42px_42px_30px_30px_34px] items-center gap-x-2 @min-[640px]:grid-cols-[58px_40px_minmax(0,1fr)_42px_42px_30px_30px_minmax(0,150px)]";
+  "grid grid-cols-[54px_34px_minmax(0,1fr)_42px_34px] items-center gap-x-2 @min-[440px]:grid-cols-[58px_40px_minmax(0,1fr)_42px_42px_30px_30px_34px] @min-[640px]:grid-cols-[58px_40px_minmax(0,1fr)_42px_42px_30px_30px_minmax(0,150px)]";
 
 /** Faixa do OVR: até 69 bronze, 70–79 prata, 80–88 ouro, 89–95 diamante, 96+ elite. */
 export function ovrTier(ovr: number): { className: string; label: string } {
@@ -50,6 +53,8 @@ function OvrChip({ entry, best, previous }: { entry: TimelineEntry; best: number
 export function TimelineTile({ career }: { career: CareerState }) {
   const currentRef = useRef<HTMLLIElement>(null);
   const { timeline } = career;
+  // Ano aberto na lista, com a decisão inteira, os cinturões e as notícias.
+  const [openYear, setOpenYear] = useState<number | null>(null);
   const firstYear = career.year - (career.age - DEBUT_AGE);
 
   // Mantém o ano atual à vista quando a temporada avança.
@@ -74,65 +79,91 @@ export function TimelineTile({ career }: { career: CareerState }) {
       won.length === 1
         ? `${belt!.shortName}${won[0].count > 1 ? ` ×${won[0].count}` : ""}`
         : `${entry.beltsWon.length} títulos`;
+    const open = openYear === entry.year;
     return (
       <li
         key={entry.year}
         // Cada ano usa a cor do show em que você estava.
         data-show={entry.brand}
         className={cn(
-          COLS,
           // relative: o rótulo sr-only (absoluto) não pode vazar da lista e criar rolagem na página.
-          "relative min-h-[44px] border-l-4 py-1.5 pr-2 pl-3",
+          "relative shrink-0 border-l-4",
           belt ? "border-primary bg-[#1e1e1e]" : "border-[#2e2e2e] bg-[#181818]",
         )}
       >
-        <span
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpenYear(open ? null : entry.year)}
           className={cn(
-            "w-fit px-1.5 font-mono text-xl leading-tight",
-            belt ? "bg-primary text-primary-foreground" : "bg-[#3a3a3a] text-cream",
+            COLS,
+            "min-h-[44px] w-full py-1.5 pr-2 pl-3 text-left outline-none hover:bg-white/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-cream",
           )}
         >
-          {entry.year}
-        </span>
-        <span className="font-display text-lg text-[#c9c5be]">{entry.age}</span>
-        <span className="min-w-0">
-          <span className="block truncate text-[15px] font-extrabold tracking-[0.02em] text-cream uppercase">
-            {BRANDS[entry.brand].name}
+          <span
+            className={cn(
+              "w-fit px-1.5 font-mono text-xl leading-tight",
+              belt ? "bg-primary text-primary-foreground" : "bg-[#3a3a3a] text-cream",
+            )}
+          >
+            {entry.year}
           </span>
-        </span>
-        <OvrChip entry={entry} best={best} previous={previous} />
-        <span className="text-center text-base font-extrabold text-cream">{entry.matches}</span>
-        <span className="text-center text-base font-extrabold text-cream">{entry.wins}</span>
-        <span className="text-center text-base font-extrabold text-muted-foreground">{entry.losses}</span>
-        <span className="flex min-w-0 items-center gap-2">
-          {belt && (
-            <>
-              <span className="flex shrink-0 -space-x-3">
-                {won.slice(0, 3).map(({ belt: b }) => (
-                  <RemoteImg
-                    key={b.id}
-                    src={b.image}
-                    fallback={b.icon}
-                    alt=""
-                    width={32}
-                    height={18}
-                    className="h-[18px] w-8 object-contain"
-                    title={b.name}
-                  />
-                ))}
-              </span>
-              <span className="truncate text-[13px] font-extrabold text-primary-bright sr-only @min-[640px]:not-sr-only @min-[640px]:whitespace-nowrap">
-                {label}
-              </span>
-            </>
-          )}
-        </span>
+          <span className="font-display text-lg text-[#c9c5be]">{entry.age}</span>
+          <span className="min-w-0">
+            <span className="block truncate text-[15px] font-extrabold tracking-[0.02em] text-cream uppercase">
+              {BRANDS[entry.brand].name}
+            </span>
+            <span className={cn("block truncate text-xs leading-snug", entry.tone === "bad" ? "text-bad-bright" : "text-[#c9c5be]")}>
+              {entry.decision}
+            </span>
+          </span>
+          <OvrChip entry={entry} best={best} previous={previous} />
+          <span className="hidden text-center @min-[440px]:block text-base font-extrabold text-cream">{entry.matches}</span>
+          <span className="hidden text-center @min-[440px]:block text-base font-extrabold text-cream">{entry.wins}</span>
+          <span className="hidden text-center @min-[440px]:block text-base font-extrabold text-muted-foreground">{entry.losses}</span>
+          <span className="flex min-w-0 items-center gap-2">
+            {belt && (
+              <>
+                <span className="flex shrink-0 -space-x-3">
+                  {won.slice(0, 3).map(({ belt: b }) => (
+                    <RemoteImg
+                      key={b.id}
+                      src={b.image}
+                      fallback={b.icon}
+                      alt=""
+                      width={32}
+                      height={18}
+                      className="h-[18px] w-8 object-contain"
+                      title={b.name}
+                    />
+                  ))}
+                </span>
+                <span className="truncate text-[13px] font-extrabold text-primary-bright sr-only @min-[640px]:not-sr-only @min-[640px]:whitespace-nowrap">
+                  {label}
+                </span>
+              </>
+            )}
+          </span>
+        </button>
+        {open && (
+          <div className="flex flex-col gap-2 border-t-2 border-[#2e2e2e] px-3 py-2.5">
+            <p className="text-sm leading-snug font-bold text-cream">{entry.decision}</p>
+            <TitleEventList events={entry.titleEvents} />
+            {entry.news.map((n, k) => (
+              <p key={k} className="border-l-3 border-primary pl-2 text-sm text-[#c9c5be]">
+                {n}
+              </p>
+            ))}
+          </div>
+        )}
       </li>
     );
   });
 
   const future: number[] = [];
-  for (let age = career.age + 1; age <= RETIREMENT_AGE; age++) future.push(age);
+  // Aposentado ou com a última luta marcada: não há mais anos pela frente.
+  const lastAge = career.retired || career.farewell ? career.age : RETIREMENT_AGE;
+  for (let age = career.age + 1; age <= lastAge; age++) future.push(age);
 
   return (
     <Tile
@@ -144,12 +175,12 @@ export function TimelineTile({ career }: { career: CareerState }) {
       <div className={cn(COLS, "px-3 pr-[18px] text-[11px] font-extrabold tracking-[0.14em] text-muted-foreground")} aria-hidden>
         <span>ANO</span>
         <span>IDADE</span>
-        <span>SHOW</span>
+        <span className="truncate">SHOW E DECISÃO</span>
         <span className="text-center">OVR</span>
-        <span className="text-center">LUTAS</span>
-        <span className="text-center">V</span>
-        <span className="text-center">D</span>
-        <span>TÍTULO</span>
+        <span className="hidden text-center @min-[440px]:block">LUTAS</span>
+        <span className="hidden text-center @min-[440px]:block">V</span>
+        <span className="hidden text-center @min-[440px]:block">D</span>
+        <span className="truncate">TÍTULO</span>
       </div>
       <ol
         aria-labelledby="timeline-title"

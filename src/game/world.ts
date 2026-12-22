@@ -5,6 +5,7 @@
 
 import { BELTS, ROSTER, beltById, type BeltId, type BeltTier, type BrandId } from "./data";
 import { lookPhoto } from "./looks";
+import { crowdBonus } from "./perks";
 import { clamp, type Rng } from "./rng";
 import type { CareerState, LiveWrestler } from "./types";
 
@@ -67,9 +68,9 @@ export function holdsTier(state: CareerState, tier: BeltTier): boolean {
   return BELTS.some((b) => b.tier === tier && holdsBelt(state, b.id));
 }
 
-/** Força do jogador na disputa por cinturões: OVR, com um empurrão da popularidade. */
+/** Força do jogador na disputa por cinturões: OVR, com o empurrão da torcida. */
 export function contenderScore(state: CareerState, overall: number): number {
-  return overall + (state.popularity - 50) * 0.08;
+  return overall + crowdBonus(state.popularity);
 }
 
 /** O nível de cinturão do foco da temporada, no show atual (no NXT, "mundial" é o NXT Championship). */

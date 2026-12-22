@@ -2,7 +2,7 @@
 // e, às vezes, uma luta especial pelo título. Os dois lados têm desfechos com OVR e
 // popularidade na tela, e recusar também pode dar bom.
 
-import { BELTS, BRANDS, beltById, beltFor, overallOf, type Belt, type BeltId, type BeltTier, type BrandId } from "./data";
+import { BELTS, BRANDS, FAREWELL_AGE, RETIREMENT_AGE, beltById, beltFor, overallOf, type Belt, type BeltId, type BeltTier, type BrandId } from "./data";
 import { rollInjury } from "./development";
 import { fightChance } from "./fight";
 import { FINISHER_POOL, titleMatchStats } from "./match";
@@ -98,6 +98,28 @@ const FACTION_NAMES = [
 
 /** Quantas músicas cada proposta de entrada oferece. */
 const THEME_CHOICES = 3;
+
+/** Já deixou passar uma chamada: a próxima não dá para recusar. */
+function isFinalCall(state: CareerState): boolean {
+  return state.brand === "nxt" && state.nxtRefusals >= 1;
+}
+
+/** O ano que vem é o da última luta: não dá mais para prometer uma luta pelo título. */
+function canPromiseShot(state: CareerState): boolean {
+  return state.age < RETIREMENT_AGE - 1;
+}
+
+/** Popularidade a partir da qual a torcida passa a exigir a sua chance pelo cinturão. */
+export const CLAMOR_POPULARITY = 75;
+
+/** O cinturão que a torcida quer ver com você: o do foco, o mundial para quem está perto do topo, senão o secundário. */
+function crowdBelt(state: CareerState): Belt | null {
+  if (!BRANDS[state.brand].mainRoster || state.titleShot) return null;
+  if (BELTS.some((b) => b.brand === state.brand && b.tier !== "duplas" && holdsBelt(state, b.id))) return null;
+  const focus = focusTier(state);
+  const near = brandRank(state, overallOf(state.attributes)) <= 10;
+  return beltFor(state.brand, focus === "mundial" || (near && focus !== "secundario") ? "mundial" : "secundario");
+}
 
 type Builder = (state: CareerState, rng: Rng) => Proposal | null;
 
@@ -339,6 +361,48 @@ const BUILDERS: Record<OfferKind, Builder> = {
     refuse: split(["forca", "Mantém a força que tem", { ovr: 1 }], ["nada", "Nada muda", {}], 0.7, "neutral"),
   }),
 
+  musculacao: () => ({
+    ...base(
+      "musculacao",
+      "Musculação",
+      "Um ciclo pesado de musculação para ganhar massa",
+      "Seis meses levantando mais peso do que nunca. Pode virar potência no ringue, ou te deixar lento e travado.",
+    ),
+    acceptLabel: "PUXAR FERRO",
+    refuseLabel: "MANTER O PESO",
+    accept: split(["forte", "Ganha massa e explosão", { ovr: 4 }], ["travado", "Fica pesado e sem fôlego", { ovr: -3 }], 0.6),
+    refuse: split(["tv", "Sem treino extra, sobra tempo para a TV", { pop: 4 }], ["igual", "Os outros crescem, você não", { ovr: -1 }], 0.65),
+  }),
+
+  lifestyle: (_, rng) => {
+    const variant = pick(rng, ["regrada", "gelo", "montanha"] as const);
+    const text = {
+      regrada: ["Um novo estilo de vida: sono, zero álcool e nada de festa", "Oito horas de sono, comida de verdade e celular longe da cama. Funciona, se você aguentar a rotina na estrada."],
+      gelo: ["Banho de gelo, jejum e meditação às cinco da manhã", "Um guru jura que isso mudou a vida de vários atletas. O nutricionista da empresa torce o nariz."],
+      montanha: ["Largar a cidade e ir morar nas montanhas", "Treino na altitude, lenha para cortar e nenhum vizinho. Longe de tudo, inclusive da equipe que cuida de você."],
+    }[variant];
+    const [chance, up, down] = { regrada: [0.65, 3, -2], gelo: [0.5, 5, -4], montanha: [0.6, 4, -3] }[variant];
+    return {
+      ...base("lifestyle", "Novo lifestyle", text[0], text[1]),
+      acceptLabel: "MUDAR DE VIDA",
+      refuseLabel: "SEGUIR COMO ESTÁ",
+      accept: split(["renovado", "O corpo responde: você é outro atleta", { ovr: up }], ["esgotado", "A rotina te esgota", { ovr: down }], chance),
+      refuse: split(["festa", "Continua sendo a alma da festa", { pop: 4 }], ["ressaca", "A noite cobra o preço", { ovr: -1 }], 0.65),
+    };
+  },
+
+  "artes-marciais": () => ({
+    ...base(
+      "artes-marciais",
+      "Treino",
+      "Um camp de MMA abriu as portas para você",
+      "Sparring de verdade com lutadores profissionais. Dá para voltar com um arsenal novo, ou todo quebrado.",
+    ),
+    acceptLabel: "ENTRAR NO CAMP",
+    accept: split(["arsenal", "Volta com um arsenal novo", { ovr: 5 }], ["quebrado", "Volta moído dos treinos", { ovr: -4 }], 0.55),
+    refuse: split(["show", "Fica nos shows e na boca do povo", { pop: 4 }], ["nada", "Nada muda", {}], 0.7, "neutral"),
+  }),
+
   fisio: () => ({
     ...base(
       "fisio",
@@ -437,16 +501,22 @@ const BUILDERS: Record<OfferKind, Builder> = {
   convocacao: (state, rng) => {
     if (state.brand !== "nxt") return null;
     const target: BrandId = rng() < 0.5 ? "raw" : "smackdown";
+    const final = isFinalCall(state);
     return {
       ...base(
         "convocacao",
         "Main roster",
         `O ${BRANDS[target].name} quer você no elenco principal`,
-        "Você chamou atenção no NXT. É hora do main roster, com tudo que vem junto.",
+        final
+          ? "Você já deixou passar uma chamada. Desta vez não é convite, é ordem: o NXT ficou pequeno para você."
+          : "Você chamou atenção no NXT. Dá para adiar uma vez só: a próxima chamada é definitiva.",
       ),
       targetBrand: target,
+      acceptLabel: final ? "SUBIR AO MAIN ROSTER" : undefined,
       accept: split(["estreia", "Estreia forte na TV", { pop: 10 }], ["sofre", "Sente o peso da TV", { pop: 3 }], 0.65, "neutral"),
-      refuse: split(["lapida", "Mais um ano no NXT lapidando o jogo", { ovr: 1, pop: 1 }], ["esfria", "O hype esfria", { pop: -3 }], 0.5),
+      refuse: final
+        ? []
+        : split(["lapida", "Mais um ano no NXT lapidando o jogo", { ovr: 1, pop: 1 }], ["esfria", "O hype esfria", { pop: -3 }], 0.5),
     };
   },
 
@@ -536,6 +606,44 @@ const BUILDERS: Record<OfferKind, Builder> = {
         opt("perde", "Perde a luta", Math.round((1 - chance) * 100) / 100, "bad", { pop: -2 }),
       ],
       refuse: split(["prepara", "Treina e volta mais forte", { ovr: 1, pop: 1 }], ["diretoria", "A diretoria não gosta", { pop: -3 }], 0.6),
+    };
+  },
+
+  clamor: (state) => {
+    const belt = crowdBelt(state);
+    if (!belt) return null;
+    return {
+      ...base(
+        "clamor",
+        "Movimento da torcida",
+        `A torcida exige a sua chance pelo ${belt.shortName}`,
+        "Cânticos em toda arena, cartazes na primeira fila. A diretoria não queria você nessa luta, mas não dá mais para ignorar.",
+      ),
+      beltId: belt.id,
+      acceptLabel: "LIDERAR O MOVIMENTO",
+      refuseLabel: "PEDIR CALMA",
+      accept: split(["cede", "A diretoria cede: a luta pelo cinturão é sua", { pop: 2 }], ["abafa", "A diretoria abafa o movimento", { pop: -6 }], 0.75),
+      refuse: split(["trabalha", "Trabalha quieto e melhora no ringue", { ovr: 2 }], ["esfria", "O movimento esfria", { pop: -5 }], 0.6),
+    };
+  },
+
+  // --- Despedida -----------------------------------------------------------
+  "ultima-luta": (state) => {
+    const rival = findWrestler(state, state.farewell?.rivalId ?? farewellTargets(state)[0]?.id ?? null);
+    if (!rival) return null;
+    const chance = clamp(0.5 + (contenderScore(state, overallOf(state.attributes)) - rival.overall) * 0.03, 0.15, 0.85);
+    return {
+      ...base(
+        "ultima-luta",
+        "Despedida",
+        `A última luta da sua carreira: você contra ${rival.name}`,
+        "Arena lotada, família na primeira fila. Dá para sair vencendo, ou sair de costas e passar a tocha, como manda a tradição.",
+      ),
+      wrestlerId: rival.id,
+      acceptLabel: "LUTAR PARA VENCER",
+      refuseLabel: "PASSAR A TOCHA",
+      accept: split(["vence", `Vence ${rival.name} e se despede por cima`, { pop: 10 }], ["perde", "Cai lutando na última noite", { pop: 3 }], chance, "neutral"),
+      refuse: [opt("tocha", `Passa a tocha para ${rival.name}, com a arena de pé`, 1, "good", { pop: 7 })],
     };
   },
 
@@ -1010,6 +1118,8 @@ function weights(state: CareerState): [OfferKind, number][] {
         ["convocacao", state.age >= 27 ? 100 : 8],
         titleShot,
         ["treino", 1],
+        ["musculacao", 0.8],
+        ["lifestyle", 0.6],
         ["moveset", 1],
         ["promo", 1],
         ["torneio", 0.8],
@@ -1026,6 +1136,7 @@ function weights(state: CareerState): [OfferKind, number][] {
   // Veterano caindo de rendimento: hora de propostas que devolvem OVR.
   const declining = state.age >= 33 && ovr <= state.peakOverall - 3;
   const enemiesHere = enemiesInShow(state).length;
+  const promise = canPromiseShot(state);
   const list: [OfferKind, number][] = [
     titleShot,
     ["virada", 1.1],
@@ -1043,6 +1154,11 @@ function weights(state: CareerState): [OfferKind, number][] {
     ["suco", 0.6],
     ["treino", state.age <= 36 ? 1.6 : 0.8],
     ["tecnica", 0.9],
+    ["musculacao", state.age <= 42 ? 1.1 : 0.6],
+    ["lifestyle", 1.1],
+    ["artes-marciais", state.age <= 40 ? 0.8 : 0.3],
+    // Quanto maior a torcida, mais ela pressiona a diretoria.
+    ["clamor", promise && state.popularity >= CLAMOR_POPULARITY ? 4 + (state.popularity - CLAMOR_POPULARITY) * 0.2 : 0],
     ["fisio", state.age >= 28 ? 0.9 : 0.3],
     ["carga", main ? 0.9 : 0.4],
     ["turne", main ? 0.8 : 0],
@@ -1056,7 +1172,7 @@ function weights(state: CareerState): [OfferKind, number][] {
     ["faccao", state.faction ? 0 : 0.9],
     ["rivalidade", 1.2],
     ["pupilo", state.age >= 32 ? 0.8 : 0],
-    ["rumble", main && ovr >= 70 && !state.titleShot ? 1 : 0],
+    ["rumble", promise && main && ovr >= 70 && !state.titleShot ? 1 : 0],
     ["torneio", 0.8],
     ["celebridade", main && state.popularity >= 45 ? 0.6 : 0],
     ["lenda", main && ovr >= 72 ? 0.6 : 0],
@@ -1065,7 +1181,7 @@ function weights(state: CareerState): [OfferKind, number][] {
     ["redes", 0.8],
     ["patrocinio", state.popularity >= 35 ? 0.7 : 0],
     ["cirurgia", state.age >= 30 ? 0.6 * shield : 0],
-    ["empresa-rival", main && state.popularity >= 55 ? 0.7 : 0],
+    ["empresa-rival", promise && main && state.popularity >= 55 ? 0.7 : 0],
     ["aposta", main && enemiesHere > 0 ? 0.8 : 0],
     ["emboscada", enemiesHere > 0 ? 0.5 + 0.3 * enemiesHere : 0],
     ["tregua", state.enemies.length > 0 ? 0.7 : 0],
@@ -1094,11 +1210,18 @@ export function generateProposal(state: CareerState, rng: Rng): Proposal {
 }
 
 function drawProposal(state: CareerState, rng: Rng): Proposal {
+  // Aposentadoria anunciada, ou a última temporada possível: só resta a última luta.
+  if (state.farewell || state.age >= RETIREMENT_AGE) {
+    const last = BUILDERS["ultima-luta"](state, rng);
+    if (last) return last;
+  }
   // Luta garantida passa na frente de tudo.
   if (state.titleShot) {
     const shot = BUILDERS["luta-titulo"](state, rng);
     if (shot && shot.beltId === state.titleShot) return shot;
   }
+  // Segunda chamada do main roster: chega logo e não dá para recusar.
+  if (isFinalCall(state) && !state.recentKinds.slice(-1).includes("convocacao")) return BUILDERS.convocacao(state, rng)!;
   // Foco em duplas sem parceiro: alguém aparece querendo fazer dupla (no máximo um ano sim, um não).
   if (state.focus === "duplas" && !state.tagPartnerId && !state.recentKinds.slice(-1).includes("dupla")) {
     const offer = BUILDERS.dupla(state, rng);
@@ -1130,9 +1253,25 @@ export function nextInitiativeYear(state: CareerState): number {
   return state.lastInitiative === null ? state.year : state.lastInitiative + INITIATIVE_GAP;
 }
 
-/** Dá para agir agora? Não durante uma lesão, nem dois anos seguidos. */
+/** O ano já tem dono: lesão, subida obrigatória ao main roster ou a última luta. */
+export function isYearLocked(state: CareerState): boolean {
+  return !state.proposal || state.proposal.refuse.length === 0 || state.proposal.kind === "ultima-luta";
+}
+
+/** Dá para agir agora? Não com o ano travado, nem dois anos seguidos. */
 export function canTakeInitiative(state: CareerState): boolean {
-  return !state.retired && !!state.proposal && state.proposal.kind !== "lesao" && state.year >= nextInitiativeYear(state);
+  return !state.retired && !isYearLocked(state) && state.year >= nextInitiativeYear(state);
+}
+
+/** Dá para anunciar a aposentadoria? A partir dos 40, sem esperar o intervalo das iniciativas. */
+export function canAnnounceFarewell(state: CareerState): boolean {
+  return !state.retired && !state.farewell && !isYearLocked(state) && state.age >= FAREWELL_AGE && state.age < RETIREMENT_AGE;
+}
+
+/** Último adversário: gente do seu show, com os maiores inimigos na frente. */
+export function farewellTargets(state: CareerState) {
+  const grudge = (id: string) => (state.enemies.includes(id) ? bondOf(state, id) : 0);
+  return activeIn(state, state.brand).sort((a, b) => grudge(b.id) - grudge(a.id) || b.overall - a.overall);
 }
 
 /** Quem dá para provocar: gente do seu show que não é sua amiga nem já sua inimiga. */
@@ -1163,7 +1302,7 @@ function initiative(state: CareerState, action: CareerAction): Proposal | null {
       if (!state.friends.includes(id)) return null;
       const name = wrestlerName(state, id);
       const bond = bondOf(state, id);
-      const belt = singlesBeltOf(state, id);
+      const belt = canPromiseShot(state) ? singlesBeltOf(state, id) : null;
       const chance = clamp(0.55 + (state.alignment === "heel" ? 0.1 : 0) + bond * 0.05, 0.4, 0.85);
       return done(
         {
@@ -1183,7 +1322,7 @@ function initiative(state: CareerState, action: CareerAction): Proposal | null {
       const target = findWrestler(state, id);
       if (!target || target.retired || target.brand !== state.brand || state.friends.includes(id) || state.enemies.includes(id)) return null;
       const gap = target.overall - ovr;
-      const belt = singlesBeltOf(state, id);
+      const belt = canPromiseShot(state) ? singlesBeltOf(state, id) : null;
       const chance = clamp(0.55 + (state.popularity - 50) * 0.005 - gap * 0.01, 0.25, 0.8);
       return done(
         {
@@ -1192,8 +1331,8 @@ function initiative(state: CareerState, action: CareerAction): Proposal | null {
           beltId: belt?.id ?? null,
         },
         split(
-          ["pega", belt ? `A rivalidade pega fogo e vale uma luta pelo ${belt.shortName}` : "A rivalidade pega fogo", { pop: 4 + clamp(Math.round(gap / 3), 0, 4), ovr: 1 }],
-          ["humilhado", `${target.name} te humilha na TV`, { pop: -4 }],
+          ["pega", belt ? `A rivalidade pega fogo e vale uma luta pelo ${belt.shortName}` : "A rivalidade pega fogo", { pop: 3 + clamp(Math.round(gap / 3), 0, 4) }],
+          ["humilhado", `${target.name} te humilha na TV`, { pop: -6 }],
           chance,
         ),
       );
@@ -1214,6 +1353,22 @@ function initiative(state: CareerState, action: CareerAction): Proposal | null {
           ["recusa", "Ele cospe na sua mão estendida", { pop: -2 }],
           0.5 - (bond - 1) * 0.1,
           0.6,
+        ),
+      );
+    }
+    case "despedida": {
+      const target = findWrestler(state, action.wrestlerId);
+      if (!target || target.retired || target.brand !== state.brand) return null;
+      return done(
+        {
+          ...base("despedida", "Despedida", `Você anuncia a aposentadoria e escolhe ${target.name}`, "Mais uma temporada, e uma última luta no ano que vem."),
+          wrestlerId: target.id,
+        },
+        split(
+          ["comove", `O anúncio comove a arena: a última luta será contra ${target.name}`, { pop: 6 }],
+          ["surpresa", `Ninguém esperava: a última luta será contra ${target.name}`, { pop: 2 }],
+          0.75,
+          "neutral",
         ),
       );
     }

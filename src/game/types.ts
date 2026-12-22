@@ -70,18 +70,29 @@ export type ProposalKind =
   | "criar-faccao"
   | "recruta"
   | "motim"
+  // Risco no corpo: valem OVR para cima ou para baixo.
+  | "musculacao"
+  | "lifestyle"
+  | "artes-marciais"
+  // A torcida muito alta exige a sua chance pelo cinturão.
+  | "clamor"
+  // A última luta da carreira.
+  | "ultima-luta"
   // Iniciativas: ações suas, que tomam o lugar da proposta do ano.
   | "trair"
   | "provocar"
   | "paz"
-  | "transferencia";
+  | "transferencia"
+  | "despedida";
 
 /** Ações que o jogador toma por conta própria, no lugar de responder à proposta. */
 export type CareerAction =
   | { type: "trair"; wrestlerId: string }
   | { type: "provocar"; wrestlerId: string }
   | { type: "paz"; wrestlerId: string }
-  | { type: "transferencia" };
+  | { type: "transferencia" }
+  /** Anuncia a aposentadoria e escolhe o último adversário. */
+  | { type: "despedida"; wrestlerId: string };
 
 export type OutcomeTone = "good" | "bad" | "neutral";
 
@@ -127,6 +138,14 @@ export interface Reign {
   startYear: number;
   days: number;
   active: boolean;
+  /** Etapas da temporada em que o cinturão não cai (quem vence uma luta especial ou o cash-in). */
+  shield: number;
+}
+
+/** Despedida: o último adversário e como terminou. */
+export interface Farewell {
+  rivalId: string;
+  result: "venceu" | "perdeu" | "tocha" | null;
 }
 
 /** A sua facção: você lidera, os membros são amigos que podem trair. */
@@ -159,6 +178,17 @@ export interface TimelineEntry {
   losses: number;
   /** Ex.: "Aceitou: Química explosiva". */
   decision: string;
+  /** O que foi decidido e como saiu: é daqui que saem os momentos da carreira. */
+  kind: ProposalKind;
+  outcomeId: string;
+  tone: OutcomeTone;
+  /** Lutador envolvido na proposta, se houver. */
+  wrestlerId: string | null;
+  /** Mudança de OVR e de popularidade no ano. */
+  ovrDelta: number;
+  popDelta: number;
+  injury: string | null;
+  news: string[];
   /** Cinturões conquistados no ano (o mesmo pode aparecer duas vezes). */
   beltsWon: BeltId[];
   /** Conquistas e perdas do ano, em ordem cronológica. */
@@ -268,4 +298,8 @@ export interface CareerState {
   peakAge: number;
   /** Maleta do Money in the Bank: ano em que você ganhou (null = sem maleta). */
   briefcase: number | null;
+  /** Quantas vezes você deixou passar a convocação do main roster (a segunda é obrigatória). */
+  nxtRefusals: number;
+  /** Aposentadoria anunciada (ou a última luta aos 60). */
+  farewell: Farewell | null;
 }
